@@ -7,6 +7,7 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAX_COMBINED_MODELS } from '../../shared/combined.js';
 import {
   createOpenModelsStore,
   type OpenModelsStore,
@@ -135,18 +136,24 @@ describe('ModelSets', () => {
   });
 
   it('disables the combined viewer and links above their limits', () => {
-    save('Seven', ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7']);
+    save(
+      'Over',
+      Array.from({ length: MAX_COMBINED_MODELS + 1 }, (_, i) => `u${i}`),
+    );
     renderSets(stubOpeners());
-    openMenu('Seven');
+    openMenu('Over');
     const together = screen.getByRole('menuitem', { name: 'Open together' });
     expect(together).toHaveAttribute('aria-disabled', 'true');
     expect(together).toHaveAttribute(
       'title',
-      'A combined viewer holds 6 models',
+      `A combined viewer holds ${MAX_COMBINED_MODELS} models`,
     );
     const link = screen.getByRole('menuitem', { name: 'Copy link' });
     expect(link).toHaveAttribute('aria-disabled', 'true');
-    expect(link).toHaveAttribute('title', 'Links carry up to 6 models');
+    expect(link).toHaveAttribute(
+      'title',
+      `Links carry up to ${MAX_COMBINED_MODELS} models`,
+    );
   });
 
   it('copies a link that carries every member', async () => {
