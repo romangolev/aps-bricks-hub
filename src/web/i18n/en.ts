@@ -38,8 +38,8 @@ export const EN = {
   'documents.emptyTitle': 'Pick a file to start',
   'documents.emptyMessage':
     'Below, choose a hub, then a project and a folder, and select a version to open it in the viewer.',
-  'documents.oneElement': '{count} element',
-  'documents.manyElements': '{count} elements',
+  'documents.elements_one': '{count} element',
+  'documents.elements_other': '{count} elements',
   'documents.noSets': 'Save a selection in the viewer to see it here.',
   'settings.title': 'Settings',
   'settings.appearance': 'Appearance',
@@ -135,4 +135,11 @@ export const EN = {
   'ui.more': 'More',
 } as const;
 
-export type MessageId = keyof typeof EN;
+export type MessageKey = keyof typeof EN;
+export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
+type PluralKey = Extract<MessageKey, `${string}_${PluralCategory}`>;
+export type PluralBase = PluralKey extends `${infer B}_${PluralCategory}`
+  ? B
+  : never;
+export type CatalogKey = MessageKey | `${PluralBase}_${PluralCategory}`;
+export type MessageId = Exclude<MessageKey, PluralKey> | PluralBase;

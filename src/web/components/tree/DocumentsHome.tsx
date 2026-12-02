@@ -135,13 +135,9 @@ export function DocumentsHome({ selectedUrn, openers }: DocumentsHomeProps) {
                             {set.name}
                           </span>
                           <span className="docs-home__set-meta">
-                            {set.items.length === 1
-                              ? t('documents.oneElement', {
-                                  count: set.items.length,
-                                })
-                              : t('documents.manyElements', {
-                                  count: set.items.length,
-                                })}
+                            {t('documents.elements', {
+                              count: set.items.length,
+                            })}
                           </span>
                         </button>
                       </li>

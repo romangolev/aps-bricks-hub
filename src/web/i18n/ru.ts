@@ -1,6 +1,6 @@
-import type { MessageId } from './en.js';
+import type { CatalogKey } from './en.js';
 
-export const RU: Partial<Record<MessageId, string>> = {
+export const RU: Partial<Record<CatalogKey, string>> = {
   'topbar.settings': 'Настройки',
   'topbar.help': 'Справка',
   'topbar.signIn': 'Войти',
@@ -39,8 +39,10 @@ export const RU: Partial<Record<MessageId, string>> = {
   'documents.emptyTitle': 'Выберите файл, чтобы начать',
   'documents.emptyMessage':
     'Ниже выберите концентратор, затем проект и папку, а затем версию, чтобы открыть её в просмотрщике.',
-  'documents.oneElement': '{count} элемент',
-  'documents.manyElements': '{count} элементов',
+  'documents.elements_one': '{count} элемент',
+  'documents.elements_few': '{count} элемента',
+  'documents.elements_many': '{count} элементов',
+  'documents.elements_other': '{count} элемента',
   'documents.noSets':
     'Сохраните выделение в просмотрщике, чтобы увидеть его здесь.',
   'settings.title': 'Настройки',
