@@ -6,6 +6,7 @@ import {
   type HealthKpiTile,
   sanitizeHealthKpiOptions,
 } from '../extensions/healthKpis.js';
+import { useT } from '../i18n/i18n.js';
 import { defineRecord } from '../storage.js';
 import './panels.css';
 
@@ -30,10 +31,11 @@ function percentOf(share: number): string {
 }
 
 export function HealthKpis({ tiles, onSelect }: HealthKpisProps) {
+  const t = useT();
   if (tiles.length === 0) return null;
   return (
-    <section className="bsh-kpis" aria-label="Model health">
-      <h3 className="bsh-kpis__title">Model health</h3>
+    <section className="bsh-kpis" aria-label={t('kpi.modelHealth')}>
+      <h3 className="bsh-kpis__title">{t('kpi.modelHealth')}</h3>
       <ul className="bsh-kpis__list">
         {tiles.map((tile) => {
           const elements = tile.id === 'elements';

@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { MAX_COMBINED_MODELS } from '../../../shared/combined.js';
 import type { ModelContext } from '../../api/modelContext.js';
+import { translateNow as t } from '../../i18n/i18n.js';
 import { Menu, type MenuEntry } from '../Menu.js';
 import type { AddTarget } from './DocumentTree.js';
 
@@ -40,19 +41,19 @@ export interface ModelMenuSource {
 export function modelMenuEntries(source: ModelMenuSource): MenuEntry[] {
   const { urn, addTarget } = source;
   const entries: MenuEntry[] = [
-    { id: 'open', label: 'Open', onSelect: source.onOpen },
+    { id: 'open', label: t('rowMenu.open'), onSelect: source.onOpen },
   ];
   if (urn && source.onOpenTab) {
     entries.push({
       id: 'open-tab',
-      label: 'Open in new tab',
+      label: t('rowMenu.openNewTab'),
       onSelect: source.onOpenTab,
     });
   }
   if (urn && source.onOpenModal) {
     entries.push({
       id: 'modal',
-      label: 'Open as modal',
+      label: t('rowMenu.openModal'),
       onSelect: source.onOpenModal,
     });
   }
@@ -60,19 +61,19 @@ export function modelMenuEntries(source: ModelMenuSource): MenuEntry[] {
     if (urn && addTarget.has(urn)) {
       entries.push({
         id: 'remove',
-        label: 'Remove from open model',
+        label: t('rowMenu.removeFromModel'),
         onSelect: () => addTarget.onRemove(urn),
       });
     } else {
       const capped = urn !== null && !addTarget.canAdd(urn);
       entries.push({
         id: 'add',
-        label: 'Add to open model',
+        label: t('rowMenu.addToModel'),
         disabled: urn === null || capped,
         description: capped
-          ? `Combined viewer holds ${MAX_COMBINED_MODELS} models`
+          ? t('rowMenu.combinedFull', { count: MAX_COMBINED_MODELS })
           : urn === null
-            ? 'This version is not ready to view'
+            ? t('rowMenu.notReady')
             : undefined,
         onSelect: () =>
           source.onAdd
@@ -85,13 +86,13 @@ export function modelMenuEntries(source: ModelMenuSource): MenuEntry[] {
     entries.push({ kind: 'separator', id: 'pin-separator' });
     entries.push({
       id: 'pin',
-      label: source.pinned ? 'Unpin' : 'Pin',
+      label: source.pinned ? t('rowMenu.unpin') : t('rowMenu.pin'),
       onSelect: source.onTogglePin,
     });
     if (source.onForget && !source.pinned) {
       entries.push({
         id: 'forget',
-        label: 'Remove from recent',
+        label: t('rowMenu.removeFromRecent'),
         onSelect: source.onForget,
       });
     }
@@ -101,23 +102,23 @@ export function modelMenuEntries(source: ModelMenuSource): MenuEntry[] {
     if (urn && source.onCopyLink) {
       entries.push({
         id: 'copy-link',
-        label: 'Copy link',
+        label: t('rowMenu.copyLink'),
         onSelect: source.onCopyLink,
       });
     }
     if (source.onRevealPath) {
       entries.push({
         id: 'reveal-path',
-        label: 'Reveal path',
-        description: 'Expand the folders that contain this version',
+        label: t('rowMenu.revealPath'),
+        description: t('rowMenu.revealPathHint'),
         onSelect: source.onRevealPath,
       });
     }
     if (source.onShowVersions) {
       entries.push({
         id: 'show-versions',
-        label: 'Show versions',
-        description: 'Expand the item so its versions are visible',
+        label: t('rowMenu.showVersions'),
+        description: t('rowMenu.showVersionsHint'),
         onSelect: source.onShowVersions,
       });
     }
@@ -137,29 +138,29 @@ export function itemMenuEntries(source: ItemMenuSource): MenuEntry[] {
   const entries: MenuEntry[] = [
     {
       id: 'open-latest',
-      label: 'Open latest version',
+      label: t('rowMenu.openLatest'),
       onSelect: source.onOpenLatest,
     },
   ];
   if (source.hasLastOpened && source.onOpenLastOpened) {
     entries.push({
       id: 'open-last',
-      label: 'Open last opened version',
+      label: t('rowMenu.openLastOpened'),
       onSelect: source.onOpenLastOpened,
     });
   }
   if (source.onPreview) {
     entries.push({
       id: 'preview',
-      label: 'Preview',
-      description: 'Show the file without opening it',
+      label: t('rowMenu.preview'),
+      description: t('rowMenu.previewHint'),
       onSelect: source.onPreview,
     });
   }
   entries.push({ kind: 'separator', id: 'item-separator' });
   entries.push({
     id: 'show-versions',
-    label: 'Show versions',
+    label: t('rowMenu.showVersions'),
     onSelect: source.onShowVersions,
   });
   return entries;
@@ -234,7 +235,7 @@ export function useRowMenu() {
 
   const menu = opened ? (
     <Menu
-      label="Model actions"
+      label={t('rowMenu.label')}
       anchor={{ x: opened.x, y: opened.y }}
       items={() => opened.entries}
       onClose={(restore) => {

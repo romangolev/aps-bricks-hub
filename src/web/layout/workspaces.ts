@@ -1,4 +1,5 @@
 import { isRecord } from '../../shared/guards.js';
+import { translateNow } from '../i18n/i18n.js';
 import { BSH_KEYS, defineRecord } from '../storage.js';
 import { DEFAULT_DISMISSED, type LayoutStep } from './defaultLayout.js';
 import {
@@ -44,8 +45,12 @@ export interface WorkspacePreset {
 export const PRESETS: readonly WorkspacePreset[] = [
   {
     id: 'review',
-    name: 'Review',
-    description: 'Documents, viewer, summary and a collapsed dashboard.',
+    get name() {
+      return translateNow('workspace.preset.review.name');
+    },
+    get description() {
+      return translateNow('workspace.preset.review.description');
+    },
     steps: [
       { id: 'tree', placement: { kind: 'edge', direction: 'left', size: 320 } },
       { id: 'viewer', placement: { kind: 'root' } },
@@ -74,8 +79,12 @@ export const PRESETS: readonly WorkspacePreset[] = [
   },
   {
     id: 'data',
-    name: 'Data',
-    description: 'The dashboard and model summary open at full height.',
+    get name() {
+      return translateNow('workspace.preset.data.name');
+    },
+    get description() {
+      return translateNow('workspace.preset.data.description');
+    },
     steps: [
       { id: 'tree', placement: { kind: 'edge', direction: 'left', size: 280 } },
       { id: 'viewer', placement: { kind: 'root' } },
@@ -104,17 +113,24 @@ export const PRESETS: readonly WorkspacePreset[] = [
   },
   {
     id: 'present',
-    name: 'Present',
-    description: 'The viewer alone, with the present mode controls.',
+    get name() {
+      return translateNow('workspace.preset.present.name');
+    },
+    get description() {
+      return translateNow('workspace.preset.present.description');
+    },
     steps: null,
     collapsed: [],
     dismissed: [...DEFAULT_DISMISSED],
   },
   {
     id: 'coordination',
-    name: 'Coordination',
-    description:
-      'Viewer, models list and summary; Documents and charts hidden.',
+    get name() {
+      return translateNow('workspace.preset.coordination.name');
+    },
+    get description() {
+      return translateNow('workspace.preset.coordination.description');
+    },
     steps: [
       { id: 'tree', placement: { kind: 'edge', direction: 'left', size: 280 } },
       { id: 'viewer', placement: { kind: 'root' } },
@@ -322,21 +338,25 @@ export function parseWorkspace(raw: string): ParsedWorkspace {
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return { error: 'This is not valid JSON.' };
+    return { error: translateNow('workspace.error.invalidJson') };
   }
   if (!isRecord(parsed) || parsed.kind !== WORKSPACE_KIND) {
-    return { error: 'This is not a BIM Showcase Hub workspace.' };
+    return { error: translateNow('workspace.error.notWorkspace') };
   }
   if (parsed.version !== WORKSPACES_VERSION) {
     return {
-      error: `This workspace is version ${String(parsed.version)}; this app reads version ${WORKSPACES_VERSION}.`,
+      error: translateNow('workspace.error.version', {
+        found: String(parsed.version),
+        expected: WORKSPACES_VERSION,
+      }),
     };
   }
-  const name = cleanWorkspaceName(parsed.name) ?? 'Imported layout';
+  const name =
+    cleanWorkspaceName(parsed.name) ?? translateNow('workspace.importedName');
   const layout = parseLayout(
     JSON.stringify({ version: LAYOUT_VERSION, layout: parsed.layout }),
   );
-  if (!layout?.dock) return { error: 'This workspace has no valid layout.' };
+  if (!layout?.dock) return { error: translateNow('workspace.error.noLayout') };
   return {
     workspace: {
       id: newWorkspaceId(),

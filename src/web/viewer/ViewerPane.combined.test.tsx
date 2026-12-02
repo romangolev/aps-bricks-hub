@@ -7,17 +7,13 @@ import {
 } from './MockViewerAdapter.js';
 import {
   CANCELLED_MESSAGE,
-  MODEL_LIMIT_MESSAGE,
   ModelSetError,
   type ModelSource,
+  modelLimitMessage,
 } from './modelSet.js';
 import { claimRegion, resetRegion } from './region.js';
 import type { ViewerAdapter, ViewerAdapterFactory } from './ViewerAdapter.js';
-import {
-  ADD_FAILED_MESSAGE,
-  NOTICE_DISMISS_MS,
-  ViewerPane,
-} from './ViewerPane.js';
+import { NOTICE_DISMISS_MS, ViewerPane } from './ViewerPane.js';
 
 function tracked() {
   const created: ViewerAdapter[] = [];
@@ -245,7 +241,7 @@ describe('ViewerPane with several models', () => {
     await screen.findByRole('button', { name: 'Models in this viewer (2)' });
     rerender(<ViewerPane urn="urn-a" members={[B, C]} factory={factory} />);
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent(ADD_FAILED_MESSAGE);
+    expect(alert).toHaveTextContent('Could not add the model');
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -268,11 +264,11 @@ describe('ViewerPane with several models', () => {
           factory={factory}
         />,
       );
-      await screen.findByText(MODEL_LIMIT_MESSAGE);
+      await screen.findByText(modelLimitMessage());
       await act(async () => {
         await vi.advanceTimersByTimeAsync(NOTICE_DISMISS_MS + 10);
       });
-      expect(screen.queryByText(MODEL_LIMIT_MESSAGE)).toBeNull();
+      expect(screen.queryByText(modelLimitMessage())).toBeNull();
     } finally {
       vi.useRealTimers();
     }
@@ -294,7 +290,7 @@ describe('ViewerPane with several models', () => {
         factory={factory}
       />,
     );
-    expect(await screen.findByText(MODEL_LIMIT_MESSAGE)).toBeInTheDocument();
+    expect(await screen.findByText(modelLimitMessage())).toBeInTheDocument();
     expect(groups()).toHaveLength(MAX_COMBINED_MODELS);
   });
 });

@@ -1,4 +1,6 @@
 import { hexToRgba } from '../extensions/paintBrushes.js';
+import type { MessageId } from '../i18n/en.js';
+import { translateNow } from '../i18n/i18n.js';
 import { BSH_KEYS, defineRecord } from '../storage.js';
 import { colorLayersFor } from '../viewer/colorLayers.js';
 import { claimGhosting, releaseGhosting } from '../viewer/ghosting.js';
@@ -6,18 +8,18 @@ import type { Rgba, ViewerAdapter } from '../viewer/ViewerAdapter.js';
 
 export interface TintSwatch {
   hex: string;
-  name: string;
+  nameKey: MessageId;
 }
 
 export const TINT_SWATCHES: readonly TintSwatch[] = [
-  { hex: '#3b82f6', name: 'Blue' },
-  { hex: '#f97316', name: 'Orange' },
-  { hex: '#22c55e', name: 'Green' },
-  { hex: '#a855f7', name: 'Purple' },
-  { hex: '#eab308', name: 'Yellow' },
-  { hex: '#ef4444', name: 'Red' },
-  { hex: '#14b8a6', name: 'Teal' },
-  { hex: '#64748b', name: 'Slate' },
+  { hex: '#3b82f6', nameKey: 'tint.blue' },
+  { hex: '#f97316', nameKey: 'tint.orange' },
+  { hex: '#22c55e', nameKey: 'tint.green' },
+  { hex: '#a855f7', nameKey: 'tint.purple' },
+  { hex: '#eab308', nameKey: 'tint.yellow' },
+  { hex: '#ef4444', nameKey: 'tint.red' },
+  { hex: '#14b8a6', nameKey: 'tint.teal' },
+  { hex: '#64748b', nameKey: 'tint.slate' },
 ];
 
 export const DEFAULT_TINT_PALETTE: readonly string[] = TINT_SWATCHES.map(
@@ -192,7 +194,7 @@ export function tintName(hex: string): string {
   const known = TINT_SWATCHES.find(
     (swatch) => swatch.hex === hex.toLowerCase(),
   );
-  return known?.name ?? hex.toUpperCase();
+  return known ? translateNow(known.nameKey) : hex.toUpperCase();
 }
 
 async function visibleIds(

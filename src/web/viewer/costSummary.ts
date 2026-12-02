@@ -1,4 +1,5 @@
 import { MAX_COMBINED_MODELS } from '../../shared/combined.js';
+import { translateNow } from '../i18n/i18n.js';
 
 export interface CostSummary {
   count: number;
@@ -15,9 +16,9 @@ export function summarizeCost(
   const parts = known.length > 0 ? known.reduce((a, b) => a + b, 0) : null;
   let warning: string | null = null;
   if (count >= cap) {
-    warning = `Limit reached: a combined view holds up to ${cap} models.`;
+    warning = translateNow('cost.limitReached', { cap });
   } else if (count === cap - 1) {
-    warning = 'One more model fits. Large combinations can be slow.';
+    warning = translateNow('cost.oneMore');
   }
   return { count, parts, warning };
 }

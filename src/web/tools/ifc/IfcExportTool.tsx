@@ -3,6 +3,7 @@ import {
   describeIfcStatus,
   exportToIfc,
 } from '../../extensions/ifcExport.js';
+import { translateNow } from '../../i18n/i18n.js';
 import {
   exportEntry,
   exportFileName,
@@ -17,19 +18,25 @@ import { IfcFields } from './IfcFields.js';
 import { ifcBatchMode } from './ifcBatchMode.js';
 import { IFC_SETTINGS, type IfcToolSettings } from './ifcSettings.js';
 
-export const IFC_TOOLTIP = 'Export IFC';
-
 export function ifcFileNameFrom(fileName?: string): string {
   return exportFileName(fileName, DEFAULT_IFC_FILE_NAME, '', 'ifc');
 }
 
 export class IfcExportTool extends ViewerTool<IfcToolSettings> {
   readonly id = 'ifc';
-  readonly title = 'IFC export';
-  readonly description =
-    'Export the model to an .ifc file from the viewer toolbar, using the IFC file settings below.';
   readonly settings = IFC_SETTINGS;
-  readonly exportTitle = IFC_TOOLTIP;
+
+  get title(): string {
+    return translateNow('tools.ifc.title');
+  }
+
+  get description(): string {
+    return translateNow('tools.ifc.description');
+  }
+
+  override get exportTitle(): string {
+    return translateNow('tools.ifc.tooltip');
+  }
 
   contribute(ctx: ToolContext): ToolContribution {
     const entry = exportEntry(
@@ -38,8 +45,8 @@ export class IfcExportTool extends ViewerTool<IfcToolSettings> {
       {
         id: 'export-ifc',
         icon: 'bsh-ico-ifc',
-        tooltip: IFC_TOOLTIP,
-        label: 'Exporting IFC',
+        tooltip: this.exportTitle,
+        label: translateNow('tools.ifc.task'),
       },
       ({ task }) =>
         exportToIfc(ctx.adapter, {
@@ -58,7 +65,7 @@ export class IfcExportTool extends ViewerTool<IfcToolSettings> {
             {
               id: ctx.id('ifc-export-now'),
               icon: 'bsh-ico-ifc',
-              tooltip: 'Export current model',
+              tooltip: translateNow('tools.ifc.exportCurrent'),
               run: entry.onExport,
             },
             ...(focusDocuments
@@ -66,7 +73,7 @@ export class IfcExportTool extends ViewerTool<IfcToolSettings> {
                   {
                     id: ctx.id('ifc-batch'),
                     icon: 'bsh-ico-ifc-batch',
-                    tooltip: 'Batch export IFC',
+                    tooltip: translateNow('tools.ifc.batchExport'),
                     run: () => {
                       ifcBatchMode.set(true);
                       focusDocuments();
@@ -79,7 +86,7 @@ export class IfcExportTool extends ViewerTool<IfcToolSettings> {
                   {
                     id: ctx.id('ifc-settings'),
                     icon: 'bsh-ico-ifc-settings',
-                    tooltip: 'IFC settings',
+                    tooltip: translateNow('tools.ifc.settings'),
                     run: () => openModal(this.modalId),
                   },
                 ]

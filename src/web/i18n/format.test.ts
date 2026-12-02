@@ -12,4 +12,17 @@ describe('display formatting', () => {
     expect(formatDateTime(iso, 'ru')).toMatch(/20\.11\.2026/);
     expect(formatDateTime(iso, 'en')).toMatch(/11\/20\/2026|Nov/);
   });
+
+  it('uses locale separators for es and de', () => {
+    expect(formatCount(12345.5, 'de')).toBe('12.345,5');
+    expect(formatCount(1234.5, 'de')).toBe('1.234,5');
+    expect(formatCount(12345.5, 'es')).toBe('12.345,5');
+    expect(formatCount(1234.5, 'es')).toBe('1234,5');
+  });
+
+  it('formats es and de dates day first', () => {
+    const iso = '2026-11-20T10:00:00Z';
+    expect(formatDateTime(iso, 'es')).toMatch(/20\/11\/2026/);
+    expect(formatDateTime(iso, 'de')).toMatch(/20\.11\.2026/);
+  });
 });

@@ -1,5 +1,6 @@
 import { lazy, type ReactNode, Suspense } from 'react';
 import { useSession } from '../api/hooks.js';
+import { useT } from '../i18n/i18n.js';
 import { loadLayoutProvider } from '../layout/preload.js';
 import { AppSkeleton } from './AppSkeleton.js';
 import { Landing } from './Landing.js';
@@ -14,12 +15,13 @@ const LayoutProvider = lazy(() =>
 
 export function AppShell({ children }: { children: ReactNode }) {
   const session = useSession();
+  const t = useT();
   const signedIn = Boolean(session.data);
 
   return (
     <div className="app-shell" data-signed-in={signedIn}>
       <a className="skip-link" href="#main">
-        Skip to content
+        {t('app.skipToContent')}
       </a>
       {session.isPending ? (
         <AppSkeleton />

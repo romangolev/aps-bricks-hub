@@ -1,5 +1,11 @@
 import { flag, isRecord } from '../../shared/guards.js';
-import type { ChartPaletteId } from '../extensions/dashboardData.js';
+import type {
+  Aggregate,
+  ChartPaletteId,
+  ChartType,
+} from '../extensions/dashboardData.js';
+import type { ElementAction } from '../extensions/elementActions.js';
+import type { MessageId } from '../i18n/en.js';
 import {
   BSH_KEYS,
   defineRecord,
@@ -20,6 +26,36 @@ export const CHART_PALETTE_LABELS: Record<ChartPaletteId, string> = {
   viridis: 'Viridis (colour-blind safe)',
   contrast: 'High contrast',
 };
+
+export const AGGREGATE_KEYS = {
+  count: 'dashboard.aggregateCount',
+  sum: 'dashboard.aggregateSum',
+  avg: 'dashboard.aggregateAvg',
+  min: 'dashboard.aggregateMin',
+  max: 'dashboard.aggregateMax',
+} as const satisfies Record<Aggregate, MessageId>;
+
+export const AGGREGATE_PAST_KEYS = {
+  count: 'dashboard.aggregateCount',
+  sum: 'dashboard.pastSum',
+  avg: 'dashboard.pastAvg',
+  min: 'dashboard.pastMin',
+  max: 'dashboard.pastMax',
+} as const satisfies Record<Aggregate, MessageId>;
+
+export const ELEMENT_ACTION_KEYS = {
+  select: 'elementAction.select',
+  isolate: 'elementAction.isolate',
+  hide: 'elementAction.hide',
+  zoom: 'elementAction.zoom',
+} as const satisfies Record<ElementAction, MessageId>;
+
+export const CHART_TYPE_KEYS = {
+  bar: 'dashboard.typeBar',
+  hbar: 'dashboard.typeHbar',
+  doughnut: 'dashboard.typeDoughnut',
+  table: 'dashboard.typeTable',
+} as const satisfies Record<ChartType, MessageId>;
 
 export interface ChartSettings {
   palette: ChartPaletteId;

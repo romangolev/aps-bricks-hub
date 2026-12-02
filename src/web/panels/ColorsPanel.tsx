@@ -7,6 +7,7 @@ import {
 } from '../extensions/colorBy.js';
 import { colorByRules, ruleProperties } from '../extensions/colorRules.js';
 import { readChartTheme, seriesColors } from '../extensions/dashboardData.js';
+import { useT } from '../i18n/i18n.js';
 import { usePersisted } from '../storage.js';
 import { NumberField } from '../ui/NumberField.js';
 import {
@@ -35,6 +36,7 @@ export interface ColorsPanelProps {
 }
 
 export function ColorsPanel({ adapter }: ColorsPanelProps) {
+  const t = useT();
   const uid = useId();
   const resolved = useResolvedAdapter(adapter);
   const [settings, setSettings] = usePersisted(COLORS_SETTINGS);
@@ -101,14 +103,14 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
   return (
     <Drawer aria-labelledby={`${uid}-title`}>
       <DrawerHeader>
-        <CardTitle id={`${uid}-title`}>Colors</CardTitle>
+        <CardTitle id={`${uid}-title`}>{t('colors.title')}</CardTitle>
       </DrawerHeader>
       <DrawerBody>
         {resolved ? (
           <>
             <RadioGroup
               className="bsh-kinds"
-              aria-label="Colour by"
+              aria-label={t('colors.colorBy')}
               name={uid}
               value={rulesMode ? 'rules' : 'property'}
               onValueChange={(next) =>
@@ -117,11 +119,11 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
             >
               <label className={buttonClasses({})}>
                 <Radio value="property" />
-                By property
+                {t('colors.byProperty')}
               </label>
               <label className={buttonClasses({})}>
                 <Radio value="rules" />
-                By rules
+                {t('colors.byRules')}
               </label>
             </RadioGroup>
             {rulesMode ? (
@@ -134,7 +136,7 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
               <>
                 <Select
                   className="bsh-select"
-                  aria-label="Property"
+                  aria-label={t('colors.property')}
                   value={settings.spec.property}
                   onValueChange={(next) =>
                     update({
@@ -150,7 +152,7 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
                 </Select>
                 <Select
                   className="bsh-select"
-                  aria-label="Mode"
+                  aria-label={t('colors.mode')}
                   value={settings.spec.mode}
                   onValueChange={(next) =>
                     update({
@@ -161,12 +163,16 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
                     })
                   }
                 >
-                  <SelectOption value="category">Values</SelectOption>
-                  <SelectOption value="range">Ranges</SelectOption>
+                  <SelectOption value="category">
+                    {t('colors.modeValues')}
+                  </SelectOption>
+                  <SelectOption value="range">
+                    {t('colors.modeRanges')}
+                  </SelectOption>
                 </Select>
                 {settings.spec.mode === 'category' ? (
                   <FieldLabel layout="inline" variant="quiet">
-                    Top values
+                    {t('colors.topValues')}
                     <NumberField
                       value={settings.spec.topN}
                       min={COLOR_TOP_N_MIN}
@@ -182,15 +188,15 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
             )}
             <div className="bsh-presets">
               <Button onClick={() => setRequested(true)}>
-                Color the model
+                {t('colors.colorModel')}
               </Button>
             </div>
             {state.status === 'idle' ? (
               <StateBlock
                 variant="empty"
                 compact
-                title="No colours yet"
-                message="Open a viewable version to colour its elements."
+                title={t('colors.emptyTitle')}
+                message={t('colors.emptyMessage')}
               />
             ) : null}
             <ScopedRowsStatus state={state} resolved={resolved} />
@@ -206,8 +212,8 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
           <StateBlock
             variant="empty"
             compact
-            title="No colours yet"
-            message="Open a viewable version to colour its elements."
+            title={t('colors.emptyTitle')}
+            message={t('colors.emptyMessage')}
           />
         )}
       </DrawerBody>

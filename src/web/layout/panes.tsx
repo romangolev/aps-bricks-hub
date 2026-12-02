@@ -13,6 +13,7 @@ import { StateBlock } from '../components/StateBlock.js';
 import { useTreeControl } from '../components/TreeControl.js';
 import { TreePanel } from '../components/TreePanel.js';
 import { DEFAULT_FILE_NAME } from '../extensions/excelExport.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import { useModal } from '../modal/ModalContext.js';
 import { DASHBOARD_SETTINGS_ID } from '../panels/DashboardSettings.js';
 import {
@@ -63,13 +64,12 @@ export function pausedCopy(count: number): {
 } {
   return count > 1
     ? {
-        message: `This tab holds ${count} models. Only a few models stay loaded at once. Load them again to keep working with them.`,
-        action: 'Load models',
+        message: translateNow('paused.messageMany', { count }),
+        action: translateNow('paused.loadMany'),
       }
     : {
-        message:
-          'Only a few models stay loaded at once. Load this one again to keep working with it.',
-        action: 'Load model',
+        message: translateNow('paused.messageOne'),
+        action: translateNow('paused.loadOne'),
       };
 }
 
@@ -96,6 +96,7 @@ export function TreePane() {
 }
 
 export function ModelPaneBody({ instance }: { instance: string }) {
+  const t = useT();
   const layout = useLayout();
   const modal = useModal();
   const state = useOpenModels();
@@ -146,7 +147,7 @@ export function ModelPaneBody({ instance }: { instance: string }) {
       data-active={active}
       data-live={live}
     >
-      <section className="model-viewer" aria-label="Model viewer">
+      <section className="model-viewer" aria-label={t('modelPane.viewer')}>
         {live ? (
           <ViewerPane
             urn={instance}
@@ -207,7 +208,7 @@ export function ModelPaneBody({ instance }: { instance: string }) {
             <div className="bsh-viewer-overlay">
               <StateBlock
                 variant="empty"
-                title="Paused to save memory"
+                title={t('paused.title')}
                 message={pausedCopy(members.length + 1).message}
                 action={{
                   label: pausedCopy(members.length + 1).action,
@@ -230,6 +231,7 @@ function useActiveModelTitle() {
 }
 
 export function SummaryPane({ instance }: { instance?: string }) {
+  const t = useT();
   const layout = useLayout();
   const model = useActiveModelTitle();
   const modal = useModal();
@@ -238,7 +240,7 @@ export function SummaryPane({ instance }: { instance?: string }) {
     : SUMMARY_PANEL;
   const stackable = !instance && layout.mode === 'stacked';
   return (
-    <aside className="pane-summary" aria-label="Model summary">
+    <aside className="pane-summary" aria-label={t('pane.modelSummary.title')}>
       <ModelSummaryPanel
         panel={panel}
         {...(instance ? { title: layout.paneTitle(panel).label } : { model })}

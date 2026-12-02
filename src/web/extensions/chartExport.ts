@@ -1,3 +1,4 @@
+import { translateNow } from '../i18n/i18n.js';
 import { AGGREGATE_LABELS, type ChartData } from './dashboardData.js';
 import { saveBlob } from './download.js';
 import { applyNamePattern, toDelimited } from './exportFormats.js';
@@ -9,7 +10,7 @@ export function chartTable(chart: ChartData): {
   const numeric = chart.aggregate !== undefined && chart.aggregate !== 'count';
   if (!numeric) {
     return {
-      header: [chart.property, 'Count'],
+      header: [chart.property, translateNow('chart.header.count')],
       rows: chart.data.map((d) => [d.label, d.count]),
     };
   }
@@ -17,7 +18,7 @@ export function chartTable(chart: ChartData): {
     chart.unit ? ` (${chart.unit})` : ''
   }`;
   return {
-    header: [chart.property, valueLabel, 'Elements'],
+    header: [chart.property, valueLabel, translateNow('chart.header.elements')],
     rows: chart.data.map((d) => [
       d.label,
       d.value === undefined ? '' : Number(d.value.toFixed(4)),
@@ -100,7 +101,8 @@ export function chartPng(
     context.fillText(item.label.slice(0, 22), x + 16, y);
     y += LEGEND_ROW;
   }
-  if (decor.more) context.fillText(`${decor.more} more`, x, y);
+  if (decor.more)
+    context.fillText(translateNow('chart.more', { count: decor.more }), x, y);
   return new Promise((resolve) => flat.toBlob(resolve, 'image/png'));
 }
 

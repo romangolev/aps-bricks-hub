@@ -1,3 +1,4 @@
+import { translateNow } from '../i18n/i18n.js';
 import { colorLayersFor } from '../viewer/colorLayers.js';
 import type { ModelDbId } from '../viewer/modelSet.js';
 import type { Rgba, ViewerAdapter } from '../viewer/ViewerAdapter.js';
@@ -27,61 +28,189 @@ interface PaintPalette {
 export const PAINT_PALETTES: readonly PaintPalette[] = [
   {
     id: 'default',
-    label: 'Default',
+    get label() {
+      return translateNow('paint.palette.default');
+    },
     swatches: [
-      { hex: '#ef4444', name: 'Red' },
-      { hex: '#22c55e', name: 'Green' },
-      { hex: '#3b82f6', name: 'Blue' },
+      {
+        hex: '#ef4444',
+        get name() {
+          return translateNow('paint.color.red');
+        },
+      },
+      {
+        hex: '#22c55e',
+        get name() {
+          return translateNow('paint.color.green');
+        },
+      },
+      {
+        hex: '#3b82f6',
+        get name() {
+          return translateNow('paint.color.blue');
+        },
+      },
     ],
   },
   {
     id: 'okabe-ito',
-    label: 'Okabe–Ito (colour-blind safe)',
+    get label() {
+      return translateNow('paint.palette.okabeIto');
+    },
     swatches: [
-      { hex: '#e69f00', name: 'Orange' },
-      { hex: '#56b4e9', name: 'Sky blue' },
-      { hex: '#009e73', name: 'Bluish green' },
-      { hex: '#f0e442', name: 'Yellow' },
-      { hex: '#0072b2', name: 'Blue' },
-      { hex: '#d55e00', name: 'Vermillion' },
-      { hex: '#cc79a7', name: 'Reddish purple' },
-      { hex: '#000000', name: 'Black' },
+      {
+        hex: '#e69f00',
+        get name() {
+          return translateNow('paint.color.orange');
+        },
+      },
+      {
+        hex: '#56b4e9',
+        get name() {
+          return translateNow('paint.color.skyBlue');
+        },
+      },
+      {
+        hex: '#009e73',
+        get name() {
+          return translateNow('paint.color.bluishGreen');
+        },
+      },
+      {
+        hex: '#f0e442',
+        get name() {
+          return translateNow('paint.color.yellow');
+        },
+      },
+      {
+        hex: '#0072b2',
+        get name() {
+          return translateNow('paint.color.blue');
+        },
+      },
+      {
+        hex: '#d55e00',
+        get name() {
+          return translateNow('paint.color.vermillion');
+        },
+      },
+      {
+        hex: '#cc79a7',
+        get name() {
+          return translateNow('paint.color.reddishPurple');
+        },
+      },
+      {
+        hex: '#000000',
+        get name() {
+          return translateNow('paint.color.black');
+        },
+      },
     ],
   },
   {
     id: 'viridis',
-    label: 'Viridis (colour-blind safe)',
+    get label() {
+      return translateNow('paint.palette.viridis');
+    },
     swatches: [
-      { hex: '#440154', name: 'Viridis 1' },
-      { hex: '#46327e', name: 'Viridis 2' },
-      { hex: '#365c8d', name: 'Viridis 3' },
-      { hex: '#277f8e', name: 'Viridis 4' },
-      { hex: '#1fa187', name: 'Viridis 5' },
-      { hex: '#4ac16d', name: 'Viridis 6' },
-      { hex: '#a0da39', name: 'Viridis 7' },
-      { hex: '#fde725', name: 'Viridis 8' },
+      {
+        hex: '#440154',
+        get name() {
+          return translateNow('paint.color.viridis1');
+        },
+      },
+      {
+        hex: '#46327e',
+        get name() {
+          return translateNow('paint.color.viridis2');
+        },
+      },
+      {
+        hex: '#365c8d',
+        get name() {
+          return translateNow('paint.color.viridis3');
+        },
+      },
+      {
+        hex: '#277f8e',
+        get name() {
+          return translateNow('paint.color.viridis4');
+        },
+      },
+      {
+        hex: '#1fa187',
+        get name() {
+          return translateNow('paint.color.viridis5');
+        },
+      },
+      {
+        hex: '#4ac16d',
+        get name() {
+          return translateNow('paint.color.viridis6');
+        },
+      },
+      {
+        hex: '#a0da39',
+        get name() {
+          return translateNow('paint.color.viridis7');
+        },
+      },
+      {
+        hex: '#fde725',
+        get name() {
+          return translateNow('paint.color.viridis8');
+        },
+      },
     ],
   },
   {
     id: 'contrast',
-    label: 'High contrast',
+    get label() {
+      return translateNow('paint.palette.contrast');
+    },
     swatches: [
-      { hex: '#ffffff', name: 'White' },
-      { hex: '#000000', name: 'Black' },
-      { hex: '#ffff00', name: 'Yellow' },
-      { hex: '#00ffff', name: 'Cyan' },
+      {
+        hex: '#ffffff',
+        get name() {
+          return translateNow('paint.color.white');
+        },
+      },
+      {
+        hex: '#000000',
+        get name() {
+          return translateNow('paint.color.black');
+        },
+      },
+      {
+        hex: '#ffff00',
+        get name() {
+          return translateNow('paint.color.yellow');
+        },
+      },
+      {
+        hex: '#00ffff',
+        get name() {
+          return translateNow('paint.color.cyan');
+        },
+      },
     ],
   },
-  { id: 'custom', label: 'Custom swatches', swatches: [] },
+  {
+    id: 'custom',
+    get label() {
+      return translateNow('paint.palette.custom');
+    },
+    swatches: [],
+  },
 ];
 
-const SWATCH_NAMES = new Map<string, string>();
-for (const palette of PAINT_PALETTES) {
-  for (const swatch of palette.swatches) {
-    if (!SWATCH_NAMES.has(swatch.hex)) {
-      SWATCH_NAMES.set(swatch.hex, swatch.name);
-    }
+function swatchName(hex: string): string | undefined {
+  for (const palette of PAINT_PALETTES) {
+    const swatch = palette.swatches.find((item) => item.hex === hex);
+    if (swatch) return swatch.name;
   }
+  return undefined;
 }
 
 export const DEFAULT_PAINT_PALETTE_ID: PaintPaletteId = 'default';
@@ -89,27 +218,46 @@ export const DEFAULT_PAINT_PALETTE_ID: PaintPaletteId = 'default';
 const DEFAULT_SWATCHES =
   PAINT_PALETTES.find((palette) => palette.id === 'default')?.swatches ?? [];
 
+function presetLabel(colorName: string, marker: string): string {
+  return translateNow('paint.presetLabel', {
+    color: colorName.toLowerCase(),
+    marker,
+  });
+}
+
 export const PAINT_PRESETS: readonly PaintPreset[] = [
   {
     id: 'paint-ef4444',
-    colorName: 'Red',
-    label: 'Paint selected items in red (1)',
+    get colorName() {
+      return translateNow('paint.color.red');
+    },
+    get label() {
+      return presetLabel(this.colorName, '1');
+    },
     marker: '1',
     color: [1, 0, 0, 0.5],
     swatch: '#ef4444',
   },
   {
     id: 'paint-22c55e',
-    colorName: 'Green',
-    label: 'Paint selected items in green (2)',
+    get colorName() {
+      return translateNow('paint.color.green');
+    },
+    get label() {
+      return presetLabel(this.colorName, '2');
+    },
     marker: '2',
     color: [0, 1, 0, 0.5],
     swatch: '#22c55e',
   },
   {
     id: 'paint-3b82f6',
-    colorName: 'Blue',
-    label: 'Paint selected items in blue (3)',
+    get colorName() {
+      return translateNow('paint.color.blue');
+    },
+    get label() {
+      return presetLabel(this.colorName, '3');
+    },
     marker: '3',
     color: [0, 0, 1, 0.5],
     swatch: '#3b82f6',
@@ -174,12 +322,12 @@ export function paletteToPresets(
     const base = `paint-${hex.slice(1)}`;
     const id = seen.has(base) ? `${base}-${index}` : base;
     seen.add(id);
-    const colorName = SWATCH_NAMES.get(hex.toLowerCase()) ?? hex.toUpperCase();
+    const colorName = swatchName(hex.toLowerCase()) ?? hex.toUpperCase();
     const marker = String(index + 1);
     return {
       id,
       colorName,
-      label: `Paint selected items in ${colorName.toLowerCase()} (${marker})`,
+      label: presetLabel(colorName, marker),
       marker,
       color: hexToRgba(hex, intensity),
       swatch: hex,
@@ -187,7 +335,9 @@ export function paletteToPresets(
   });
 }
 
-export const RESET_PAINT_LABEL = 'Reset appearance';
+export function resetPaintLabel(): string {
+  return translateNow('paint.resetAppearance');
+}
 
 export interface PaintBatch {
   items: ModelDbId[];

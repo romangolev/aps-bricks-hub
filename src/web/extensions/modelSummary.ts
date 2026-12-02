@@ -1,6 +1,8 @@
 import { isRecord } from '../../shared/guards.js';
 import type { PropertyRow } from '../../shared/types.js';
-import { formatCount as formatLocalCount } from '../i18n/format.js';
+import { formatCount as formatLocalCount, localeOf } from '../i18n/format.js';
+import { translateNow } from '../i18n/i18n.js';
+import { lazyLabels } from '../i18n/lazyLabels.js';
 import { type Language, readSettings } from '../settings/settings.js';
 import { formatCount } from './exportCommon.js';
 import { parseMeasure as parseQuantity } from './measureParse.js';
@@ -85,27 +87,27 @@ export const NUMERIC_AGGREGATES: readonly SummaryAggregate[] = [
   'max',
 ];
 
-export const SUMMARY_AGGREGATE_LABELS: Record<SummaryAggregate, string> = {
-  count: 'Count of values',
-  filled: 'Filled %',
-  empty: 'Empty %',
-  distinct: 'Distinct values',
-  sum: 'Sum',
-  avg: 'Average',
-  min: 'Minimum',
-  max: 'Maximum',
-};
+export const SUMMARY_AGGREGATE_LABELS = lazyLabels<SummaryAggregate>({
+  count: 'summary.aggregate.count',
+  filled: 'summary.aggregate.filled',
+  empty: 'summary.aggregate.empty',
+  distinct: 'summary.aggregate.distinct',
+  sum: 'summary.aggregate.sum',
+  avg: 'summary.aggregate.avg',
+  min: 'summary.aggregate.min',
+  max: 'summary.aggregate.max',
+});
 
-const TITLE_PREFIX: Record<SummaryAggregate, string> = {
-  count: 'Count of',
-  filled: 'Filled % of',
-  empty: 'Empty % of',
-  distinct: 'Distinct values of',
-  sum: 'Sum of',
-  avg: 'Average of',
-  min: 'Minimum of',
-  max: 'Maximum of',
-};
+const COLUMN_TITLE = {
+  count: 'summary.columnTitle.count',
+  filled: 'summary.columnTitle.filled',
+  empty: 'summary.columnTitle.empty',
+  distinct: 'summary.columnTitle.distinct',
+  sum: 'summary.columnTitle.sum',
+  avg: 'summary.columnTitle.avg',
+  min: 'summary.columnTitle.min',
+  max: 'summary.columnTitle.max',
+} as const satisfies Record<SummaryAggregate, string>;
 
 export type ColumnRef = {
   property: string | null;
@@ -191,8 +193,10 @@ export function columnTitle(column: SummaryColumnSpec): string {
   const title = column.title.trim();
   if (title) return title;
   return column.property === null
-    ? 'Count'
-    : `${TITLE_PREFIX[column.aggregate]} ${column.property}`;
+    ? translateNow('summary.countColumn')
+    : translateNow(COLUMN_TITLE[column.aggregate], {
+        property: column.property,
+      });
 }
 
 export interface SummaryView {
@@ -456,20 +460,23 @@ export function formatCell(
   column: SummaryColumnSpec,
   language: Language = readSettings().language,
 ): string {
-  if (cell.status === 'none') return 'n/a';
-  if (cell.status === 'mixed') return 'mixed units';
+  if (cell.status === 'none') return translateNow('summary.cellNone');
+  if (cell.status === 'mixed') return translateNow('summary.cellMixed');
   if (isCountLike(column)) return formatCount(cell.value);
   if (column.aggregate === 'filled' || column.aggregate === 'empty') {
     return formatPercent(cell.value);
   }
-  const number = cell.value.toLocaleString('en-US', {
+  const number = cell.value.toLocaleString(localeOf(language), {
     minimumFractionDigits: 0,
     maximumFractionDigits: column.precision,
   });
   const unit = column.unitLabel || cell.unit;
   const label = unit ? `${number} ${unit}` : number;
   return cell.missing > 0
-    ? `${label} (${formatLocalCount(cell.missing, language)} missing)`
+    ? translateNow('summary.cellWithMissing', {
+        value: label,
+        missing: formatLocalCount(cell.missing, language),
+      })
     : label;
 }
 
@@ -642,8 +649,8 @@ export function summaryTable(
   const cells = cellsByEntry(rows, entries, columns);
   return {
     header: [
-      ...(showProperty ? ['Property'] : []),
-      'Value',
+      ...(showProperty ? [translateNow('summary.header.property')] : []),
+      translateNow('summary.header.value'),
       ...columns.map(columnTitle),
     ],
     rows: entries.map((entry) => {
@@ -712,28 +719,32 @@ export function additionProblem(
 ): string | null {
   if (addition.role === 'rows') {
     const property = addition.property.trim();
-    if (!property) return 'Choose a property';
+    if (!property) return translateNow('summary.problem.chooseProperty');
     const others =
       editing?.role === 'rows'
         ? rows.filter((name) => name !== editing.property)
         : rows;
-    if (others.includes(property)) return 'Already in the rows';
+    if (others.includes(property)) {
+      return translateNow('summary.problem.alreadyInRows');
+    }
     if (!editing && rows.length >= MAX_SUMMARY_ROWS) {
-      return `The summary holds up to ${MAX_SUMMARY_ROWS} row properties`;
+      return translateNow('summary.problem.maxRows', { max: MAX_SUMMARY_ROWS });
     }
     return null;
   }
   const { column } = addition;
-  if (!column.property) return 'Choose a property';
+  if (!column.property) return translateNow('summary.problem.chooseProperty');
   const others =
     editing?.role === 'column'
       ? columns.filter((item) => item.id !== editing.column.id)
       : columns;
   if (others.some((item) => item.id === column.id)) {
-    return 'This column already exists';
+    return translateNow('summary.problem.columnExists');
   }
   if (!editing && columns.length >= MAX_SUMMARY_COLUMNS) {
-    return `The summary holds up to ${MAX_SUMMARY_COLUMNS} columns`;
+    return translateNow('summary.problem.maxColumns', {
+      max: MAX_SUMMARY_COLUMNS,
+    });
   }
   return null;
 }

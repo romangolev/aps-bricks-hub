@@ -18,8 +18,8 @@ export function ChartSettingsSection() {
         {t('settings.charts')}
       </h3>
       <SettingsField
-        label="Chart palette"
-        hint="Colours every bar, slice, legend swatch and table swatch."
+        label={t('chartSettings.palette')}
+        hint={t('chartSettings.paletteHint')}
       >
         {(id) => (
           <>
@@ -43,16 +43,16 @@ export function ChartSettingsSection() {
         )}
       </SettingsField>
       <SwitchRow
-        label="Pattern fills"
-        description="Textures each series so neighbouring colours stay apart in print."
+        label={t('chartSettings.patterns')}
+        description={t('chartSettings.patternsHint')}
         checked={settings.patterns}
         onChange={() =>
           update((prev) => ({ ...prev, patterns: !prev.patterns }))
         }
       />
       <SwitchRow
-        label="Always show the data table"
-        description="Keeps the table under every chart open instead of collapsed."
+        label={t('chartSettings.dataTable')}
+        description={t('chartSettings.dataTableHint')}
         checked={settings.dataTable}
         onChange={() =>
           update((prev) => ({ ...prev, dataTable: !prev.dataTable }))

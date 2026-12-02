@@ -2,6 +2,7 @@ import { useParams, useSearch } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useModelContext } from '../api/useModelContext.js';
 import { useOpenModels } from '../api/useOpenModels.js';
+import { useT } from '../i18n/i18n.js';
 import { ifcBatchMode, useIfcBatchMode } from '../tools/ifc/ifcBatchMode.js';
 import { exportPickedAsIfcBatch } from '../tools/ifc/ifcBatchTask.js';
 import { DocumentsHome } from './tree/DocumentsHome.js';
@@ -16,6 +17,7 @@ export interface TreePanelProps {
 }
 
 export function TreePanel({ onNavigate }: TreePanelProps) {
+  const t = useT();
   const { urn } = useParams({ strict: false }) as { urn?: string };
   const search = useSearch({ strict: false }) as Record<string, unknown>;
   const { trail } = useModelContext(urn, search);
@@ -28,9 +30,13 @@ export function TreePanel({ onNavigate }: TreePanelProps) {
   useEffect(() => () => ifcBatchMode.set(false), []);
 
   return (
-    <aside id="document-panel" className="tree-panel" aria-label="Documents">
+    <aside
+      id="document-panel"
+      className="tree-panel"
+      aria-label={t('documents.panelTitle')}
+    >
       <div className="tree-panel__head">
-        <h2 className="tree-panel__title">Documents</h2>
+        <h2 className="tree-panel__title">{t('documents.panelTitle')}</h2>
       </div>
       <div className="docs-toolbar">
         <HubProjectSwitcher onChange={setRoot} />

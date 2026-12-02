@@ -1,3 +1,4 @@
+import { translateNow } from '../i18n/i18n.js';
 import { decodeShare } from './layoutShare.js';
 import type { LayoutModel } from './layoutState.js';
 import type { PaneAppearances } from './paneAppearance.js';
@@ -8,13 +9,11 @@ import {
   type WorkspacePreset,
 } from './workspaces.js';
 
-export const LOCKED_REASON = 'Unlock the layout first';
-export const DOCK_ONLY_REASON = 'Available in the wide layout';
+export const lockedReason = () => translateNow('layout.unlockFirst');
+export const dockOnlyReason = () => translateNow('layout.wideOnly');
 
-const BLOCKED_REASON = {
-  locked: LOCKED_REASON,
-  'dock-only': DOCK_ONLY_REASON,
-} as const;
+const blockedReason = (result: 'locked' | 'dock-only') =>
+  result === 'locked' ? lockedReason() : dockOnlyReason();
 
 interface LayoutApplyDeps {
   lifecycle: Pick<
@@ -62,7 +61,7 @@ export function createLayoutApply({
       { layout },
       name,
     );
-    if (result !== 'applied') return BLOCKED_REASON[result];
+    if (result !== 'applied') return blockedReason(result);
     const travels = Object.keys(next).length > 0;
     undoAppearances = travels ? appearances.read() : null;
     if (travels) appearances.replace(next);
@@ -88,7 +87,7 @@ export function createLayoutApply({
         preset.name,
       );
       if (result !== 'applied') {
-        notify(BLOCKED_REASON[result]);
+        notify(blockedReason(result));
         return;
       }
       undoAppearances = null;
@@ -109,13 +108,13 @@ export function createLayoutApply({
       const blocked = applyLayout(layout, name, next);
       if (blocked) return blocked;
       setActive(null);
-      notify(`Layout ${name} imported`);
+      notify(translateNow('layout.imported', { name }));
       return null;
     },
     applyShared: async (param) => {
       const text = await decodeShare(param);
       if (!text) {
-        notify('This share link is not a readable layout.');
+        notify(translateNow('layout.shareUnreadable'));
         return;
       }
       const parsed = parseWorkspace(text);

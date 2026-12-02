@@ -35,7 +35,7 @@ import { TopBar } from '../components/TopBar.js';
 import { TreeControlContext } from '../components/TreeControl.js';
 import { useMediaQuery } from '../components/useMediaQuery.js';
 import { writeClipboard } from '../extensions/clipboard.js';
-import { useT } from '../i18n/i18n.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import { resetHints } from '../onboarding/hints.js';
 import { ModelRouteSync } from '../routes/ModelRouteSync.js';
 import { useSettings } from '../settings/SettingsContext.js';
@@ -170,10 +170,6 @@ function focusTreeTarget() {
   });
 }
 
-const paneFallback = (
-  <StateBlock variant="loading" compact message="Loading" rows={3} />
-);
-
 function titlesFor(models: OpenModelsState, language: Language): PaneTitles {
   const titles: Record<PanelId, PaneTitle> = {};
   for (const { urn, context, spread } of models.models) {
@@ -188,7 +184,13 @@ function titlesFor(models: OpenModelsState, language: Language): PaneTitles {
   if (active) {
     for (const id of FOLLOWERS) {
       const label = paneById(id).title;
-      titles[id] = { label, tooltip: `${label} of ${active.label}` };
+      titles[id] = {
+        label,
+        tooltip: translateNow('pane.tooltipOf', {
+          label,
+          model: active.label,
+        }),
+      };
     }
   }
   return titles;
@@ -284,6 +286,9 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
   const ownerId = user?.id;
   const ownerName = user?.name ?? '';
   const t = useT();
+  const paneFallback = (
+    <StateBlock variant="loading" compact message={t('ui.loading')} rows={3} />
+  );
   const { language } = useSettings().settings;
   const lifecycleRef = useRef<PaneLifecycle | null>(null);
   const modelStore = useOwnedModels(
@@ -404,7 +409,9 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
     const { notify, getState } = lifecycle;
     const exportText = () =>
       serializeWorkspace({
-        name: activeNameOf(workspaces.items, activeWorkspace) ?? 'Layout',
+        name:
+          activeNameOf(workspaces.items, activeWorkspace) ??
+          t('workspace.defaultName'),
         layout: model,
         appearances,
       });
@@ -434,7 +441,7 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
         const result = saveWorkspace(workspaces, name, model, appearances);
         if (!result) return null;
         if ('error' in result) {
-          notify('Workspace limit reached. Delete one first.');
+          notify(t('workspace.limitReached'));
           return null;
         }
         const replaced = workspaces.items.some(
@@ -443,7 +450,9 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
         setWorkspaces(result.store);
         layoutApply.setActive(result.workspace.id);
         notify(
-          `Workspace ${result.workspace.name} ${replaced ? 'replaced' : 'saved'}`,
+          t(replaced ? 'workspace.replaced' : 'workspace.savedToast', {
+            name: result.workspace.name,
+          }),
         );
         return result.workspace;
       },
@@ -451,13 +460,13 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
         const next = renameWorkspace(workspaces, id, name);
         if (next === workspaces) return false;
         setWorkspaces(next);
-        notify('Workspace renamed');
+        notify(t('workspace.renamed'));
         return true;
       },
       remove: (id) => {
         setWorkspaces(removeWorkspace(workspaces, id));
         if (activeWorkspace === id) layoutApply.setActive(null);
-        notify('Workspace deleted');
+        notify(t('workspace.deleted'));
       },
       revert: layoutApply.revert,
       importText: (text) => {
@@ -469,14 +478,16 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
       download: () => {
         const name = activeNameOf(workspaces.items, activeWorkspace);
         const saved = downloadText(workspaceFileName(name), exportText());
-        notify(saved ? 'Workspace downloaded' : 'Downloads are unavailable');
+        notify(
+          t(saved ? 'workspace.downloaded' : 'workspace.downloadsUnavailable'),
+        );
       },
       copyJson: () => {
         void writeClipboard(exportText()).then((copied) =>
           notify(
             copied
-              ? 'Workspace JSON copied'
-              : 'Clipboard is unavailable; use Download layout',
+              ? t('workspace.jsonCopied')
+              : t('workspace.clipboardUnavailable'),
           ),
         );
       },
@@ -488,16 +499,16 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
             const copied = await writeClipboard(text);
             notify(
               copied
-                ? 'Layout too long for a link; workspace JSON copied instead'
-                : 'Layout too long for a link; use Download layout',
+                ? t('workspace.linkTooLongCopied')
+                : t('workspace.linkTooLong'),
             );
             return;
           }
           const copied = await writeClipboard(link);
           notify(
             copied
-              ? 'Share link copied'
-              : 'Clipboard is unavailable; use Download layout',
+              ? t('workspace.linkCopied')
+              : t('workspace.clipboardUnavailable'),
           );
         })();
       },
@@ -513,6 +524,7 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
     model,
     appearances,
     setWorkspaces,
+    t,
   ]);
 
   const instanceKey = instances.join('\n');

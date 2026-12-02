@@ -2,6 +2,9 @@ import {
   DEFAULT_CONFIRM_ABOVE,
   safeName,
 } from '../../extensions/exportFormats.js';
+import { formatCount } from '../../i18n/format.js';
+import { translateNow } from '../../i18n/i18n.js';
+import { readSettings } from '../../settings/settings.js';
 import { startTask, type TaskHandle } from '../../tasks/taskStore.js';
 import type {
   ExportToolSpec,
@@ -41,7 +44,7 @@ export function runOnce(
   try {
     void start({ task, signal: controller.signal })
       .then(
-        () => task.fail('Export ended without a result'),
+        () => task.fail(translateNow('export.endedWithoutResult')),
         (error: unknown) => task.fail(error),
       )
       .finally(() => {
@@ -134,7 +137,9 @@ export function confirmLargeExport(
   return (
     rowCount <= limit ||
     window.confirm(
-      `Export ${rowCount.toLocaleString('en-US')} elements? This can take a while.`,
+      translateNow('export.confirmLarge', {
+        count: formatCount(rowCount, readSettings().language),
+      }),
     )
   );
 }

@@ -9,7 +9,10 @@ vi.mock('./TopBar.js', () => ({ TopBar: () => null }));
 vi.mock('./Hint.js', () => ({
   Hint: ({ id }: { id: string }) => <div data-testid="hint">{id}</div>,
 }));
-vi.mock('../i18n/i18n.js', () => ({ useT: () => (key: string) => key }));
+vi.mock('../i18n/i18n.js', () => ({
+  useT: () => (key: string) => key,
+  translateNow: (key: string) => key,
+}));
 
 beforeEach(() => {
   installMemoryStorage();

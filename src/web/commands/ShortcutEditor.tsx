@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useState } from 'react';
+import { useT } from '../i18n/i18n.js';
 import { usePersisted } from '../storage.js';
 import { Button } from '../ui/Button.js';
 import { Kbd } from '../ui/Kbd.js';
@@ -15,13 +16,13 @@ import {
 } from './viewerShortcutMap.js';
 
 const REFUSALS = {
-  unknown: 'This command cannot be rebound.',
-  invalid: 'Not a valid shortcut. Use one key with optional modifiers.',
-  reserved: 'Reserved for the app.',
-  taken: 'Already used',
+  unknown: 'shortcutEditor.unknown',
+  invalid: 'shortcutEditor.invalid',
+  reserved: 'shortcutEditor.reserved',
 } as const;
 
 export function ShortcutEditor() {
+  const t = useT();
   const [overrides] = usePersisted(VIEWER_SHORTCUT_KEYS);
   const [capturing, setCapturing] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -43,12 +44,14 @@ export function ShortcutEditor() {
     const check = checkViewerShortcut(command, keys, overrides);
     if (!check.ok) {
       setMessage(
-        check.by ? `${REFUSALS.taken} by ${check.by}.` : REFUSALS[check.reason],
+        check.reason === 'taken'
+          ? t('shortcutEditor.taken', { by: check.by ?? '' })
+          : t(REFUSALS[check.reason]),
       );
       return;
     }
     setViewerShortcut(command, check.keys);
-    setMessage(`Saved ${formatShortcut(check.keys)}.`);
+    setMessage(t('shortcutEditor.saved', { keys: formatShortcut(check.keys) }));
     setCapturing(null);
   };
   return (
@@ -63,7 +66,9 @@ export function ShortcutEditor() {
               </TableCell>
               <TableCell>
                 <ToggleButton
-                  aria-label={`Change ${shortcut.label}`}
+                  aria-label={t('shortcutEditor.changeLabel', {
+                    label: shortcut.label,
+                  })}
                   pressed={capturing === shortcut.command}
                   onClick={() => {
                     setMessage('');
@@ -72,13 +77,17 @@ export function ShortcutEditor() {
                   onKeyDown={(event) => capture(shortcut.command, event)}
                   onBlur={() => setCapturing(null)}
                 >
-                  {capturing === shortcut.command ? 'Press keys…' : 'Change'}
+                  {capturing === shortcut.command
+                    ? t('shortcutEditor.pressKeys')
+                    : t('shortcutEditor.change')}
                 </ToggleButton>
                 <Button
-                  aria-label={`Reset ${shortcut.label}`}
+                  aria-label={t('shortcutEditor.resetLabel', {
+                    label: shortcut.label,
+                  })}
                   onClick={() => resetViewerShortcut(shortcut.command)}
                 >
-                  Reset
+                  {t('shortcutEditor.reset')}
                 </Button>
               </TableCell>
             </TableRow>
@@ -89,7 +98,9 @@ export function ShortcutEditor() {
         {message}
       </p>
       <div className="settings__actions">
-        <Button onClick={resetViewerShortcuts}>Reset all shortcuts</Button>
+        <Button onClick={resetViewerShortcuts}>
+          {t('shortcutEditor.resetAll')}
+        </Button>
       </div>
     </div>
   );

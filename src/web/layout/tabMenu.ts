@@ -1,5 +1,6 @@
 import type { OpenModelsState, OpenModelsStore } from '../api/openModels.js';
 import type { MenuEntry } from '../components/Menu.js';
+import { translateNow } from '../i18n/i18n.js';
 
 export function modelTabEntries(
   store: Pick<
@@ -20,36 +21,34 @@ export function modelTabEntries(
   return [
     {
       id: 'tab.remember',
-      label: 'Remember view state',
-      description:
-        'Keeps camera, section planes, explode and hidden elements when the tab is paused or the page reloads. Measurements are not kept.',
+      label: translateNow('tab.remember'),
+      description: translateNow('tab.rememberHint'),
       checked: remember,
       onSelect: () => store.setView(urn, { remember: !remember }),
     },
     {
       id: 'tab.pin',
-      label: 'Pin tab',
-      description:
-        'Pinned tabs count toward the memory budget but are never paused.',
+      label: translateNow('tab.pin'),
+      description: translateNow('tab.pinHint'),
       checked: pinned,
       onSelect: () => store.setView(urn, { pinned: !pinned }),
     },
     {
       id: 'tab.closeOthers',
-      label: 'Close other tabs',
+      label: translateNow('tab.closeOthers'),
       description:
         others > 0
-          ? 'Keeps this tab and every pinned tab.'
-          : 'No other unpinned tabs',
+          ? translateNow('tab.closeOthersHint')
+          : translateNow('tab.noOtherTabs'),
       ...(others > 0 ? {} : { disabled: true }),
       onSelect: () => store.closeOthers(urn),
     },
     {
       id: 'tab.reopen',
-      label: 'Reopen closed tab',
+      label: translateNow('tab.reopenClosed'),
       description: canReopen
-        ? 'Restores the most recently closed tab with its view state.'
-        : 'No closed tabs',
+        ? translateNow('tab.reopenHint')
+        : translateNow('layoutCmd.noClosedTabs'),
       ...(canReopen ? {} : { disabled: true }),
       onSelect: () => {
         store.reopenClosed();

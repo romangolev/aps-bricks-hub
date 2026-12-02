@@ -1,16 +1,14 @@
 import { useId, useState } from 'react';
 import type { Vec3 } from '../../shared/combined.js';
+import { formatCount } from '../i18n/format.js';
+import { useT } from '../i18n/i18n.js';
 import { useSettings } from '../settings/SettingsContext.js';
-import type { Language } from '../settings/settings.js';
 import { Button } from '../ui/Button.js';
 import { ToggleButton } from '../ui/ToggleButton.js';
 import { nudgeOffset, resetOffset, snapToAnchor } from '../viewer/alignment.js';
 import { formatKm, type ModelInfo, metersPerUnit } from '../viewer/modelSet.js';
 import type { PlacementInfo } from '../viewer/placement.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
-
-export const VISUAL_ONLY_NOTE =
-  'Visual only. The files and their coordinates do not change.';
 
 export const ALIGNMENT_STEPS = [0.1, 1, 10] as const;
 
@@ -19,23 +17,6 @@ const AXES = [
   { axis: 1, name: 'Y' },
   { axis: 2, name: 'Z' },
 ] as const;
-
-function stepLabel(meters: number): string {
-  return `${meters} m`;
-}
-
-function sharedLabel(value: boolean | null): string {
-  if (value === null) return 'unknown';
-  return value ? 'yes' : 'no';
-}
-
-function distanceLabel(
-  distanceMeters: number | null,
-  language: Language,
-): string {
-  if (distanceMeters === null) return 'unknown';
-  return `${formatKm(distanceMeters, language)} km`;
-}
 
 export interface ModelAlignmentProps {
   adapter: ViewerAdapter | null;
@@ -56,7 +37,20 @@ export function ModelAlignment({
   offsets,
   onOffsetsChange,
 }: ModelAlignmentProps) {
+  const t = useT();
   const { language } = useSettings().settings;
+  const stepLabel = (meters: number) =>
+    t('alignment.stepMeters', { value: formatCount(meters, language) });
+  const sharedLabel = (value: boolean | null) =>
+    value === null
+      ? t('alignment.unknown')
+      : value
+        ? t('alignment.yes')
+        : t('alignment.no');
+  const distanceText = (meters: number | null) =>
+    meters === null
+      ? t('alignment.unknown')
+      : t('alignment.km', { value: formatKm(meters, language) });
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<number>(1);
   const bodyId = useId();
@@ -77,21 +71,30 @@ export function ModelAlignment({
         aria-controls={bodyId}
         onClick={() => setOpen((current) => !current)}
       >
-        Alignment for {model.name}
+        {t('alignment.for', { name: model.name })}
       </Button>
       {open ? (
         <div id={bodyId} className="bsh-models__alignment-body">
           <p id={noteId} className="settings__hint">
-            {VISUAL_ONLY_NOTE}
+            {t('alignment.visualOnly')}
           </p>
-          <p className="settings__hint">Unit: {info?.unit ?? 'unknown'}</p>
           <p className="settings__hint">
-            Shared coordinates: {sharedLabel(info?.sharedCoordinates ?? null)}
+            {t('alignment.unit', {
+              unit: info?.unit ?? t('alignment.unknown'),
+            })}
+          </p>
+          <p className="settings__hint">
+            {t('alignment.shared', {
+              value: sharedLabel(info?.sharedCoordinates ?? null),
+            })}
           </p>
           <p className="settings__hint">
             {anchor
-              ? 'Anchor'
-              : `Distance from ${anchorName ?? 'the anchor'}: ${distanceLabel(info?.distanceMeters ?? null, language)}`}
+              ? t('alignment.anchor')
+              : t('alignment.distance', {
+                  name: anchorName ?? t('alignment.theAnchor'),
+                  distance: distanceText(info?.distanceMeters ?? null),
+                })}
           </p>
           {anchor ? null : (
             <>
@@ -113,7 +116,10 @@ export function ModelAlignment({
                   <span key={name} className="bsh-models__tools">
                     <Button
                       size="small"
-                      aria-label={`Move -${name} ${stepLabel(step)}`}
+                      aria-label={t('alignment.moveNegative', {
+                        axis: name,
+                        step: stepLabel(step),
+                      })}
                       aria-describedby={noteId}
                       disabled={disabled}
                       onClick={() =>
@@ -132,7 +138,10 @@ export function ModelAlignment({
                     </Button>
                     <Button
                       size="small"
-                      aria-label={`Move +${name} ${stepLabel(step)}`}
+                      aria-label={t('alignment.movePositive', {
+                        axis: name,
+                        step: stepLabel(step),
+                      })}
                       aria-describedby={noteId}
                       disabled={disabled}
                       onClick={() =>
@@ -168,7 +177,7 @@ export function ModelAlignment({
                     );
                   }}
                 >
-                  Snap centre to anchor
+                  {t('alignment.snap')}
                 </Button>
                 <Button
                   size="small"
@@ -176,7 +185,7 @@ export function ModelAlignment({
                   disabled={disabled}
                   onClick={() => change(resetOffset(offsets, model.id))}
                 >
-                  Reset
+                  {t('alignment.reset')}
                 </Button>
               </div>
             </>

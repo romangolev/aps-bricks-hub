@@ -2,6 +2,7 @@ import { type HTMLAttributes, type ReactNode, type Ref, useId } from 'react';
 import { fold } from '../../../shared/text.js';
 import type { TreeNodeKind } from '../../../shared/types.js';
 import { type ViewState, viewableFor } from '../../../shared/viewState.js';
+import { useT } from '../../i18n/i18n.js';
 import { Badge } from '../../ui/Badge.js';
 import { Checkbox } from '../../ui/Checkbox.js';
 import { Spinner } from '../../ui/Spinner.js';
@@ -195,6 +196,7 @@ export function TreeRowView({
   action,
   rowProps,
 }: TreeRowViewProps) {
+  const t = useT();
   const isVersion = kind === 'version';
   const state = viewStateOf({ viewState });
   const copy = VIEW_STATE_COPY[state];
@@ -226,7 +228,7 @@ export function TreeRowView({
       {...(explained
         ? {
             'aria-describedby': reasonId,
-            title: `${name}. ${reason}`,
+            title: t('tree.rowReason', { name, reason }),
           }
         : {})}
       data-two-line={Boolean(second)}
@@ -284,9 +286,9 @@ export function TreeRowView({
               size="small"
               className="tree-row__latest"
               role="note"
-              aria-label="Latest version"
+              aria-label={t('tree.latestVersion')}
             >
-              Latest
+              {t('tree.latest')}
             </Badge>
           ) : null}
           {isVersion ? (

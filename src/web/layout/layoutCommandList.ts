@@ -1,20 +1,21 @@
 import type { Command } from '../commands/types.js';
+import { translateNow } from '../i18n/i18n.js';
 import { notify } from '../tasks/notifications.js';
-import { DOCK_ONLY_REASON, LOCKED_REASON } from './layoutApply.js';
+import { dockOnlyReason, lockedReason } from './layoutApply.js';
 import type { LayoutApi } from './layoutContext.js';
 import { type PaneCommandContext, paneCommands } from './paneRegistry.js';
 
 export function paneCommandContext(layout: LayoutApi): PaneCommandContext {
   const editable = layout.locked
-    ? LOCKED_REASON
+    ? lockedReason()
     : layout.mode === 'dock'
       ? undefined
-      : DOCK_ONLY_REASON;
+      : dockOnlyReason();
   const createReason = layout.locked
-    ? LOCKED_REASON
+    ? lockedReason()
     : layout.canAddInstance
       ? undefined
-      : 'Open a model first';
+      : translateNow('command.openModelFirst');
   return {
     isOpen: layout.isOpen,
     toggle: layout.togglePane,
@@ -33,8 +34,10 @@ export function layoutCommands(layout: LayoutApi): Command[] {
     ...paneCommands(paneCommandContext(layout)),
     {
       id: 'layout.present',
-      title: layout.presenting ? 'Exit present mode' : 'Present',
-      group: 'Layout',
+      title: translateNow(
+        layout.presenting ? 'layoutCmd.exitPresent' : 'layoutCmd.present',
+      ),
+      group: translateNow('command.group.layout'),
       keywords: 'presentation fullscreen',
       keys: ['mod+alt+p'],
       menu: 'present',
@@ -42,148 +45,157 @@ export function layoutCommands(layout: LayoutApi): Command[] {
         layout.presenting
           ? undefined
           : !docked
-            ? DOCK_ONLY_REASON
+            ? dockOnlyReason()
             : layout.canPresent
               ? undefined
-              : 'Open a model first',
+              : translateNow('command.openModelFirst'),
       ),
       run: () => layout.setPresenting(!layout.presenting),
     },
     {
       id: 'layout.lock',
-      title: layout.locked ? 'Unlock layout' : 'Lock layout',
-      group: 'Layout',
+      title: translateNow(
+        layout.locked ? 'layoutCmd.unlock' : 'layoutCmd.lock',
+      ),
+      group: translateNow('command.group.layout'),
       keys: ['mod+alt+l'],
       menu: 'lock',
       run: () => layout.setLocked(!layout.locked),
     },
     {
       id: 'tabs.reopen',
-      title: 'Reopen closed tab',
-      group: 'Tabs',
+      title: translateNow('tab.reopenClosed'),
+      group: translateNow('command.group.tabs'),
       keywords: 'undo close restore model',
       menu: 'hook',
-      ...reason(layout.canReopen() ? undefined : 'No closed tabs'),
+      ...reason(
+        layout.canReopen() ? undefined : translateNow('layoutCmd.noClosedTabs'),
+      ),
       run: () => {
         layout.reopenClosed();
       },
     },
     {
       id: 'tabs.closeOthers',
-      title: 'Close other tabs',
-      group: 'Tabs',
+      title: translateNow('tab.closeOthers'),
+      group: translateNow('command.group.tabs'),
       keywords: 'pinned tabs close all but this model',
       menu: 'hook',
-      ...reason(layout.activeModel ? undefined : 'Open a model first'),
+      ...reason(
+        layout.activeModel ? undefined : translateNow('command.openModelFirst'),
+      ),
       run: () => layout.closeOthers(),
     },
     {
       id: 'layout.reset',
-      title: 'Reset layout',
-      group: 'Layout',
+      title: translateNow('layout.reset'),
+      group: translateNow('command.group.layout'),
       menu: 'reset',
-      ...reason(layout.locked ? LOCKED_REASON : undefined),
+      ...reason(layout.locked ? lockedReason() : undefined),
       run: () => layout.resetLayout(),
     },
     {
       id: 'layout.undo',
-      title: 'Undo layout change',
-      group: 'Layout',
+      title: translateNow('layoutCmd.undo'),
+      group: translateNow('command.group.layout'),
       keywords: 'back revert move close collapse',
       keys: ['mod+z'],
       scope: 'dock',
       ...reason(
         layout.locked
-          ? LOCKED_REASON
+          ? lockedReason()
           : !docked
-            ? DOCK_ONLY_REASON
+            ? dockOnlyReason()
             : layout.canUndo
               ? undefined
-              : 'Nothing to undo',
+              : translateNow('layoutCmd.nothingToUndo'),
       ),
       run: () => {
         if (!layout.undoLayout()) return;
-        notify('Layout restored', {
-          action: { label: 'Redo', run: () => void layout.redoLayout() },
+        notify(translateNow('layoutCmd.restored'), {
+          action: {
+            label: translateNow('layoutCmd.redoAction'),
+            run: () => void layout.redoLayout(),
+          },
         });
       },
     },
     {
       id: 'layout.redo',
-      title: 'Redo layout change',
-      group: 'Layout',
+      title: translateNow('layoutCmd.redo'),
+      group: translateNow('command.group.layout'),
       keys: ['mod+shift+z', 'mod+y'],
       scope: 'dock',
       ...reason(
         layout.locked
-          ? LOCKED_REASON
+          ? lockedReason()
           : !docked
-            ? DOCK_ONLY_REASON
+            ? dockOnlyReason()
             : layout.canRedo
               ? undefined
-              : 'Nothing to redo',
+              : translateNow('layoutCmd.nothingToRedo'),
       ),
       run: () => void layout.redoLayout(),
     },
     {
       id: 'layout.workspace.save',
-      title: 'Save workspace as…',
-      group: 'Workspaces',
+      title: translateNow('workspace.saveAs'),
+      group: translateNow('command.group.workspaces'),
       keywords: 'preset arrangement named',
       menu: 'hook',
-      ...reason(docked ? undefined : DOCK_ONLY_REASON),
+      ...reason(docked ? undefined : dockOnlyReason()),
       run: () => layout.workspaces.openDialog({ kind: 'save' }),
     },
     {
       id: 'layout.workspace.import',
-      title: 'Import layout…',
-      group: 'Workspaces',
+      title: translateNow('workspace.importMenu'),
+      group: translateNow('command.group.workspaces'),
       keywords: 'paste drop file json',
       menu: 'hook',
       ...reason(
-        layout.locked ? LOCKED_REASON : docked ? undefined : DOCK_ONLY_REASON,
+        layout.locked ? lockedReason() : docked ? undefined : dockOnlyReason(),
       ),
       run: () => layout.workspaces.openDialog({ kind: 'import' }),
     },
     {
       id: 'layout.workspace.download',
-      title: 'Download layout',
-      group: 'Workspaces',
+      title: translateNow('workspace.download'),
+      group: translateNow('command.group.workspaces'),
       keywords: 'export file json workspace',
       menu: 'hook',
       run: () => layout.workspaces.download(),
     },
     {
       id: 'layout.workspace.copy',
-      title: 'Copy layout JSON',
-      group: 'Workspaces',
+      title: translateNow('workspace.copyJson'),
+      group: translateNow('command.group.workspaces'),
       keywords: 'export clipboard workspace',
       menu: 'hook',
       run: () => layout.workspaces.copyJson(),
     },
     {
       id: 'layout.workspace.link',
-      title: 'Copy layout link',
-      group: 'Workspaces',
+      title: translateNow('workspace.copyLink'),
+      group: translateNow('command.group.workspaces'),
       keywords: 'share url compressed',
       menu: 'hook',
-      ...reason(docked ? undefined : DOCK_ONLY_REASON),
+      ...reason(docked ? undefined : dockOnlyReason()),
       run: () => layout.workspaces.copyLink(),
     },
     {
       id: 'layout.workspace.revert',
-      title: 'Revert layout',
-      group: 'Workspaces',
+      title: translateNow('workspace.revert'),
+      group: translateNow('command.group.workspaces'),
       keywords: 'undo workspace previous',
       menu: 'hook',
       ...reason(
         layout.locked
-          ? LOCKED_REASON
+          ? lockedReason()
           : !docked
-            ? DOCK_ONLY_REASON
+            ? dockOnlyReason()
             : layout.workspaces.canRevert
               ? undefined
-              : 'Nothing to revert',
+              : translateNow('layoutCmd.nothingToRevert'),
       ),
       run: () => layout.workspaces.revert(),
     },

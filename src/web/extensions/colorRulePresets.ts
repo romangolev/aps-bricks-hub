@@ -1,3 +1,4 @@
+import { translateNow } from '../i18n/i18n.js';
 import { defineSavedKind } from '../store/savedKinds.js';
 import { type RuleSet, sanitizeRuleSet } from './colorRules.js';
 
@@ -15,5 +16,10 @@ export const COLOR_RULE_PRESETS = defineSavedKind<ColorRulePresetData>({
 export function duplicateRulePreset(id: string): boolean {
   const item = COLOR_RULE_PRESETS.get(id);
   if (!item) return false;
-  return COLOR_RULE_PRESETS.save(`${item.name} copy`, item.data) !== null;
+  return (
+    COLOR_RULE_PRESETS.save(
+      translateNow('colors.copyName', { name: item.name }),
+      item.data,
+    ) !== null
+  );
 }

@@ -1,4 +1,5 @@
 import { DEFAULT_EXPORT_PROPERTIES } from '../../extensions/excelExport.js';
+import { translateNow } from '../../i18n/i18n.js';
 import { setIdOf } from '../../viewer/selectionSets.js';
 import { exportEntry } from '../kernel/exportKit.js';
 import {
@@ -12,15 +13,21 @@ import { EXCEL_SETTINGS, type ExcelToolSettings } from './excelSettings.js';
 
 export { excelFileNameFrom } from './excelJob.js';
 
-export const EXPORT_TOOLTIP = 'Export to Excel';
-
 export class ExcelExportTool extends ViewerTool<ExcelToolSettings> {
   readonly id = 'excel';
-  readonly title = 'Excel export';
-  readonly description =
-    'Export element properties to an .xlsx file from the viewer toolbar.';
   readonly settings = EXCEL_SETTINGS;
-  readonly exportTitle = EXPORT_TOOLTIP;
+
+  get title(): string {
+    return translateNow('tools.excel.title');
+  }
+
+  get description(): string {
+    return translateNow('tools.excel.description');
+  }
+
+  override get exportTitle(): string {
+    return translateNow('tools.excel.tooltip');
+  }
 
   override scrub(settings: ExcelToolSettings): ExcelToolSettings {
     return {
@@ -40,8 +47,8 @@ export class ExcelExportTool extends ViewerTool<ExcelToolSettings> {
           {
             id: 'export-xlsx',
             icon: 'bsh-ico-export',
-            tooltip: EXPORT_TOOLTIP,
-            label: 'Exporting Excel',
+            tooltip: this.exportTitle,
+            label: translateNow('tools.excel.task'),
             cancellable: true,
           },
           (job) =>

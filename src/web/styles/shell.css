@@ -217,7 +217,7 @@
 .topbar__crumbs li + li::before {
   flex: none;
   content: "/";
-  margin-right: var(--space-1);
+  margin-inline-end: var(--space-1);
   color: var(--color-fog);
 }
 
@@ -612,7 +612,7 @@
   background: transparent;
   color: var(--color-chalk);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -793,7 +793,7 @@
   display: inline-block;
   width: 0.375rem;
   height: 0.375rem;
-  margin-right: var(--space-1);
+  margin-inline-end: var(--space-1);
   border-radius: var(--radius-badge);
   background: var(--pane-tag-color);
   content: "";

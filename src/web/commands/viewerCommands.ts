@@ -1,4 +1,5 @@
 import { hexToRgba, resolvePaintPalette } from '../extensions/paintBrushes.js';
+import { translateNow } from '../i18n/i18n.js';
 import { notify } from '../tasks/notifications.js';
 import {
   clearPaintState,
@@ -24,15 +25,12 @@ import {
 import type { Command } from './types.js';
 import { viewerShortcuts } from './viewerShortcutMap.js';
 
-export const NO_MODEL_REASON = 'Open a model first';
-export const NO_SELECTION_REASON = 'Select elements first';
-
 export function viewerCommands(adapter: ViewerAdapter | null): Command[] {
-  const noModel = adapter ? undefined : NO_MODEL_REASON;
+  const noModel = adapter ? undefined : translateNow('command.openModelFirst');
   const needsSelection =
     noModel ??
     (adapter && adapter.getModelSelection().length === 0
-      ? NO_SELECTION_REASON
+      ? translateNow('command.selectFirst')
       : undefined);
   const bindings = new Map(
     viewerShortcuts().map((shortcut) => [shortcut.command, shortcut.keys]),
@@ -48,7 +46,7 @@ export function viewerCommands(adapter: ViewerAdapter | null): Command[] {
     return {
       id: commandId,
       title,
-      group: 'Viewer',
+      group: translateNow('command.group.viewer'),
       scope: 'viewer',
       ...(keys ? { keys: [keys] } : {}),
       ...(disabled ? { disabled } : {}),
@@ -56,12 +54,15 @@ export function viewerCommands(adapter: ViewerAdapter | null): Command[] {
     };
   };
   return [
-    make('selectAll', 'Select all visible elements', noModel, async (viewer) =>
-      viewer.selectModelIds(await viewer.getVisible()),
+    make(
+      'selectAll',
+      translateNow('command.viewer.selectAll'),
+      noModel,
+      async (viewer) => viewer.selectModelIds(await viewer.getVisible()),
     ),
     make(
       'invertSelection',
-      'Invert selection',
+      translateNow('command.viewer.invertSelection'),
       needsSelection,
       async (viewer) => {
         const selected = new Set(
@@ -77,45 +78,71 @@ export function viewerCommands(adapter: ViewerAdapter | null): Command[] {
         );
       },
     ),
-    make('isolate', 'Isolate selection', needsSelection, (viewer) =>
-      viewer.isolateModelIds(viewer.getModelSelection()),
+    make(
+      'isolate',
+      translateNow('command.viewer.isolate'),
+      needsSelection,
+      (viewer) => viewer.isolateModelIds(viewer.getModelSelection()),
     ),
-    make('hide', 'Hide selection', needsSelection, (viewer) =>
-      viewer.hideModelIds(viewer.getModelSelection()),
+    make(
+      'hide',
+      translateNow('command.viewer.hide'),
+      needsSelection,
+      (viewer) => viewer.hideModelIds(viewer.getModelSelection()),
     ),
-    make('showAll', 'Show all elements', noModel, (viewer) => viewer.showAll()),
-    make('clearSelection', 'Clear selection', noModel, (viewer) =>
-      viewer.clearSelection(),
+    make('showAll', translateNow('command.viewer.showAll'), noModel, (viewer) =>
+      viewer.showAll(),
     ),
-    make('fit', 'Zoom to selection', needsSelection, (viewer) =>
+    make(
+      'clearSelection',
+      translateNow('command.viewer.clearSelection'),
+      noModel,
+      (viewer) => viewer.clearSelection(),
+    ),
+    make('fit', translateNow('command.viewer.fit'), needsSelection, (viewer) =>
       viewer.fitToView(),
     ),
-    make('saveSet', 'Save selection as set', needsSelection, async (viewer) => {
-      const name = `Selection ${listSets().length + 1}`;
-      const items = viewer.getModelSelection();
-      const result = saveSelectionSet(
-        name,
-        items,
-        await stableKeysFor(viewer, items),
-      );
-      notify(
-        result === 'ok'
-          ? `Saved the selection set "${name}"`
-          : 'Could not save the selection set',
-        { tone: result === 'ok' ? 'success' : 'error' },
-      );
-    }),
-    make('saveViewpoint', 'Save viewpoint', noModel, (viewer) => {
-      const name = nextViewpointName();
-      const result = saveViewpoint(name, viewer.getState());
-      notify(result === 'ok' ? `Saved ${name}` : VIEWPOINT_MESSAGES[result], {
-        tone: result === 'ok' ? 'success' : 'error',
-      });
-    }),
+    make(
+      'saveSet',
+      translateNow('command.viewer.saveSet'),
+      needsSelection,
+      async (viewer) => {
+        const name = translateNow('command.viewer.defaultSetName', {
+          number: listSets().length + 1,
+        });
+        const items = viewer.getModelSelection();
+        const result = saveSelectionSet(
+          name,
+          items,
+          await stableKeysFor(viewer, items),
+        );
+        notify(
+          result === 'ok'
+            ? translateNow('command.viewer.setSaved', { name })
+            : translateNow('command.viewer.setSaveFailed'),
+          { tone: result === 'ok' ? 'success' : 'error' },
+        );
+      },
+    ),
+    make(
+      'saveViewpoint',
+      translateNow('command.viewer.saveViewpoint'),
+      noModel,
+      (viewer) => {
+        const name = nextViewpointName();
+        const result = saveViewpoint(name, viewer.getState());
+        notify(
+          result === 'ok'
+            ? translateNow('command.viewer.viewpointSaved', { name })
+            : VIEWPOINT_MESSAGES[result],
+          { tone: result === 'ok' ? 'success' : 'error' },
+        );
+      },
+    ),
     ...listViewpoints().map((point) =>
       make(
         `viewpoint.${point.id}`,
-        `Go to viewpoint ${point.name}`,
+        translateNow('command.viewer.goToViewpoint', { name: point.name }),
         noModel,
         async (viewer) => {
           await goToViewpoint(viewer, point.id);
@@ -125,7 +152,7 @@ export function viewerCommands(adapter: ViewerAdapter | null): Command[] {
     ...listSets().map((set) =>
       make(
         `selectSet.${set.id}`,
-        `Select set ${set.name}`,
+        translateNow('command.viewer.selectSet', { name: set.name }),
         noModel,
         async (viewer) => {
           await selectSet(viewer, set.id);
@@ -134,7 +161,7 @@ export function viewerCommands(adapter: ViewerAdapter | null): Command[] {
     ),
     make(
       'paint',
-      'Paint selection with the first swatch',
+      translateNow('command.viewer.paint'),
       needsSelection,
       (viewer) => {
         const settings = PAINT_SETTINGS.read();
@@ -151,18 +178,37 @@ export function viewerCommands(adapter: ViewerAdapter | null): Command[] {
         }
       },
     ),
-    make('undoPaint', 'Undo paint', noModel, (viewer) => {
-      notify(undoPaint(viewer) ? UNDO_PAINT_MESSAGE : NOTHING_TO_UNDO_MESSAGE, {
-        tone: 'info',
-      });
-    }),
-    make('redoPaint', 'Redo paint', noModel, (viewer) => {
-      notify(redoPaint(viewer) ? REDO_PAINT_MESSAGE : NOTHING_TO_REDO_MESSAGE, {
-        tone: 'info',
-      });
-    }),
-    make('resetPaint', 'Reset appearance', noModel, (viewer) =>
-      clearPaintState(viewer),
+    make(
+      'undoPaint',
+      translateNow('command.viewer.undoPaint'),
+      noModel,
+      (viewer) => {
+        notify(
+          undoPaint(viewer) ? UNDO_PAINT_MESSAGE : NOTHING_TO_UNDO_MESSAGE,
+          {
+            tone: 'info',
+          },
+        );
+      },
+    ),
+    make(
+      'redoPaint',
+      translateNow('command.viewer.redoPaint'),
+      noModel,
+      (viewer) => {
+        notify(
+          redoPaint(viewer) ? REDO_PAINT_MESSAGE : NOTHING_TO_REDO_MESSAGE,
+          {
+            tone: 'info',
+          },
+        );
+      },
+    ),
+    make(
+      'resetPaint',
+      translateNow('command.viewer.resetPaint'),
+      noModel,
+      (viewer) => clearPaintState(viewer),
     ),
   ];
 }

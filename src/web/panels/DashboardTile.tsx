@@ -3,8 +3,6 @@ import { Icon } from '../components/icons.js';
 import { Menu, type MenuEntry } from '../components/Menu.js';
 import { StateBlock } from '../components/StateBlock.js';
 import {
-  AGGREGATE_LABELS,
-  CHART_TYPE_LABELS,
   CHART_TYPES,
   type ChartData,
   type ChartType,
@@ -15,6 +13,7 @@ import {
   MAX_CHART_NAME,
 } from '../extensions/dashboardPresets.js';
 import { localeOf } from '../i18n/format.js';
+import { useT } from '../i18n/i18n.js';
 import type { Language } from '../settings/settings.js';
 import { Input } from '../ui/Input.js';
 import {
@@ -26,6 +25,11 @@ import {
   TableRow,
 } from '../ui/Table.js';
 import { ChartCanvas, type ChartKind, ChartTable } from './ChartCanvas.js';
+import {
+  AGGREGATE_KEYS,
+  AGGREGATE_PAST_KEYS,
+  CHART_TYPE_KEYS,
+} from './chartSettings.js';
 
 const CANVAS_KIND: Record<Exclude<ChartType, 'table'>, ChartKind> = {
   bar: 'bar',
@@ -33,33 +37,31 @@ const CANVAS_KIND: Record<Exclude<ChartType, 'table'>, ChartKind> = {
   doughnut: 'doughnut',
 };
 
-const AGGREGATE_PAST: Record<string, string> = {
-  sum: 'total',
-  avg: 'average',
-  min: 'minimum',
-  max: 'maximum',
-};
+type T = ReturnType<typeof useT>;
 
-export function chartLabel(chart: ChartData, type: ChartType): string {
+export function chartLabel(chart: ChartData, type: ChartType, t: T): string {
   const aggregate = chart.aggregate ?? 'count';
-  const measure = chart.measure ?? chart.property;
-  const unit = chart.unit ? ` (${chart.unit})` : '';
+  const property = chart.property;
+  const measure = `${chart.measure ?? chart.property}${chart.unit ? ` (${chart.unit})` : ''}`;
   if (type === 'table') {
     return aggregate === 'count'
-      ? `Element counts by ${chart.property}`
-      : `${AGGREGATE_LABELS[aggregate]} of ${measure}${unit} by ${chart.property}`;
+      ? t('dashboard.labelTableCount', { property })
+      : t('dashboard.labelTableMeasure', {
+          aggregate: t(AGGREGATE_KEYS[aggregate]),
+          measure,
+          property,
+        });
   }
   const shape =
-    type === 'hbar'
-      ? 'Horizontal bar chart'
-      : type === 'doughnut'
-        ? 'Doughnut chart'
-        : 'Bar chart';
+    type === 'hbar' ? 'Hbar' : type === 'doughnut' ? 'Doughnut' : 'Bar';
   if (aggregate === 'count') {
-    return `${shape} of ${type === 'doughnut' ? 'element share' : 'element counts'} by ${chart.property}`;
+    return t(`dashboard.label${shape}Count`, { property });
   }
-  const what = `${AGGREGATE_PAST[aggregate] ?? aggregate} ${measure}${unit}`;
-  return `${shape} of ${what} by ${chart.property}`;
+  return t(`dashboard.label${shape}Measure`, {
+    aggregate: t(AGGREGATE_PAST_KEYS[aggregate]),
+    measure,
+    property,
+  });
 }
 
 export interface ChartActions {
@@ -74,6 +76,7 @@ export function chartMenuItems(
   chart: DashboardChart,
   properties: readonly string[],
   actions: ChartActions,
+  t: T,
 ): MenuEntry[] {
   const choices = properties.includes(chart.property)
     ? properties
@@ -81,27 +84,35 @@ export function chartMenuItems(
   return [
     ...choices.map((name) => ({
       id: `property:${name}`,
-      label: `Group by ${name}`,
+      label: t('dashboard.groupBy', { property: name }),
       checked: chart.property === name,
       onSelect: () => actions.setProperty(name),
     })),
     { kind: 'separator', id: 'type-sep' },
     ...CHART_TYPES.map((type) => ({
       id: `type:${type}`,
-      label: `Chart type: ${CHART_TYPE_LABELS[type]}`,
+      label: t('dashboard.chartType', { type: t(CHART_TYPE_KEYS[type]) }),
       checked: chart.chartType === type,
       onSelect: () => actions.setType(type),
     })),
     { kind: 'separator', id: 'labels-sep' },
     {
       id: 'data-labels',
-      label: 'Show data labels',
+      label: t('dashboard.showDataLabels'),
       checked: chart.dataLabels,
       disabled: chart.chartType === 'table',
       onSelect: actions.toggleLabels,
     },
-    { id: 'rename', label: 'Rename chart', onSelect: actions.rename },
-    { id: 'remove', label: 'Remove chart', onSelect: actions.remove },
+    {
+      id: 'rename',
+      label: t('dashboard.renameChart'),
+      onSelect: actions.rename,
+    },
+    {
+      id: 'remove',
+      label: t('dashboard.removeChart'),
+      onSelect: actions.remove,
+    },
   ];
 }
 
@@ -136,20 +147,26 @@ export function ChartTile({
   onSelectLabel,
   onColorModel,
 }: ChartTileProps) {
+  const t = useT();
   const [renaming, setRenaming] = useState(false);
   const title = chartTitle(spec);
-  const items = chartMenuItems(spec, properties, {
-    setProperty: (property) => onChange({ property }),
-    setType: (chartType) => onChange({ chartType }),
-    toggleLabels: () => onChange({ dataLabels: !spec.dataLabels }),
-    rename: () => setRenaming(true),
-    remove: onRemove,
-  });
+  const items = chartMenuItems(
+    spec,
+    properties,
+    {
+      setProperty: (property) => onChange({ property }),
+      setType: (chartType) => onChange({ chartType }),
+      toggleLabels: () => onChange({ dataLabels: !spec.dataLabels }),
+      rename: () => setRenaming(true),
+      remove: onRemove,
+    },
+    t,
+  );
   const heading = renaming ? (
     <Input
       type="text"
       className="bsh-chart__rename"
-      aria-label="Chart name"
+      aria-label={t('dashboard.chartName')}
       maxLength={MAX_CHART_NAME}
       defaultValue={title}
       ref={(el) => {
@@ -177,26 +194,33 @@ export function ChartTile({
   if (!chart || chart.data.length === 0 || chart.mixed || chart.unavailable) {
     const message = !chart
       ? {
-          title: 'No values',
-          text: `This model has no ${spec.property} values.`,
+          title: t('dashboard.noValuesTitle'),
+          text: t('dashboard.noValuesText', { property: spec.property }),
         }
       : chart.mixed
         ? {
-            title: 'Mixed units',
-            text: `These values carry different units (${(chart.units ?? []).join(', ')}), so they are not summed.`,
+            title: t('dashboard.mixedUnitsTitle'),
+            text: t('dashboard.mixedUnitsText', {
+              units: (chart.units ?? []).join(', '),
+            }),
           }
         : chart.unavailable
           ? {
               title: chart.measure
-                ? 'No numeric values'
-                : 'Choose a numeric property',
+                ? t('dashboard.noNumericTitle')
+                : t('dashboard.chooseNumericTitle'),
               text: chart.measure
-                ? `The ${AGGREGATE_LABELS[chart.aggregate ?? 'count'].toLowerCase()} needs numbers in ${chart.measure}.`
-                : 'Pick a property to aggregate in Dashboard settings.',
+                ? t('dashboard.needsNumbers', {
+                    aggregate: t(
+                      AGGREGATE_KEYS[chart.aggregate ?? 'count'],
+                    ).toLocaleLowerCase(localeOf(language)),
+                    measure: chart.measure,
+                  })
+                : t('dashboard.chooseNumericText'),
             }
           : {
-              title: 'No values',
-              text: `This model has no ${spec.property} values.`,
+              title: t('dashboard.noValuesTitle'),
+              text: t('dashboard.noValuesText', { property: spec.property }),
             };
     return (
       <div className="bsh-tile">
@@ -219,7 +243,7 @@ export function ChartTile({
       {spec.chartType === 'table' ? (
         <ChartTable
           chart={chart}
-          label={chartLabel(chart, 'table')}
+          label={chartLabel(chart, 'table', t)}
           title={heading}
           menuItems={items}
           highlight={highlight}
@@ -231,7 +255,7 @@ export function ChartTile({
           <ChartCanvas
             kind={CANVAS_KIND[spec.chartType]}
             chart={chart}
-            label={chartLabel(chart, spec.chartType)}
+            label={chartLabel(chart, spec.chartType, t)}
             title={heading}
             pngName={title}
             menuItems={items}
@@ -251,10 +275,11 @@ export function ChartTile({
 }
 
 function TileMenu({ items, label }: { items: MenuEntry[]; label: string }) {
+  const t = useT();
   return (
     <Menu
-      label={`Options for ${label}`}
-      title="Chart options"
+      label={t('chart.optionsFor', { name: label })}
+      title={t('chart.options')}
       trigger={<Icon name="more" size={16} />}
       items={() => items}
     />
@@ -270,22 +295,27 @@ function TileData({
   language: Language;
   open: boolean;
 }) {
+  const t = useT();
   const numeric = chart.aggregate && chart.aggregate !== 'count';
   return (
     <details className="bsh-details" open={open}>
-      <summary>Data table</summary>
+      <summary>{t('dashboard.dataTable')}</summary>
       <Table className="bsh-table">
         <caption className="bsh-sr-only">
           {chart.measure
-            ? `${AGGREGATE_LABELS[chart.aggregate ?? 'count']} of ${chart.measure} by ${chart.property}`
-            : `Element counts by ${chart.property}`}
+            ? t('dashboard.labelTableMeasure', {
+                aggregate: t(AGGREGATE_KEYS[chart.aggregate ?? 'count']),
+                measure: chart.measure,
+                property: chart.property,
+              })
+            : t('dashboard.labelTableCount', { property: chart.property })}
         </caption>
         <TableHeader>
           <TableRow>
             <TableHead>{chart.property}</TableHead>
             {numeric && chart.aggregate ? (
               <TableHead numeric>
-                {AGGREGATE_LABELS[chart.aggregate]}
+                {t(AGGREGATE_KEYS[chart.aggregate])}
                 {chart.unit ? ` (${chart.unit})` : ''}
               </TableHead>
             ) : null}
@@ -294,7 +324,7 @@ function TileData({
                 {series.label}
               </TableHead>
             ))}
-            <TableHead numeric>Count</TableHead>
+            <TableHead numeric>{t('chart.count')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

@@ -1,4 +1,5 @@
 import { MAX_COMBINED_MODELS } from '../../shared/combined.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import { formatParts, summarizeCost } from './costSummary.js';
 import type { ModelInfo } from './modelSet.js';
 import type { ViewerAdapter } from './ViewerAdapter.js';
@@ -25,25 +26,25 @@ export function partsDetail(
   models: readonly ModelInfo[],
 ): string | null {
   const { parts } = costOf(adapter, models);
-  return parts === null ? null : `about ${formatParts(parts)} parts (estimate)`;
+  return parts === null
+    ? null
+    : translateNow('cost.parts', { parts: formatParts(parts) });
 }
 
 export function CostMeter({ adapter, models, warningOnly }: CostMeterProps) {
+  const t = useT();
   const cost = costOf(adapter, models);
   if (warningOnly && !cost.warning) return null;
   return (
     <div className="bsh-viewer-cost" data-warn={cost.warning !== null}>
       {warningOnly ? null : (
         <span className="bsh-viewer-cost__count">
-          {cost.count} of {MAX_COMBINED_MODELS} models
+          {t('cost.count', { count: cost.count, max: MAX_COMBINED_MODELS })}
         </span>
       )}
       {!warningOnly && cost.parts !== null ? (
-        <span
-          className="bsh-viewer-cost__parts"
-          title="Estimated from the number of geometry parts. Real memory use varies."
-        >
-          about {formatParts(cost.parts)} parts (estimate)
+        <span className="bsh-viewer-cost__parts" title={t('cost.partsHint')}>
+          {t('cost.parts', { parts: formatParts(cost.parts) })}
         </span>
       ) : null}
       {cost.warning ? (

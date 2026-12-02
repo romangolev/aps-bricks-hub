@@ -6,6 +6,7 @@ import {
   useRef,
 } from 'react';
 import { Icon } from '../components/icons.js';
+import { useT } from '../i18n/i18n.js';
 import { IconButton } from '../ui/IconButton.js';
 import { useAutoCompact } from './useAutoCompact.js';
 
@@ -36,6 +37,7 @@ export function QuickSettings({
   onToggle,
   children,
 }: QuickSettingsProps) {
+  const t = useT();
   const id = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -62,7 +64,7 @@ export function QuickSettings({
         label={label}
         aria-expanded={open}
         aria-controls={id}
-        tooltip={open ? 'Hide controls' : 'Show controls'}
+        tooltip={open ? t('quickSettings.hide') : t('quickSettings.show')}
         onClick={onToggle}
       >
         <Icon name="sliders" size={16} />

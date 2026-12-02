@@ -13,17 +13,17 @@ import {
 } from './modelScope.js';
 import {
   checkCapacity,
-  DUPLICATE_MODEL_MESSAGE,
+  duplicateModelMessage,
   farApartMessage,
   formatKm,
   loadFailureMessage,
-  MODEL_LIMIT_MESSAGE,
   type ModelBox,
   type ModelInfo,
   ModelSet,
   ModelSetError,
   metersPerUnit,
   modelIdFor,
+  modelLimitMessage,
   readySignature,
   spreadOf,
   togetherOffsets,
@@ -94,7 +94,7 @@ describe('ModelSet', () => {
     for (let i = 0; i < MAX_COMBINED_MODELS; i++) set.add({ urn: `u${i}` });
     const err = caught(() => set.add({ urn: 'over' }));
     expect(err.code).toBe('limit');
-    expect(err.message).toBe(MODEL_LIMIT_MESSAGE);
+    expect(err.message).toBe(modelLimitMessage());
     expect(set.size).toBe(MAX_COMBINED_MODELS);
   });
 
@@ -103,7 +103,7 @@ describe('ModelSet', () => {
     set.add({ urn: 'a' });
     const dup = caught(() => set.add({ urn: 'a' }));
     expect(dup.code).toBe('duplicate');
-    expect(dup.message).toBe(DUPLICATE_MODEL_MESSAGE);
+    expect(dup.message).toBe(duplicateModelMessage());
     expect(caught(() => set.add({ urn: '' })).code).toBe('empty');
   });
 

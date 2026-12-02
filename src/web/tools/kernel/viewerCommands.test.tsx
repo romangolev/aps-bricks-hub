@@ -21,7 +21,9 @@ class ExportingTool extends ViewerTool<ToolSettings> {
   readonly id = 'demo';
   readonly title = 'Demo export';
   readonly description = 'demo';
-  readonly exportTitle = 'Export demo';
+  override get exportTitle() {
+    return 'Export demo';
+  }
   readonly settings = defineRecord<ToolSettings>({
     key: 'test.demo',
     initial: { enabled: true },
@@ -52,7 +54,9 @@ class LabelledTool extends ViewerTool<ToolSettings & { label: string }> {
   readonly id = 'labelled';
   readonly title = 'Labelled';
   readonly description = 'labelled';
-  readonly exportTitle = 'Export labelled';
+  override get exportTitle() {
+    return 'Export labelled';
+  }
   readonly settings = defineRecord<ToolSettings & { label: string }>({
     key: 'test.labelled',
     initial: { enabled: true, label: 'Default' },

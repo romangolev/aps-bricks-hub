@@ -1,4 +1,6 @@
 import type { OpenModelsState, OpenModelsStore } from '../api/openModels.js';
+import type { MessageId } from '../i18n/en.js';
+import { translateNow } from '../i18n/i18n.js';
 import type {
   DockController,
   LayoutMode,
@@ -43,10 +45,10 @@ import type { WorkspaceApplyTarget } from './workspaces.js';
 
 export type WorkspaceApplyResult = 'applied' | 'locked' | 'dock-only';
 
-const MOVE_MESSAGES: Partial<Record<MoveTarget, string>> = {
-  left: 'moved to the left edge',
-  right: 'moved to the right edge',
-  below: 'moved to the bottom',
+const MOVE_MESSAGES: Partial<Record<MoveTarget, MessageId>> = {
+  left: 'lifecycle.movedLeft',
+  right: 'lifecycle.movedRight',
+  below: 'lifecycle.movedBelow',
 };
 
 export interface LifecycleState {
@@ -304,7 +306,11 @@ export function createPaneLifecycle(deps: LifecycleDeps): PaneLifecycle {
 
   const toggleMaximize = (id: PanelId) => {
     const now = deps.dock()?.toggleMaximize(id) ?? false;
-    announce(`${label(id)} ${now ? 'maximized' : 'restored'}`);
+    announce(
+      translateNow(now ? 'lifecycle.maximized' : 'lifecycle.restored', {
+        title: label(id),
+      }),
+    );
     bump(id);
   };
 
@@ -328,7 +334,9 @@ export function createPaneLifecycle(deps: LifecycleDeps): PaneLifecycle {
       }
     }
     set({ presenting: next });
-    announce(next ? 'Presentation mode on' : 'Presentation mode off');
+    announce(
+      translateNow(next ? 'lifecycle.presentOn' : 'lifecycle.presentOff'),
+    );
     bump('viewer');
   };
 
@@ -383,7 +391,8 @@ export function createPaneLifecycle(deps: LifecycleDeps): PaneLifecycle {
       openPanes: target.steps ? state.openPanes : openFromDock(layout.dock),
     });
     pendingApply = null;
-    if (flushApply(target)) announce(`${label} applied`);
+    if (flushApply(target))
+      announce(translateNow('lifecycle.applied', { name: label }));
     else if (target.steps) pendingApply = { target, label };
     return 'applied';
   };
@@ -401,7 +410,7 @@ export function createPaneLifecycle(deps: LifecycleDeps): PaneLifecycle {
       canRevert: false,
     });
     deps.dock()?.apply({ dock: snapshot.dock }, snapshot.treeWidth);
-    announce('Workspace reverted');
+    announce(translateNow('lifecycle.reverted'));
     return true;
   };
 
@@ -461,7 +470,7 @@ export function createPaneLifecycle(deps: LifecycleDeps): PaneLifecycle {
           resizing,
           presenting: endPresent ? false : state.presenting,
         });
-      if (endPresent) announce('Presentation mode off');
+      if (endPresent) announce(translateNow('lifecycle.presentOff'));
     },
     activateInstance: (id) => {
       const urn = modelOf(id);
@@ -501,7 +510,11 @@ export function createPaneLifecycle(deps: LifecycleDeps): PaneLifecycle {
       if (state.locked || !isPaneId(id)) return;
       remember();
       dispatch({ type: 'setCollapsed', id, collapsed });
-      announce(`${paneById(id).title} ${collapsed ? 'collapsed' : 'expanded'}`);
+      announce(
+        translateNow(collapsed ? 'lifecycle.collapsed' : 'lifecycle.expanded', {
+          title: paneById(id).title,
+        }),
+      );
     },
     movePane: (id, target) => {
       if (state.locked) return;
@@ -509,7 +522,7 @@ export function createPaneLifecycle(deps: LifecycleDeps): PaneLifecycle {
       const kind = paneKind(id);
       deps.dock()?.movePane(id, target);
       const message = MOVE_MESSAGES[target];
-      if (message) announce(`${label(id)} ${message}`);
+      if (message) announce(translateNow(message, { title: label(id) }));
       deps.later(() => {
         if (kind)
           dispatch({ type: 'setCollapsed', id: kind, collapsed: false });
@@ -521,7 +534,7 @@ export function createPaneLifecycle(deps: LifecycleDeps): PaneLifecycle {
       remember();
       dispatch({ type: 'reset' });
       deps.dock()?.reset(TREE_WIDTH_DEFAULT);
-      announce('Layout reset');
+      announce(translateNow('lifecycle.reset'));
       deps.later(() => deps.dock()?.focusPane('viewer'));
     },
     applyWorkspace,
@@ -529,12 +542,12 @@ export function createPaneLifecycle(deps: LifecycleDeps): PaneLifecycle {
     undoLayout: () =>
       replay(
         canEdit() ? undoStep(history, state.layout) : null,
-        'Layout restored',
+        translateNow('layoutCmd.restored'),
       ),
     redoLayout: () =>
       replay(
         canEdit() ? redoStep(history, state.layout) : null,
-        'Layout change redone',
+        translateNow('lifecycle.redone'),
       ),
     dragStarted: () => {
       if (canEdit()) remember();
@@ -544,14 +557,14 @@ export function createPaneLifecycle(deps: LifecycleDeps): PaneLifecycle {
       if (!pending) return;
       if (!flushApply(pending.target)) return;
       pendingApply = null;
-      announce(`${pending.label} applied`);
+      announce(translateNow('lifecycle.applied', { name: pending.label }));
     },
     notify: announce,
     setLocked: (next) => {
       state = { ...state, locked: next };
       deps.persist.locked(next);
       set({});
-      announce(next ? 'Layout locked' : 'Layout unlocked');
+      announce(translateNow(next ? 'lifecycle.locked' : 'lifecycle.unlocked'));
     },
     toggleMaximize,
     setPresenting,
@@ -589,22 +602,27 @@ export function createPaneLifecycle(deps: LifecycleDeps): PaneLifecycle {
     startResize: (id) => {
       if (deps.mode() !== 'dock' || state.locked) return;
       set({ resizing: id });
-      announce(
-        `Resizing ${label(id)}. Arrow keys change its size, Shift moves faster, Escape finishes.`,
-      );
+      announce(translateNow('lifecycle.resizing', { title: label(id) }));
       deps.later(() => deps.dock()?.focusPane(id));
     },
     resize: (delta) => {
       const id = state.resizing;
       if (!id) return;
       const size = deps.dock()?.resizePane(id, delta);
-      if (size) announce(`${label(id)} ${size.width} by ${size.height} pixels`);
+      if (size)
+        announce(
+          translateNow('lifecycle.size', {
+            title: label(id),
+            width: size.width,
+            height: size.height,
+          }),
+        );
     },
     finishResize: () => {
       const id = state.resizing;
       if (!id) return;
       set({ resizing: null });
-      announce(`${label(id)} resize finished`);
+      announce(translateNow('lifecycle.resizeFinished', { title: label(id) }));
     },
     paneAttached: (id) => {
       if (!state.attached.includes(id))

@@ -26,6 +26,8 @@ import {
   type SummaryView,
   sanitizeLayout,
 } from '../extensions/modelSummary.js';
+import type { MessageId } from '../i18n/en.js';
+import { translateNow, useT, type Vars } from '../i18n/i18n.js';
 import { SUMMARY_PANEL, useSummarySpec } from '../layout/instanceSettings.js';
 import { paneKind } from '../layout/paneRegistry.js';
 import {
@@ -58,65 +60,77 @@ interface SummaryForm {
   autoRefresh: boolean;
 }
 
-const LAYOUT_LABELS: Record<SummaryLayout, string> = {
-  flat: 'Flat list',
-  grouped: 'Grouped blocks',
-  pivot: 'Pivot',
-};
-
-const SUMMARY_FORM: FormDefinition<SummaryForm> = {
-  fields: [
-    {
-      key: 'layout',
-      kind: 'select',
-      label: 'Layout',
-      options: SUMMARY_LAYOUTS.map((layout) => ({
-        value: layout,
-        label: LAYOUT_LABELS[layout],
-      })),
-    },
-    {
-      key: 'showProperty',
-      kind: 'toggle',
-      label: 'Show the property column',
-      hint: 'Flat layout only. The value column always shows.',
-    },
-    { key: 'hideEmpty', kind: 'toggle', label: 'Hide (empty)' },
-    { key: 'minCount', kind: 'number', label: 'Minimum count', min: 1 },
-    {
-      key: 'sort',
-      kind: 'select',
-      label: 'Sort by',
-      options: [
-        { value: 'count', label: 'Count' },
-        { value: 'value', label: 'Value' },
-      ],
-    },
-    {
-      key: 'density',
-      kind: 'select',
-      label: 'Density',
-      options: [
-        { value: 'comfortable', label: 'Comfortable' },
-        { value: 'compact', label: 'Compact' },
-      ],
-    },
-    {
-      key: 'action',
-      kind: 'select',
-      label: 'Row click',
-      options: ELEMENT_ACTIONS.map((name) => ({
-        value: name,
-        label: ACTION_LABELS[name],
-      })),
-    },
-    {
-      key: 'autoRefresh',
-      kind: 'toggle',
-      label: 'Refresh when the model changes',
-    },
-  ],
-};
+function summaryForm(
+  t: (id: MessageId, vars?: Vars) => string,
+): FormDefinition<SummaryForm> {
+  const layoutLabels: Record<SummaryLayout, string> = {
+    flat: t('summarySettings.layoutFlat'),
+    grouped: t('summarySettings.layoutGrouped'),
+    pivot: t('summarySettings.layoutPivot'),
+  };
+  return {
+    fields: [
+      {
+        key: 'layout',
+        kind: 'select',
+        label: t('summarySettings.layout'),
+        options: SUMMARY_LAYOUTS.map((layout) => ({
+          value: layout,
+          label: layoutLabels[layout],
+        })),
+      },
+      {
+        key: 'showProperty',
+        kind: 'toggle',
+        label: t('summarySettings.showProperty'),
+        hint: t('summarySettings.showPropertyHint'),
+      },
+      {
+        key: 'hideEmpty',
+        kind: 'toggle',
+        label: t('summarySettings.hideEmpty'),
+      },
+      {
+        key: 'minCount',
+        kind: 'number',
+        label: t('summarySettings.minCount'),
+        min: 1,
+      },
+      {
+        key: 'sort',
+        kind: 'select',
+        label: t('summarySettings.sortBy'),
+        options: [
+          { value: 'count', label: t('summarySettings.sortCount') },
+          { value: 'value', label: t('summarySettings.sortValue') },
+        ],
+      },
+      {
+        key: 'density',
+        kind: 'select',
+        label: t('summarySettings.density'),
+        options: [
+          { value: 'comfortable', label: t('settings.densityComfortable') },
+          { value: 'compact', label: t('settings.densityCompact') },
+        ],
+      },
+      {
+        key: 'action',
+        kind: 'select',
+        label: t('summarySettings.rowClick'),
+        options: ELEMENT_ACTIONS.map((name) => ({
+          value: name,
+          label: ACTION_LABELS[name],
+        })),
+      },
+      {
+        key: 'autoRefresh',
+        kind: 'toggle',
+        label: t('summarySettings.autoRefresh'),
+      },
+    ],
+  };
+}
 
 interface OrderedEditorProps<T> {
   heading: string;
@@ -151,6 +165,7 @@ function OrderedEditor<T>({
   addDisabled,
   children,
 }: OrderedEditorProps<T>) {
+  const t = useT();
   const move = (from: number, to: number) => {
     const item = items[from];
     if (item === undefined || to < 0 || to >= items.length) return;
@@ -158,7 +173,13 @@ function OrderedEditor<T>({
     next.splice(from, 1);
     next.splice(to, 0, item);
     onChange(next);
-    announce(`Moved ${titleOf(item)} to position ${to + 1} of ${items.length}`);
+    announce(
+      t('summarySettings.moved', {
+        title: titleOf(item),
+        position: to + 1,
+        total: items.length,
+      }),
+    );
   };
   return (
     <fieldset className="settings__section">
@@ -182,7 +203,7 @@ function OrderedEditor<T>({
                 <button
                   type="button"
                   className="inline-action"
-                  aria-label={`Move ${title} up`}
+                  aria-label={t('summarySettings.moveUpAria', { title })}
                   disabled={index === 0}
                   onClick={() => move(index, index - 1)}
                 >
@@ -191,7 +212,7 @@ function OrderedEditor<T>({
                 <button
                   type="button"
                   className="inline-action"
-                  aria-label={`Move ${title} down`}
+                  aria-label={t('summarySettings.moveDownAria', { title })}
                   disabled={index === items.length - 1}
                   onClick={() => move(index, index + 1)}
                 >
@@ -200,21 +221,21 @@ function OrderedEditor<T>({
                 {canEdit(item) ? (
                   <Button
                     size="small"
-                    aria-label={`Edit ${title}`}
+                    aria-label={t('summarySettings.editAria', { title })}
                     onClick={() => onEdit(item)}
                   >
-                    Edit...
+                    {t('summarySettings.edit')}
                   </Button>
                 ) : null}
                 <Button
                   size="small"
-                  aria-label={`Remove ${title}`}
+                  aria-label={t('summarySettings.removeAria', { title })}
                   disabled={items.length <= minimum}
                   onClick={() =>
                     onChange(items.filter((_, position) => position !== index))
                   }
                 >
-                  Remove
+                  {t('ui.remove')}
                 </Button>
               </ItemRow>
             );
@@ -223,7 +244,7 @@ function OrderedEditor<T>({
       )}
       <div className="settings__actions">
         <Button aria-label={addLabel} disabled={addDisabled} onClick={onAdd}>
-          Add...
+          {t('summarySettings.add')}
         </Button>
         {children}
       </div>
@@ -240,6 +261,7 @@ function GroupByEditor({
   value: readonly string[];
   onChange: (groupBy: string[]) => void;
 }) {
+  const t = useT();
   const [pending, setPending] = useState('');
   const available = propertyNames.filter((name) => !value.includes(name));
   const selected = available.includes(pending) ? pending : (available[0] ?? '');
@@ -254,12 +276,10 @@ function GroupByEditor({
   return (
     <fieldset className="settings__section">
       <legend className="settings__heading">
-        Pivot levels, outermost first
+        {t('summarySettings.pivotLevels')}
       </legend>
       {value.length === 0 ? (
-        <p className="settings__hint">
-          Optional. Without levels the pivot nests the rows in order.
-        </p>
+        <p className="settings__hint">{t('summarySettings.pivotHint')}</p>
       ) : (
         <ItemList ordered>
           {value.map((name, index) => (
@@ -268,7 +288,7 @@ function GroupByEditor({
               <button
                 type="button"
                 className="inline-action"
-                aria-label={`Move ${name} up`}
+                aria-label={t('summarySettings.moveUpAria', { title: name })}
                 disabled={index === 0}
                 onClick={() => move(index, index - 1)}
               >
@@ -277,7 +297,7 @@ function GroupByEditor({
               <button
                 type="button"
                 className="inline-action"
-                aria-label={`Move ${name} down`}
+                aria-label={t('summarySettings.moveDownAria', { title: name })}
                 disabled={index === value.length - 1}
                 onClick={() => move(index, index + 1)}
               >
@@ -285,10 +305,10 @@ function GroupByEditor({
               </button>
               <Button
                 size="small"
-                aria-label={`Remove ${name} from the grouping`}
+                aria-label={t('summarySettings.removeGroupAria', { name })}
                 onClick={() => onChange(value.filter((item) => item !== name))}
               >
-                Remove
+                {t('ui.remove')}
               </Button>
             </ItemRow>
           ))}
@@ -296,7 +316,7 @@ function GroupByEditor({
       )}
       <div className="settings__actions">
         <Select
-          aria-label="Add a grouping property"
+          aria-label={t('summarySettings.addGroupAria')}
           value={selected}
           disabled={available.length === 0 || value.length >= MAX_GROUP_BY}
           onValueChange={(next) => setPending(next)}
@@ -317,7 +337,7 @@ function GroupByEditor({
             setPending('');
           }}
         >
-          Add level
+          {t('summarySettings.addLevel')}
         </Button>
       </div>
     </fieldset>
@@ -333,6 +353,7 @@ function TitleEditor({
   titles: Record<string, string>;
   onChange: (titles: Record<string, string>) => void;
 }) {
+  const t = useT();
   if (propertyNames.length === 0) return null;
   const setTitle = (property: string, text: string) => {
     const next = { ...titles };
@@ -342,7 +363,9 @@ function TitleEditor({
   };
   return (
     <fieldset className="settings__section">
-      <legend className="settings__heading">Block titles</legend>
+      <legend className="settings__heading">
+        {t('summarySettings.blockTitles')}
+      </legend>
       {propertyNames.map((property) => (
         <FieldLabel layout="row" key={property}>
           {property}
@@ -357,7 +380,9 @@ function TitleEditor({
       ))}
       {Object.keys(titles).length > 0 ? (
         <div className="settings__actions">
-          <Button onClick={() => onChange({})}>Reset block titles</Button>
+          <Button onClick={() => onChange({})}>
+            {t('summarySettings.resetTitles')}
+          </Button>
         </div>
       ) : null}
     </fieldset>
@@ -383,6 +408,7 @@ function SummaryFields({
   onAction: (action: ElementAction) => void;
   onReset: () => void;
 }) {
+  const t = useT();
   const value: SummaryForm = {
     layout: view.layout,
     showProperty: view.showProperty,
@@ -430,7 +456,7 @@ function SummaryFields({
         }}
       />
       <OrderedEditor
-        heading="Rows"
+        heading={t('summarySettings.rows')}
         items={propertyNames}
         keyOf={(name) => name}
         titleOf={(name) => name}
@@ -438,25 +464,28 @@ function SummaryFields({
         onChange={onProperties}
         onEdit={(property) => open('rows', { role: 'rows', property })}
         onAdd={() => open('rows')}
-        addLabel="Add a row property"
+        addLabel={t('summarySettings.addRowAria')}
         addDisabled={propertyNames.length >= MAX_SUMMARY_ROWS}
       />
       <OrderedEditor
-        heading="Columns"
-        hint="No columns: rows show their labels only."
+        heading={t('summarySettings.columns')}
+        hint={t('summarySettings.columnsHint')}
         items={view.columns}
         keyOf={(column) => column.id}
         titleOf={columnTitle}
         detailOf={(column) =>
           column.property === null
-            ? 'elements'
-            : `${column.property}, ${SUMMARY_AGGREGATE_LABELS[column.aggregate]}`
+            ? t('summarySettings.elementsDetail')
+            : t('summarySettings.columnDetail', {
+                property: column.property,
+                aggregate: SUMMARY_AGGREGATE_LABELS[column.aggregate],
+              })
         }
         canEdit={(column) => column.property !== null}
         onChange={(columns) => onView((prev) => ({ ...prev, columns }))}
         onEdit={(column) => open('column', { role: 'column', column })}
         onAdd={() => open('column')}
-        addLabel="Add a column"
+        addLabel={t('summarySettings.addColumnAria')}
         addDisabled={columnsFull}
       >
         {view.columns.some((column) => column.property === null) ? null : (
@@ -469,11 +498,11 @@ function SummaryFields({
               }))
             }
           >
-            Add element count
+            {t('summarySettings.addCount')}
           </Button>
         )}
       </OrderedEditor>
-      <SettingsForm form={SUMMARY_FORM} value={value} onChange={onChange} />
+      <SettingsForm form={summaryForm(t)} value={value} onChange={onChange} />
       {view.layout === 'pivot' ? (
         <GroupByEditor
           propertyNames={propertyNames}
@@ -487,7 +516,7 @@ function SummaryFields({
         onChange={(titles) => onView((prev) => ({ ...prev, titles }))}
       />
       <div className="settings__actions">
-        <Button onClick={onReset}>Reset view</Button>
+        <Button onClick={onReset}>{t('summarySettings.resetView')}</Button>
       </div>
     </>
   );
@@ -528,7 +557,9 @@ export function SummarySettingsBody() {
 
 export const SUMMARY_SETTINGS_MODAL: ModalDefinition = {
   id: SUMMARY_SETTINGS_ID,
-  title: 'Summary settings',
+  get title() {
+    return translateNow('summarySettings.title');
+  },
   size: 'lg',
   Body: SummarySettingsBody,
   onClose: () => setPaneSettingsTarget(null),

@@ -7,16 +7,20 @@ import {
   type ViewPanes,
 } from '../api/viewLink.js';
 import { withControls } from '../extensions/dashboardPresets.js';
+import { translateNow } from '../i18n/i18n.js';
 import { chartInstanceIds, chartSetting } from '../layout/instanceSettings.js';
 import type { LayoutApi } from '../layout/layoutContext.js';
 import type { PaneId } from '../layout/paneRegistry.js';
 import { PANE_SETTINGS } from '../settings/paneSettings.js';
 import type { ViewerAdapter, ViewerState } from './ViewerAdapter.js';
 
-export const LINK_DEGRADED_TEXT =
-  'Link copied with the camera and selection only: the full view was too long';
-export const LINK_TRIMMED_TEXT =
-  'Link copied without the chart panes beyond the first three';
+export function linkDegradedText(): string {
+  return translateNow('share.linkDegraded');
+}
+
+export function linkTrimmedText(): string {
+  return translateNow('share.linkTrimmed');
+}
 
 export const COLLAPSED_PANES: readonly PaneId[] = [
   'tree',

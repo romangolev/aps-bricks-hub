@@ -1,4 +1,5 @@
 import type { PropertyRow } from '../../shared/types.js';
+import { translateNow } from '../i18n/i18n.js';
 import { tagRows } from './modelScope.js';
 import type { ModelInfo, ModelSet } from './modelSet.js';
 import {
@@ -25,8 +26,8 @@ export interface PropertySource<H> {
 
 export function propertiesMessage(err: unknown): string {
   return err instanceof Error && err.message
-    ? `Properties could not be read: ${err.message}`
-    : 'Properties could not be read';
+    ? translateNow('properties.readFailedWith', { reason: err.message })
+    : translateNow('properties.readFailed');
 }
 
 export class PropertyReader<H> {

@@ -1,5 +1,6 @@
 import { isRecord } from '../../shared/guards.js';
 import type { PropertyRow } from '../../shared/types.js';
+import { translateNow } from '../i18n/i18n.js';
 import { buildColoring, type Coloring } from './colorBy.js';
 import { parseMeasure } from './measureParse.js';
 
@@ -129,7 +130,7 @@ export function colorByRules(
   const matchers = set.rules.map(compileRule);
   const coloring = buildColoring(
     'rules',
-    'Rules',
+    translateNow('colors.rulesTitle'),
     rows,
     (row) => {
       const at = set.rules.findIndex((item, i) =>

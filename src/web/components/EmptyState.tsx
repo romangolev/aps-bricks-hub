@@ -1,3 +1,4 @@
+import { useT } from '../i18n/i18n.js';
 import {
   Empty,
   EmptyContent,
@@ -8,6 +9,7 @@ import {
 import { Icon } from './icons.js';
 
 export function EmptyState() {
+  const t = useT();
   return (
     <Empty className="empty-state" role="region" aria-labelledby="empty-title">
       <EmptyMedia className="icon-tile">
@@ -15,12 +17,9 @@ export function EmptyState() {
       </EmptyMedia>
       <EmptyContent>
         <EmptyTitle id="empty-title" render={(props) => <h1 {...props} />}>
-          Pick a model to explore
+          {t('empty.title')}
         </EmptyTitle>
-        <EmptyDescription>
-          Select a model version to open it in the viewer. Its geometry,
-          properties and charts open next to Documents.
-        </EmptyDescription>
+        <EmptyDescription>{t('empty.message')}</EmptyDescription>
       </EmptyContent>
     </Empty>
   );

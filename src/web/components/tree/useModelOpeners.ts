@@ -4,6 +4,7 @@ import type { ModelContext } from '../../api/modelContext.js';
 import { modelTabTitle } from '../../api/modelTitles.js';
 import { contextOf, modelUrnsOf } from '../../api/openModels.js';
 import { useOpenModels, useOpenModelsStore } from '../../api/useOpenModels.js';
+import { translateNow } from '../../i18n/i18n.js';
 import { LayoutContext } from '../../layout/layoutContext.js';
 import { PANE_SETTINGS } from '../../settings/paneSettings.js';
 import { usePersisted } from '../../storage.js';
@@ -18,8 +19,6 @@ import {
   previewOpen,
 } from '../../viewer/openModels.js';
 import type { AddTarget, PickedModel } from './DocumentTree.js';
-
-const COMBINED_FULL_NOTICE = 'The open viewer is full; opened a new tab';
 
 export interface OpenOptions {
   partial?: boolean;
@@ -79,7 +78,9 @@ export function useModelOpeners(onNavigate?: () => void): ModelOpeners {
     const members = modelUrnsOf(state, active);
     const context = contextOf(state, active) ?? {};
     addTarget = {
-      label: `the open viewer (${modelTabTitle(active, context).label})`,
+      label: translateNow('docTree.openViewerTarget', {
+        title: modelTabTitle(active, context).label,
+      }),
       has: (candidate) => members.includes(candidate),
       onRemove: (candidate) => store.removeFrom(active, candidate),
       canAdd: (candidate) =>
@@ -110,7 +111,9 @@ export function useModelOpeners(onNavigate?: () => void): ModelOpeners {
       const tab = openModels(store, { models, mode: 'tabs' });
       reveal(
         tab.reveal,
-        full && tab.opened.length > 0 ? COMBINED_FULL_NOTICE : tab.notice,
+        full && tab.opened.length > 0
+          ? translateNow('docTree.viewerFullNewTab')
+          : tab.notice,
       );
       return;
     }

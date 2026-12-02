@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ItemList, ItemRow } from '../components/ItemList.js';
 import { Icon } from '../components/icons.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import type { ModalDefinition } from '../modal/types.js';
 import { MAX_NAME_LENGTH } from '../store/savedStore.js';
 import { notify } from '../tasks/notifications.js';
@@ -21,6 +22,7 @@ import {
 export const VIEWPOINTS_MODAL_ID = 'viewpoints';
 
 export function ViewpointsBody() {
+  const t = useT();
   const adapter = usePublishedAdapter();
   const points = useViewpoints();
   const [name, setName] = useState('');
@@ -33,7 +35,7 @@ export function ViewpointsBody() {
       adapter.getState(),
     );
     if (result === 'ok') {
-      notify('Viewpoint saved', { tone: 'success' });
+      notify(t('viewpoints.saved'), { tone: 'success' });
       setName('');
       setProblem(null);
     } else {
@@ -53,8 +55,8 @@ export function ViewpointsBody() {
       <div className="settings__actions">
         <Input
           type="text"
-          aria-label="Viewpoint name"
-          placeholder="Name this view"
+          aria-label={t('viewpoints.nameAria')}
+          placeholder={t('viewpoints.namePlaceholder')}
           maxLength={MAX_NAME_LENGTH}
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -63,7 +65,7 @@ export function ViewpointsBody() {
           }}
         />
         <Button disabled={!adapter} onClick={save}>
-          Save viewpoint
+          {t('viewpoints.save')}
         </Button>
       </div>
       {problem ? (
@@ -72,21 +74,21 @@ export function ViewpointsBody() {
         </p>
       ) : null}
       {points.length === 0 ? (
-        <p className="settings__hint">No viewpoints yet.</p>
+        <p className="settings__hint">{t('viewpoints.none')}</p>
       ) : (
         <ItemList>
           {points.map((point, index) => (
             <ItemRow key={`${point.id}:${point.name}`}>
               <Input
                 type="text"
-                aria-label={`Rename ${point.name}`}
+                aria-label={t('viewpoints.renameAria', { name: point.name })}
                 maxLength={MAX_NAME_LENGTH}
                 defaultValue={point.name}
                 onBlur={(event) =>
                   setProblem(
                     renameViewpoint(point.id, event.target.value)
                       ? null
-                      : 'Could not rename the viewpoint. Use a non-empty name.',
+                      : t('viewpoints.renameFailed'),
                   )
                 }
                 onKeyDown={(event) => {
@@ -95,16 +97,16 @@ export function ViewpointsBody() {
               />
               <Button
                 size="small"
-                aria-label={`Go to ${point.name}`}
+                aria-label={t('viewpoints.goToAria', { name: point.name })}
                 disabled={!adapter}
                 onClick={() => void go(point.id)}
               >
-                Go to
+                {t('viewpoints.goTo')}
               </Button>
               <button
                 type="button"
                 className="inline-action"
-                aria-label={`Move ${point.name} up`}
+                aria-label={t('viewpoints.moveUpAria', { name: point.name })}
                 disabled={index === 0}
                 onClick={() => moveViewpoint(point.id, -1)}
               >
@@ -113,7 +115,7 @@ export function ViewpointsBody() {
               <button
                 type="button"
                 className="inline-action"
-                aria-label={`Move ${point.name} down`}
+                aria-label={t('viewpoints.moveDownAria', { name: point.name })}
                 disabled={index === points.length - 1}
                 onClick={() => moveViewpoint(point.id, 1)}
               >
@@ -121,10 +123,10 @@ export function ViewpointsBody() {
               </button>
               <Button
                 size="small"
-                aria-label={`Delete ${point.name}`}
+                aria-label={t('viewpoints.deleteAria', { name: point.name })}
                 onClick={() => deleteViewpoint(point.id)}
               >
-                Delete
+                {t('viewpoints.delete')}
               </Button>
             </ItemRow>
           ))}
@@ -136,7 +138,9 @@ export function ViewpointsBody() {
 
 export const VIEWPOINTS_MODAL: ModalDefinition = {
   id: VIEWPOINTS_MODAL_ID,
-  title: 'Viewpoints',
+  get title() {
+    return translateNow('viewpoints.title');
+  },
   size: 'md',
   Body: ViewpointsBody,
 };

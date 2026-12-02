@@ -1,6 +1,7 @@
 import { MAX_COMBINED_MODELS } from '../../shared/combined.js';
 import { Icon } from '../components/icons.js';
 import { Menu, type MenuEntry } from '../components/Menu.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import { useSettings } from '../settings/SettingsContext.js';
 import { CostMeter, partsDetail } from './CostMeter.js';
 import { explainFailure } from './failureExplainer.js';
@@ -10,11 +11,6 @@ import {
   type ModelSpread,
 } from './modelSet.js';
 import type { ViewerAdapter } from './ViewerAdapter.js';
-
-export const BRING_TOGETHER_LABEL = 'Bring models together (view only)';
-export const RESTORE_POSITIONS_LABEL = 'Restore positions';
-export const VIEW_ONLY_NOTE =
-  'Moving models together changes this view only. The files and their coordinates stay as they are.';
 
 export interface ModelsMenuProps {
   adapter?: ViewerAdapter | null;
@@ -29,16 +25,20 @@ export interface ModelsMenuProps {
   onRestorePositions?: () => void;
 }
 
-function stateOf(model: ModelInfo): string {
-  if (model.status === 'loading') return ' (loading)';
-  if (model.status === 'error') return ' (failed)';
-  return '';
+function showLabel(model: ModelInfo): string {
+  const key =
+    model.status === 'loading'
+      ? 'viewerModels.showNamedLoading'
+      : model.status === 'error'
+        ? 'viewerModels.showNamedFailed'
+        : 'viewerModels.showNamed';
+  return translateNow(key, { name: model.name });
 }
 
 function failureText(model: ModelInfo): string {
   if (!model.reason || model.reason === 'unknown') return model.error ?? '';
   const { title, text } = explainFailure(model.reason);
-  return `${title}. ${text}`;
+  return translateNow('viewerModels.failureText', { title, text });
 }
 
 export function modelsMenuEntries({
@@ -56,14 +56,14 @@ export function modelsMenuEntries({
   if (together && onRestorePositions) {
     entries.push({
       id: 'restore-positions',
-      label: RESTORE_POSITIONS_LABEL,
+      label: translateNow('viewerModels.restorePositions'),
       onSelect: onRestorePositions,
     });
     entries.push({ kind: 'separator', id: 'positions-separator' });
   } else if (spread?.farApart && onBringTogether) {
     entries.push({
       id: 'bring-together',
-      label: BRING_TOGETHER_LABEL,
+      label: translateNow('viewerModels.bringTogether'),
       onSelect: onBringTogether,
     });
     entries.push({ kind: 'separator', id: 'positions-separator' });
@@ -71,7 +71,7 @@ export function modelsMenuEntries({
   for (const model of models) {
     entries.push({
       id: `show:${model.id}`,
-      label: `Show ${model.name}${stateOf(model)}`,
+      label: showLabel(model),
       checked: model.status === 'ready' ? model.visible : false,
       disabled: model.status !== 'ready',
       onSelect: () => onToggle(model.id, !model.visible),
@@ -85,7 +85,7 @@ export function modelsMenuEntries({
     for (const model of failed) {
       entries.push({
         id: `retry:${model.id}`,
-        label: `Retry ${model.name}`,
+        label: translateNow('viewerModels.retryNamed', { name: model.name }),
         onSelect: () => onRetry(model.id),
       });
     }
@@ -94,7 +94,7 @@ export function modelsMenuEntries({
   for (const model of models) {
     entries.push({
       id: `remove:${model.id}`,
-      label: `Remove ${model.name}`,
+      label: translateNow('viewerModels.removeNamed', { name: model.name }),
       icon: 'close',
       onSelect: () => onRemove(model.id),
     });
@@ -105,8 +105,8 @@ export function modelsMenuEntries({
     entries.push({
       id: 'add',
       label: full
-        ? `Add model... (limit of ${MAX_COMBINED_MODELS} reached)`
-        : 'Add model...',
+        ? translateNow('viewerModels.addLimit', { max: MAX_COMBINED_MODELS })
+        : translateNow('viewerModels.add'),
       disabled: full,
       onSelect: onAdd,
     });
@@ -115,22 +115,28 @@ export function modelsMenuEntries({
 }
 
 export function ModelsMenu(props: ModelsMenuProps) {
+  const t = useT();
   const { language } = useSettings().settings;
   const failed = props.models.filter((model) => model.status === 'error');
-  const label = `Models in this viewer (${props.models.length})`;
+  const label = t('viewerModels.menuLabel', { count: props.models.length });
   const parts = partsDetail(props.adapter ?? null, props.models);
   return (
     <div className="bsh-viewer-models">
       <Menu
         label={label}
-        title={parts ? `${label}, ${parts}` : label}
+        title={
+          parts ? t('viewerModels.menuTitleWithParts', { label, parts }) : label
+        }
         align="start"
         triggerClassName="bsh-viewer-models__trigger"
         trigger={
           <>
             <Icon name="layers" size={14} />
             <span>
-              {props.models.length} of {MAX_COMBINED_MODELS} models
+              {t('viewerModels.triggerCount', {
+                count: props.models.length,
+                max: MAX_COMBINED_MODELS,
+              })}
             </span>
           </>
         }
@@ -146,14 +152,16 @@ export function ModelsMenu(props: ModelsMenuProps) {
           <p className="bsh-viewer-models__far-text">
             {farApartMessage(props.spread, language)}
           </p>
-          <p className="bsh-viewer-models__far-note">{VIEW_ONLY_NOTE}</p>
+          <p className="bsh-viewer-models__far-note">
+            {t('viewerModels.viewOnlyNote')}
+          </p>
           {props.together && props.onRestorePositions ? (
             <button
               type="button"
               className="bsh-viewer-models__far-action"
               onClick={props.onRestorePositions}
             >
-              {RESTORE_POSITIONS_LABEL}
+              {t('viewerModels.restorePositions')}
             </button>
           ) : props.onBringTogether ? (
             <button
@@ -161,7 +169,7 @@ export function ModelsMenu(props: ModelsMenuProps) {
               className="bsh-viewer-models__far-action"
               onClick={props.onBringTogether}
             >
-              {BRING_TOGETHER_LABEL}
+              {t('viewerModels.bringTogether')}
             </button>
           ) : null}
         </div>
@@ -169,7 +177,7 @@ export function ModelsMenu(props: ModelsMenuProps) {
       {failed.length > 0 ? (
         <ul
           className="bsh-viewer-models__errors"
-          aria-label="Models that failed"
+          aria-label={t('viewerModels.failedList')}
         >
           {failed.map((model) => (
             <li key={model.id} className="bsh-viewer-models__error">
@@ -187,10 +195,12 @@ export function ModelsMenu(props: ModelsMenuProps) {
                   <button
                     type="button"
                     className="bsh-viewer-models__remove"
-                    aria-label={`Retry ${model.name}`}
+                    aria-label={t('viewerModels.retryNamed', {
+                      name: model.name,
+                    })}
                     onClick={() => props.onRetry?.(model.id)}
                   >
-                    Retry
+                    {t('viewerModels.retry')}
                   </button>
                 ) : null}
                 <button
@@ -198,7 +208,7 @@ export function ModelsMenu(props: ModelsMenuProps) {
                   className="bsh-viewer-models__remove"
                   onClick={() => props.onRemove(model.id)}
                 >
-                  Remove
+                  {t('viewerModels.remove')}
                 </button>
               </span>
             </li>

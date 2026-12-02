@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ItemList, ItemRow } from '../../components/ItemList.js';
+import { useT } from '../../i18n/i18n.js';
 import { useSavedKindItems } from '../../store/savedKinds.js';
 import { MAX_NAME_LENGTH } from '../../store/savedStore.js';
 import { Button } from '../../ui/Button.js';
@@ -24,6 +25,7 @@ export function PresetFields({
   apply,
   catalog = [],
 }: PresetFieldsProps) {
+  const t = useT();
   const items = useSavedKindItems(EXPORT_PRESETS);
   const [name, setName] = useState('');
   const [failed, setFailed] = useState(false);
@@ -38,12 +40,12 @@ export function PresetFields({
 
   return (
     <fieldset className="settings__section">
-      <legend className="settings__heading">Presets</legend>
+      <legend className="settings__heading">{t('tools.excel.presets')}</legend>
       <div className="settings__actions">
         <Input
           type="text"
-          aria-label="Export preset name"
-          placeholder="Name this setup"
+          aria-label={t('tools.excel.presetNameLabel')}
+          placeholder={t('tools.excel.presetNamePlaceholder')}
           maxLength={MAX_NAME_LENGTH}
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -52,15 +54,15 @@ export function PresetFields({
           }}
         />
         <Button disabled={!name.trim()} onClick={save}>
-          Save current setup
+          {t('tools.excel.savePreset')}
         </Button>
       </div>
       {failed ? (
         <p role="alert" className="settings__hint">
-          Could not save the preset. Delete some saved items and try again.
+          {t('tools.excel.presetSaveFailed')}
         </p>
       ) : null}
-      <ItemList label="Built-in presets">
+      <ItemList label={t('tools.excel.builtInPresets')}>
         {BUILT_IN_EXPORT_PRESETS.map((preset) => {
           const needsCatalog =
             preset.everyColumn === true && catalog.length === 0;
@@ -69,11 +71,11 @@ export function PresetFields({
               <span>{preset.name}</span>
               <Button
                 size="small"
-                aria-label={`Apply ${preset.name}`}
+                aria-label={t('tools.excel.applyNamed', { name: preset.name })}
                 disabled={needsCatalog}
                 onClick={() => apply(builtInSettings(preset, catalog))}
               >
-                Apply
+                {t('tools.excel.apply')}
               </Button>
             </ItemRow>
           );
@@ -81,12 +83,11 @@ export function PresetFields({
       </ItemList>
       {catalog.length === 0 ? (
         <p className="settings__hint">
-          Everything uses every column discovered in the open model. Open a
-          model to enable it.
+          {t('tools.excel.everythingNeedsModel')}
         </p>
       ) : null}
       {items.length === 0 ? (
-        <p className="settings__hint">No saved presets yet.</p>
+        <p className="settings__hint">{t('tools.excel.noPresets')}</p>
       ) : (
         <ItemList>
           {items.map((item) => (
@@ -94,19 +95,19 @@ export function PresetFields({
               <span>{item.name}</span>
               <Button
                 size="small"
-                aria-label={`Apply ${item.name}`}
+                aria-label={t('tools.excel.applyNamed', { name: item.name })}
                 onClick={() => apply(presetSettings(item.data))}
               >
-                Apply
+                {t('tools.excel.apply')}
               </Button>
               <Button
                 size="small"
-                aria-label={`Delete ${item.name}`}
+                aria-label={t('tools.excel.deleteNamed', { name: item.name })}
                 onClick={() => {
                   EXPORT_PRESETS.remove(item.id);
                 }}
               >
-                Delete
+                {t('tools.excel.delete')}
               </Button>
             </ItemRow>
           ))}

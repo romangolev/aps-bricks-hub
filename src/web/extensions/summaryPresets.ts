@@ -1,4 +1,5 @@
 import { isRecord } from '../../shared/guards.js';
+import { translateNow } from '../i18n/i18n.js';
 import { PANE_SETTINGS } from '../settings/paneSettings.js';
 import { defineSavedKind, type SavedKindItem } from '../store/savedKinds.js';
 import { MAX_ITEM_BYTES } from '../store/savedStore.js';
@@ -95,7 +96,9 @@ function starterView(columns: SummaryColumnSpec[]): JsonValue {
 export const BUILT_IN_SUMMARY_PRESETS: readonly SummaryStarter[] = [
   {
     id: 'doors-check',
-    name: 'Doors check',
+    get name() {
+      return translateNow('summary.preset.doorsCheck');
+    },
     data: {
       properties: ['Category', 'Family', 'Type Name'],
       view: starterView([COUNT_COLUMN, summaryColumn('Mark', 'filled')]),
@@ -103,7 +106,9 @@ export const BUILT_IN_SUMMARY_PRESETS: readonly SummaryStarter[] = [
   },
   {
     id: 'rooms-by-level',
-    name: 'Rooms by level',
+    get name() {
+      return translateNow('summary.preset.roomsByLevel');
+    },
     data: {
       properties: ['Level'],
       view: starterView([COUNT_COLUMN, summaryColumn('Area', 'sum')]),

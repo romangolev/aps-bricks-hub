@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useT } from '../i18n/i18n.js';
 import { usePersisted } from '../storage.js';
 import { usePublishedAdapter } from '../viewer/activeAdapterStore.js';
 import { SNAPSHOT } from '../viewer/snapshot.js';
@@ -15,6 +16,7 @@ export interface PresentControlsProps {
 }
 
 export function PresentControls({ onExit }: PresentControlsProps) {
+  const t = useT();
   const adapter = usePublishedAdapter();
   const points = useViewpoints();
   const [{ advanceSeconds }] = usePersisted(SNAPSHOT);
@@ -81,7 +83,12 @@ export function PresentControls({ onExit }: PresentControlsProps) {
   const announcement =
     count === 0 || current === null
       ? ''
-      : `Viewpoint ${current + 1} of ${count}: ${name}. ${notice}`.trim();
+      : t('present.announcement', {
+          position: current + 1,
+          count,
+          name: name ?? '',
+          notice,
+        }).trim();
 
   return (
     <div className="present-bar">
@@ -96,7 +103,7 @@ export function PresentControls({ onExit }: PresentControlsProps) {
         </span>
       ) : null}
       <button type="button" className="present-exit" onClick={onExit}>
-        Exit presentation
+        {t('present.exit')}
       </button>
     </div>
   );

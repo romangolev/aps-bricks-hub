@@ -1,3 +1,4 @@
+import { useT } from '../../i18n/i18n.js';
 import { Button } from '../../ui/Button.js';
 import type { PickedModel } from './treeState.js';
 
@@ -10,27 +11,25 @@ export function IfcBatchBubble({
   onExport: (models: PickedModel[]) => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   return (
-    <section className="doc-tree__bubble" aria-label="Batch IFC export">
-      <p className="doc-tree__bubble-title">Export models to IFC</p>
-      <p className="doc-tree__bubble-text">
-        Tick the models you want to export. Each one becomes an .ifc file in a
-        single ZIP.
-      </p>
+    <section className="doc-tree__bubble" aria-label={t('ifcBatch.region')}>
+      <p className="doc-tree__bubble-title">{t('ifcBatch.title')}</p>
+      <p className="doc-tree__bubble-text">{t('ifcBatch.text')}</p>
       <div className="doc-tree__bubble-actions">
         <span className="doc-tree__picks-count" aria-live="polite">
           {picked.length === 0
-            ? 'Nothing selected'
-            : `${picked.length} selected`}
+            ? t('ifcBatch.none')
+            : t('docTree.selectedCount', { count: picked.length })}
         </span>
         <Button
           variant="primary"
           disabled={picked.length === 0}
           onClick={() => onExport(picked)}
         >
-          Export IFC
+          {t('ifcBatch.export')}
         </Button>
-        <Button onClick={onCancel}>Cancel</Button>
+        <Button onClick={onCancel}>{t('ui.cancel')}</Button>
       </div>
     </section>
   );

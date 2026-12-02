@@ -1,3 +1,5 @@
+import type { MessageId } from '../i18n/en.js';
+import { translateNow } from '../i18n/i18n.js';
 import type { FailureReason } from './modelSet.js';
 
 export interface FailureExplanation {
@@ -6,40 +8,43 @@ export interface FailureExplanation {
   retry: boolean;
 }
 
-const EXPLANATIONS: Record<FailureReason, FailureExplanation> = {
+const EXPLANATIONS: Record<
+  FailureReason,
+  { title: MessageId; text: MessageId; retry: boolean }
+> = {
   processing: {
-    title: 'Still processing',
-    text: 'Autodesk is still translating this file for the viewer. Try again in a few minutes.',
+    title: 'failure.processing.title',
+    text: 'failure.processing.text',
     retry: true,
   },
   access: {
-    title: 'No access',
-    text: 'You do not have access to this file. Ask its owner for access, then try again.',
+    title: 'failure.access.title',
+    text: 'failure.access.text',
     retry: true,
   },
   missing: {
-    title: 'Not found',
-    text: 'The viewer could not find this file. It may not be translated yet, it may have moved, or you may not have access.',
+    title: 'failure.missing.title',
+    text: 'failure.missing.text',
     retry: true,
   },
   dimension: {
-    title: 'Different kind of view',
-    text: 'This file has only sheets or only 3D views, which cannot be combined with the other models. Open it in its own tab.',
+    title: 'failure.dimension.title',
+    text: 'failure.dimension.text',
     retry: false,
   },
   region: {
-    title: 'Another region',
-    text: 'This file is stored in another region. Open it in its own tab.',
+    title: 'failure.region.title',
+    text: 'failure.region.text',
     retry: false,
   },
   'no-viewable': {
-    title: 'Nothing to show',
-    text: 'This file was translated but has no 3D or 2D view. Open the source file and publish a view.',
+    title: 'failure.noViewable.title',
+    text: 'failure.noViewable.text',
     retry: false,
   },
   unknown: {
-    title: 'Model unavailable',
-    text: 'The model could not be loaded. It may still be processing, or you may not have access to it.',
+    title: 'failure.unknown.title',
+    text: 'failure.unknown.text',
     retry: true,
   },
 };
@@ -47,5 +52,10 @@ const EXPLANATIONS: Record<FailureReason, FailureExplanation> = {
 export function explainFailure(
   reason: FailureReason | undefined,
 ): FailureExplanation {
-  return EXPLANATIONS[reason ?? 'unknown'];
+  const entry = EXPLANATIONS[reason ?? 'unknown'];
+  return {
+    title: translateNow(entry.title),
+    text: translateNow(entry.text),
+    retry: entry.retry,
+  };
 }

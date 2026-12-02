@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { isRecord } from '../../shared/guards.js';
+import { translateNow } from '../i18n/i18n.js';
 import {
   BSH_KEYS,
   defineRecord,
@@ -236,12 +237,13 @@ export function importSaved(text: string): ImportResult {
     dropped: 0,
     error,
   });
-  if (text.length > MAX_IMPORT_BYTES) return fail('File is too large.');
+  if (text.length > MAX_IMPORT_BYTES)
+    return fail(translateNow('saved.import.tooLarge'));
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
-    return fail('Not valid JSON.');
+    return fail(translateNow('saved.import.notJson'));
   }
   if (
     !isRecord(parsed) ||
@@ -251,10 +253,10 @@ export function importSaved(text: string): ImportResult {
     !Number.isInteger(parsed.version) ||
     parsed.version < 1
   ) {
-    return fail('Not a saved-items file.');
+    return fail(translateNow('saved.import.notSavedFile'));
   }
   if (parsed.version > SAVED_VERSION) {
-    return fail('This file was saved by a newer version of the app.');
+    return fail(translateNow('saved.import.fileNewer'));
   }
   let incoming: SavedItem[];
   try {
@@ -267,7 +269,7 @@ export function importSaved(text: string): ImportResult {
       incoming.push(prepared);
     }
   } catch {
-    return fail('Not a saved-items file.');
+    return fail(translateNow('saved.import.notSavedFile'));
   }
   const byId = new Map(current.map((item) => [item.id, item]));
   let accepted = 0;
@@ -286,12 +288,12 @@ export function importSaved(text: string): ImportResult {
   }
   const merged = [...byId.values()];
   if (storedFromNewerBuild()) {
-    return fail('Saved items were written by a newer version of the app.');
+    return fail(translateNow('saved.import.storedNewer'));
   }
   if (totalBytes(merged) > MAX_TOTAL_BYTES) {
-    return fail('Saved items would exceed the 4 MB browser budget.');
+    return fail(translateNow('saved.import.overBudget'));
   }
-  if (!persist(merged)) return fail('Could not save to this browser.');
+  if (!persist(merged)) return fail(translateNow('saved.import.saveFailed'));
   return {
     items: merged,
     accepted,

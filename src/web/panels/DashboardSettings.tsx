@@ -1,6 +1,5 @@
 import { SwitchRow } from '../components/SwitchRow.js';
 import {
-  AGGREGATE_LABELS,
   AGGREGATES,
   type Aggregate,
   TOP_N_MAX,
@@ -13,7 +12,6 @@ import {
   viewSpec,
 } from '../extensions/dashboardPresets.js';
 import {
-  ACTION_LABELS,
   ELEMENT_ACTIONS,
   type ElementAction,
   sanitizeAction,
@@ -22,6 +20,7 @@ import {
   type HealthKpiOptions,
   MAX_KPI_THRESHOLD,
 } from '../extensions/healthKpis.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import {
   DASHBOARD_PANEL,
   useDashboardSpec,
@@ -41,6 +40,7 @@ import { Select, SelectOption } from '../ui/Select.js';
 import { usePublishedAdapter } from '../viewer/activeAdapterStore.js';
 import { useModels } from '../viewer/useModels.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
+import { AGGREGATE_KEYS, ELEMENT_ACTION_KEYS } from './chartSettings.js';
 import { DashboardPresetMenu } from './DashboardPresetMenu.js';
 import { HEALTH_KPI_SETTINGS } from './HealthKpis.js';
 import { PropertyPicker } from './PropertyPicker.js';
@@ -115,6 +115,7 @@ function DashboardFields({
   setHealth,
   resetHealth,
 }: DashboardFieldsProps) {
+  const t = useT();
   const properties = view.properties;
   const spec = viewSpec(view);
   const catalog = usePropertyCatalog(adapter);
@@ -139,16 +140,15 @@ function DashboardFields({
   return (
     <>
       <fieldset className="settings__section">
-        <legend className="settings__heading">Preset</legend>
+        <legend className="settings__heading">
+          {t('dashboardSettings.preset')}
+        </legend>
         <DashboardPresetMenu view={view} apply={setView} />
-        <p className="settings__hint">
-          Pick a preset, or save the current charts as your own, then update,
-          rename or delete it from the same menu.
-        </p>
+        <p className="settings__hint">{t('dashboardSettings.presetHint')}</p>
       </fieldset>
       <fieldset className="settings__section">
         <legend className="settings__heading">
-          Properties offered by charts
+          {t('dashboardSettings.properties')}
         </legend>
         <PropertyPicker
           adapter={adapter}
@@ -157,23 +157,25 @@ function DashboardFields({
         />
       </fieldset>
       <fieldset className="settings__section">
-        <legend className="settings__heading">All charts</legend>
+        <legend className="settings__heading">
+          {t('dashboardSettings.allCharts')}
+        </legend>
         <FieldLabel layout="row">
-          Aggregation
+          {t('dashboardSettings.aggregation')}
           <Select
             value={spec.aggregate}
             onValueChange={(next) => setAggregate(next as Aggregate)}
           >
             {AGGREGATES.map((aggregate) => (
               <SelectOption key={aggregate} value={aggregate}>
-                {AGGREGATE_LABELS[aggregate]}
+                {t(AGGREGATE_KEYS[aggregate])}
               </SelectOption>
             ))}
           </Select>
         </FieldLabel>
         {numeric ? (
           <FieldLabel layout="row">
-            Measure
+            {t('dashboardSettings.measure')}
             <Select
               value={names.includes(spec.measure) ? spec.measure : ''}
               onValueChange={(next) => {
@@ -187,7 +189,9 @@ function DashboardFields({
                 });
               }}
             >
-              <SelectOption value="">Choose a property</SelectOption>
+              <SelectOption value="">
+                {t('dashboardSettings.chooseProperty')}
+              </SelectOption>
               {names.map((name) => (
                 <SelectOption key={name} value={name}>
                   {name}
@@ -197,7 +201,7 @@ function DashboardFields({
           </FieldLabel>
         ) : null}
         <FieldLabel layout="row">
-          Maximum categories
+          {t('dashboardSettings.maxCategories')}
           <NumberField
             min={Math.max(MIN_CATEGORIES, TOP_N_MIN)}
             max={Math.min(MAX_CATEGORIES, TOP_N_MAX)}
@@ -211,35 +215,30 @@ function DashboardFields({
           />
         </FieldLabel>
         <SwitchRow
-          label="Fold values beyond the top into Other"
+          label={t('dashboardSettings.foldOther')}
           checked={spec.otherBucket}
           onChange={() => patch({ otherBucket: !spec.otherBucket })}
         />
-        <p className="settings__hint">
-          Numeric aggregations read the trailing unit and convert within one
-          unit family. Different families are reported, not summed.
-        </p>
+        <p className="settings__hint">{t('dashboardSettings.numericHint')}</p>
         {action !== undefined && setAction ? (
           <FieldLabel layout="row">
-            Chart click
+            {t('dashboardSettings.chartClick')}
             <Select
               value={action}
               onValueChange={(next) => setAction(sanitizeAction(next))}
             >
               {ELEMENT_ACTIONS.map((name) => (
                 <SelectOption key={name} value={name}>
-                  {ACTION_LABELS[name]}
+                  {t(ELEMENT_ACTION_KEYS[name])}
                 </SelectOption>
               ))}
             </Select>
           </FieldLabel>
         ) : null}
         <SwitchRow
-          label="Split by model"
+          label={t('dashboardSettings.splitByModel')}
           description={
-            canSplit
-              ? undefined
-              : 'Open a second model to split a chart by model.'
+            canSplit ? undefined : t('dashboardSettings.splitNeedsModel')
           }
           checked={view.splitByModel === true}
           disabled={!canSplit}
@@ -248,26 +247,26 @@ function DashboardFields({
           }
         />
         <SwitchRow
-          label="Include the title in exported PNGs"
+          label={t('dashboardSettings.pngTitle')}
           checked={view.pngTitle}
           onChange={() => patch({ pngTitle: !view.pngTitle })}
         />
         <SwitchRow
-          label="Include the legend in exported PNGs"
+          label={t('dashboardSettings.pngLegend')}
           checked={view.pngLegend}
           onChange={() => patch({ pngLegend: !view.pngLegend })}
         />
       </fieldset>
       {health && setHealth ? (
         <fieldset className="settings__section">
-          <legend className="settings__heading">Model health</legend>
+          <legend className="settings__heading">{t('kpi.modelHealth')}</legend>
           <SwitchRow
-            label="Show model health tiles"
+            label={t('dashboardSettings.showHealth')}
             checked={health.enabled}
             onChange={() => setHealth({ ...health, enabled: !health.enabled })}
           />
           <FieldLabel layout="row">
-            Health threshold (%)
+            {t('dashboardSettings.healthThreshold')}
             <NumberField
               min={0}
               max={MAX_KPI_THRESHOLD}
@@ -278,22 +277,24 @@ function DashboardFields({
             />
           </FieldLabel>
           <PropertyListField
-            label="Must-have properties"
+            label={t('dashboardSettings.mustHave')}
             value={health.mustHave}
             onCommit={(mustHave) => setHealth({ ...health, mustHave })}
           />
           <PropertyListField
-            label="Unique properties"
+            label={t('dashboardSettings.unique')}
             value={health.unique}
             onCommit={(unique) => setHealth({ ...health, unique })}
           />
           <FieldLabel layout="row">
-            Numeric property
+            {t('dashboardSettings.numericProperty')}
             <Select
               value={names.includes(health.measure) ? health.measure : ''}
               onValueChange={(next) => setHealth({ ...health, measure: next })}
             >
-              <SelectOption value="">Not checked</SelectOption>
+              <SelectOption value="">
+                {t('dashboardSettings.notChecked')}
+              </SelectOption>
               {names.map((name) => (
                 <SelectOption key={name} value={name}>
                   {name}
@@ -303,7 +304,9 @@ function DashboardFields({
           </FieldLabel>
           {resetHealth ? (
             <div className="settings__actions">
-              <Button onClick={resetHealth}>Reset health checks</Button>
+              <Button onClick={resetHealth}>
+                {t('dashboardSettings.resetHealth')}
+              </Button>
             </div>
           ) : null}
         </fieldset>
@@ -316,7 +319,9 @@ function DashboardFields({
             resetHealth?.();
           }}
         >
-          {health ? 'Reset dashboard' : 'Reset chart'}
+          {health
+            ? t('dashboardSettings.resetDashboard')
+            : t('dashboardSettings.resetChart')}
         </Button>
       </div>
     </>
@@ -347,7 +352,9 @@ export function DashboardSettingsBody() {
 
 export const DASHBOARD_SETTINGS_MODAL: ModalDefinition = {
   id: DASHBOARD_SETTINGS_ID,
-  title: 'Dashboard settings',
+  get title() {
+    return translateNow('dashboard.settings');
+  },
   size: 'lg',
   Body: DashboardSettingsBody,
   onClose: () => setPaneSettingsTarget(null),

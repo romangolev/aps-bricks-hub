@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { StateBlock } from '../components/StateBlock.js';
+import { useT } from '../i18n/i18n.js';
 import { usePersisted } from '../storage.js';
 import { useModels } from '../viewer/useModels.js';
 import type { ViewerAdapter, ViewNode } from '../viewer/ViewerAdapter.js';
@@ -23,18 +24,13 @@ export interface ViewsPanelProps {
   adapter?: ViewerAdapter | null;
 }
 
-export const SWITCH_WARNING =
-  'Switching resets the selection and colours of this model.';
-export const DIMENSION_NOTICE =
-  'A combined tab can only show views of the same dimension as the model it starts with.';
-export const SWITCH_FAILED_NOTICE = 'Could not switch the view.';
-
 interface ListedViews {
   modelId: string;
   views: ViewNode[];
 }
 
 export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
+  const t = useT();
   const titleId = useId();
   const adapter = useResolvedAdapter(override);
   const models = useModels(adapter);
@@ -73,12 +69,12 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
     return (
       <Card className="bsh-views" aria-labelledby={titleId}>
         <CardHeader>
-          <CardTitle id={titleId}>Sheets and views</CardTitle>
+          <CardTitle id={titleId}>{t('views.title')}</CardTitle>
         </CardHeader>
         <StateBlock
           variant="empty"
-          title="No model loaded"
-          message="Open a model to browse its sheets and views."
+          title={t('views.noModelTitle')}
+          message={t('views.noModelMessage')}
           compact
         />
       </Card>
@@ -110,9 +106,9 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
     const result = await switchView(adapter, model.id, target);
     setNotice(
       result === 'dimension'
-        ? DIMENSION_NOTICE
+        ? t('views.dimensionNotice')
         : result === 'failed'
-          ? SWITCH_FAILED_NOTICE
+          ? t('views.switchFailed')
           : '',
     );
   };
@@ -127,41 +123,53 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
         <span className="bsh-models__main">
           <span className="bsh-models__name">
             <span className="bsh-models__label">{view.name}</span>
-            {view.current ? <span className="bsh-muted">Current</span> : null}
-            {start ? <span className="bsh-muted">Start</span> : null}
+            {view.current ? (
+              <span className="bsh-muted">{t('views.current')}</span>
+            ) : null}
+            {start ? (
+              <span className="bsh-muted">{t('views.start')}</span>
+            ) : null}
           </span>
         </span>
         <span className="bsh-models__actions">
           <Button
-            aria-label={`Open ${view.name}`}
+            aria-label={t('views.openAria', { name: view.name })}
             disabled={view.current || hidden}
             onClick={() => {
               setNotice('');
               setPending(view);
             }}
           >
-            Open
+            {t('views.open')}
           </Button>
           <ToggleButton
-            aria-label={`${favorite ? 'Remove favorite' : 'Favorite'} ${view.name}`}
+            aria-label={t(
+              favorite ? 'views.unfavoriteAria' : 'views.favoriteAria',
+              { name: view.name },
+            )}
             pressed={favorite}
             onClick={() => toggleFavorite(view, !favorite)}
           >
-            {favorite ? 'Unfavorite' : 'Favorite'}
+            {favorite ? t('views.unfavorite') : t('views.favorite')}
           </ToggleButton>
           <ToggleButton
-            aria-label={`${hidden ? 'Show' : 'Hide'} ${view.name}`}
+            aria-label={t(hidden ? 'views.showAria' : 'views.hideAria', {
+              name: view.name,
+            })}
             pressed={hidden}
             onClick={() => toggleHidden(view, !hidden)}
           >
-            {hidden ? 'Show' : 'Hide'}
+            {hidden ? t('views.show') : t('views.hide')}
           </ToggleButton>
           <ToggleButton
-            aria-label={`${start ? 'Clear start view' : 'Set as start view'} ${view.name}`}
+            aria-label={t(
+              start ? 'views.clearStartAria' : 'views.setStartAria',
+              { name: view.name },
+            )}
             pressed={start}
             onClick={() => toggleStart(view)}
           >
-            {start ? 'Clear start view' : 'Set as start view'}
+            {start ? t('views.clearStart') : t('views.setStart')}
           </ToggleButton>
         </span>
       </li>
@@ -169,22 +177,22 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
   };
 
   const sections = [
-    { key: 'favorites', title: 'Favorites', views: ordered.favorites },
-    { key: 'views3d', title: '3D views', views: ordered.views3d },
-    { key: 'sheets', title: 'Sheets', views: ordered.sheets },
+    { key: 'favorites', title: t('views.favorites'), views: ordered.favorites },
+    { key: 'views3d', title: t('views.views3d'), views: ordered.views3d },
+    { key: 'sheets', title: t('views.sheets'), views: ordered.sheets },
   ];
 
   return (
     <Card className="bsh-views" aria-labelledby={titleId}>
       <CardHeader>
-        <CardTitle id={titleId}>Sheets and views</CardTitle>
+        <CardTitle id={titleId}>{t('views.title')}</CardTitle>
       </CardHeader>
       {ready.length > 1 ? (
         <label className="bsh-models__ghost">
-          <span>Model</span>
+          <span>{t('views.model')}</span>
           <Select
             className="bsh-select"
-            aria-label="Model"
+            aria-label={t('views.model')}
             value={model.id}
             onValueChange={(next) => {
               setSelected(next);
@@ -203,10 +211,12 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
       {pending ? (
         <div className="bsh-models__tools">
           <p className="bsh-muted" role="alert">
-            {SWITCH_WARNING} Open {pending.name}?
+            {t('views.switchConfirm', { name: pending.name })}
           </p>
-          <Button onClick={() => void confirm()}>Switch view</Button>
-          <Button onClick={() => setPending(null)}>Cancel</Button>
+          <Button onClick={() => void confirm()}>
+            {t('views.switchView')}
+          </Button>
+          <Button onClick={() => setPending(null)}>{t('common.cancel')}</Button>
         </div>
       ) : null}
       {notice ? (
@@ -215,12 +225,12 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
         </p>
       ) : null}
       {views === null ? (
-        <StateBlock variant="loading" message="Reading views" compact />
+        <StateBlock variant="loading" message={t('views.reading')} compact />
       ) : views.length === 0 ? (
         <StateBlock
           variant="empty"
-          title="No views found"
-          message="This model has no sheets or 3D views."
+          title={t('views.noViewsTitle')}
+          message={t('views.noViewsMessage')}
           compact
         />
       ) : (
@@ -240,9 +250,9 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
                   aria-expanded={showHidden}
                   onClick={() => setShowHidden((on) => !on)}
                 >
-                  {showHidden
-                    ? `Hide hidden (${ordered.hidden.length})`
-                    : `Show hidden (${ordered.hidden.length})`}
+                  {t(showHidden ? 'views.hideHidden' : 'views.showHidden', {
+                    count: ordered.hidden.length,
+                  })}
                 </Button>
               </div>
               {showHidden ? (
@@ -252,10 +262,7 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
           ) : null}
         </>
       )}
-      <p className="bsh-muted">
-        A start view is used the next time this tab loads. Switching a view
-        resets the selection and colours of that model.
-      </p>
+      <p className="bsh-muted">{t('views.footer')}</p>
     </Card>
   );
 }

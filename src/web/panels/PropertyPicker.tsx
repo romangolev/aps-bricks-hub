@@ -1,6 +1,9 @@
 import { useId, useMemo, useState } from 'react';
 import { Icon } from '../components/icons.js';
 import { StateBlock } from '../components/StateBlock.js';
+import { formatCount } from '../i18n/format.js';
+import { useT } from '../i18n/i18n.js';
+import { useSettings } from '../settings/SettingsContext.js';
 import { announce } from '../tasks/notifications.js';
 import { groupCatalog } from '../viewer/propertyCatalog.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
@@ -27,6 +30,8 @@ export function PropertyPicker({
   onChange,
   minimum = 1,
 }: PropertyPickerProps) {
+  const t = useT();
+  const { language } = useSettings().settings;
   const searchId = useId();
   const [query, setQuery] = useState('');
   const state = usePropertyCatalog(adapter);
@@ -49,12 +54,21 @@ export function PropertyPicker({
     next[from] = destination;
     next[to] = name;
     onChange(next);
-    announce(`Moved ${name} to position ${to + 1} of ${value.length}`);
+    announce(
+      t('propertyPicker.moved', {
+        name,
+        position: to + 1,
+        total: value.length,
+      }),
+    );
   };
 
   return (
     <div className="bsh-picker">
-      <ul className="bsh-picker__chosen" aria-label="Chosen properties">
+      <ul
+        className="bsh-picker__chosen"
+        aria-label={t('propertyPicker.chosen')}
+      >
         {value.map((name, index) => (
           <Badge key={name} variant="chip" render={<li />}>
             {name}
@@ -63,7 +77,7 @@ export function PropertyPicker({
                 type="button"
                 className="inline-action"
                 disabled={index === 0}
-                aria-label={`Move ${name} up`}
+                aria-label={t('propertyPicker.moveUp', { name })}
                 onClick={() => move(name, -1)}
               >
                 <Icon name="arrowUp" size={14} />
@@ -72,7 +86,7 @@ export function PropertyPicker({
                 type="button"
                 className="inline-action"
                 disabled={index === value.length - 1}
-                aria-label={`Move ${name} down`}
+                aria-label={t('propertyPicker.moveDown', { name })}
                 onClick={() => move(name, 1)}
               >
                 <Icon name="arrowDown" size={14} />
@@ -82,7 +96,7 @@ export function PropertyPicker({
               type="button"
               className="inline-action bsh-picker__remove"
               disabled={locked(name)}
-              aria-label={`Remove ${name}`}
+              aria-label={t('models.removeAria', { name })}
               onClick={() => toggle(name)}
             >
               <Icon name="close" size={12} />
@@ -91,12 +105,12 @@ export function PropertyPicker({
         ))}
       </ul>
       <label htmlFor={searchId} className="bsh-sr-only">
-        Search properties
+        {t('propertyPicker.search')}
       </label>
       <Input
         id={searchId}
         type="search"
-        placeholder="Search properties"
+        placeholder={t('propertyPicker.search')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
@@ -104,8 +118,8 @@ export function PropertyPicker({
         <StateBlock
           variant="empty"
           compact
-          title="No model loaded"
-          message="Open a model to discover its properties."
+          title={t('properties.noModelTitle')}
+          message={t('propertyPicker.noModelMessage')}
         />
       )}
       {adapter && state.status === 'loading' && (
@@ -115,35 +129,38 @@ export function PropertyPicker({
             compact
             message={
               state.progress
-                ? `Discovering properties, ${state.progress.loaded} of ${state.progress.total} elements`
-                : 'Discovering properties'
+                ? t('propertyPicker.discoveringProgress', {
+                    loaded: formatCount(state.progress.loaded, language),
+                    total: formatCount(state.progress.total, language),
+                  })
+                : t('propertyPicker.discovering')
             }
             rows={3}
           />
-          <Button onClick={state.cancel}>Cancel</Button>
+          <Button onClick={state.cancel}>{t('common.cancel')}</Button>
         </>
       )}
       {state.status === 'cancelled' && (
         <StateBlock
           variant="empty"
           compact
-          title="Discovery cancelled"
-          message="The property list stopped before it finished."
-          action={{ label: 'Retry', onClick: state.reload }}
+          title={t('propertyPicker.cancelledTitle')}
+          message={t('propertyPicker.cancelledMessage')}
+          action={{ label: t('models.retry'), onClick: state.reload }}
         />
       )}
       {state.status === 'error' && (
         <StateBlock
           variant="error"
           compact
-          message="We could not list this model's properties."
+          message={t('propertyPicker.error')}
           detail={state.message}
-          action={{ label: 'Retry', onClick: state.reload }}
+          action={{ label: t('models.retry'), onClick: state.reload }}
         />
       )}
       {state.status === 'ready' && groups.length === 0 && (
         <p role="status" className="bsh-picker__none">
-          No properties match.
+          {t('propertyPicker.noMatch')}
         </p>
       )}
       <div className="bsh-picker__groups">
@@ -170,7 +187,10 @@ export function PropertyPicker({
               ))}
               {hidden > 0 && (
                 <p className="bsh-picker__none">
-                  {hidden} more, refine the search
+                  {t('propertyPicker.more', {
+                    count: hidden,
+                    num: formatCount(hidden, language),
+                  })}
                 </p>
               )}
             </fieldset>

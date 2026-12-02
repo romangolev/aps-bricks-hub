@@ -1,3 +1,6 @@
+import type { MessageId } from '../i18n/en.js';
+import { formatCount, formatFixed } from '../i18n/format.js';
+import { translateNow } from '../i18n/i18n.js';
 import {
   BSH_KEYS,
   BSH_PREFIXES,
@@ -8,6 +11,7 @@ import {
   isPreferenceKey,
 } from '../storage.js';
 import type { StorageArea } from '../storageAdapter.js';
+import { readSettings } from './settings.js';
 
 export type StorageKind = 'personal' | 'preference' | 'other';
 
@@ -34,7 +38,7 @@ export interface StorageReport {
 
 interface FamilyRule {
   id: string;
-  label: string;
+  label: MessageId;
   kind: StorageKind;
   matches: (key: string) => boolean;
 }
@@ -42,7 +46,7 @@ interface FamilyRule {
 const RULES: readonly FamilyRule[] = [
   {
     id: 'layout',
-    label: 'Layout and pane setup',
+    label: 'storage.layout',
     kind: 'personal',
     matches: (key) =>
       key === BSH_KEYS.personal.layout ||
@@ -51,20 +55,20 @@ const RULES: readonly FamilyRule[] = [
   },
   {
     id: 'workspaces',
-    label: 'Named workspaces',
+    label: 'storage.workspaces',
     kind: 'personal',
     matches: (key) => key === BSH_KEYS.personal.workspaces,
   },
   {
     id: 'models',
-    label: 'Models, recents and pins',
+    label: 'storage.models',
     kind: 'personal',
     matches: (key) =>
       key.startsWith(BSH_PREFIXES.models) || key === BSH_KEYS.personal.pinned,
   },
   {
     id: 'views',
-    label: 'Pane views',
+    label: 'storage.paneViews',
     kind: 'personal',
     matches: (key) =>
       key.startsWith(BSH_PREFIXES.summary) ||
@@ -72,82 +76,82 @@ const RULES: readonly FamilyRule[] = [
   },
   {
     id: 'saved',
-    label: 'Saved items',
+    label: 'storage.saved',
     kind: 'personal',
     matches: (key) => key === BSH_KEYS.personal.saved,
   },
   {
     id: 'paint',
-    label: 'Paint marks and history',
+    label: 'storage.paint',
     kind: 'personal',
     matches: (key) => key.startsWith(BSH_PREFIXES.paint),
   },
   {
     id: 'commands',
-    label: 'Recent commands',
+    label: 'storage.recentCommands',
     kind: 'personal',
     matches: (key) => key === BSH_KEYS.personal.recentCommands,
   },
   {
     id: 'hints',
-    label: 'Dismissed hints',
+    label: 'storage.hints',
     kind: 'personal',
     matches: (key) => key.startsWith(BSH_PREFIXES.hint),
   },
   {
     id: 'settings',
-    label: 'App settings',
+    label: 'storage.appSettings',
     kind: 'preference',
     matches: (key) => key === BSH_KEYS.preference.settings,
   },
   {
     id: 'layout-lock',
-    label: 'Layout lock',
+    label: 'storage.layoutLock',
     kind: 'preference',
     matches: (key) => key === BSH_KEYS.preference.layoutLocked,
   },
   {
     id: 'tree',
-    label: 'Documents view',
+    label: 'storage.documentsView',
     kind: 'preference',
     matches: (key) => key === BSH_KEYS.preference.treeView,
   },
   {
     id: 'topbar',
-    label: 'Top bar',
+    label: 'storage.topBar',
     kind: 'preference',
     matches: (key) => key === BSH_KEYS.preference.topbar,
   },
   {
     id: 'snapshot',
-    label: 'Snapshot and present',
+    label: 'storage.snapshot',
     kind: 'preference',
     matches: (key) => key === BSH_KEYS.preference.snapshot,
   },
   {
     id: 'notifications',
-    label: 'Notifications',
+    label: 'storage.notifications',
     kind: 'preference',
     matches: (key) => key === BSH_KEYS.preference.notifications,
   },
   {
     id: 'command-pins',
-    label: 'Pinned commands',
+    label: 'storage.pinnedCommands',
     kind: 'preference',
     matches: (key) => key === BSH_KEYS.preference.commandPins,
   },
   {
     id: 'tools',
-    label: 'Tool settings',
+    label: 'storage.toolSettings',
     kind: 'preference',
     matches: (key) => key.startsWith(BSH_PREFIXES.tool),
   },
 ];
 
-const FALLBACK: Record<StorageKind, string> = {
-  personal: 'Other personal data',
-  preference: 'Other preferences',
-  other: 'Other app data',
+const FALLBACK: Record<StorageKind, MessageId> = {
+  personal: 'storage.otherPersonal',
+  preference: 'storage.otherPreferences',
+  other: 'storage.otherApp',
 };
 
 function kindOf(key: string): StorageKind {
@@ -190,7 +194,7 @@ export function storageReport(): StorageReport {
       const rule = familyOf(key, kind);
       const entry = families.get(rule.id) ?? {
         id: rule.id,
-        label: rule.label,
+        label: translateNow(rule.label),
         kind,
         keys: 0,
         bytes: 0,
@@ -220,9 +224,11 @@ export function storageReport(): StorageReport {
 }
 
 export function formatStorageBytes(value: number): string {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)} MB`;
-  if (value >= 1000) return `${(value / 1000).toFixed(1)} KB`;
-  return `${value} B`;
+  const { language } = readSettings();
+  if (value >= 1_000_000)
+    return `${formatFixed(value / 1_000_000, 1, language)} MB`;
+  if (value >= 1000) return `${formatFixed(value / 1000, 1, language)} KB`;
+  return `${formatCount(value, language)} B`;
 }
 
 export interface ClearResult {

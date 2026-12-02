@@ -3,6 +3,7 @@ import { useOpenModels, useOpenModelsStore } from '../api/useOpenModels.js';
 import type { Command, CommandHost } from '../commands/types.js';
 import { Icon } from '../components/icons.js';
 import { Menu, type MenuEntry } from '../components/Menu.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import { useModal } from '../modal/index.js';
 import { ModalHost } from '../modal/ModalHost.js';
 import {
@@ -34,8 +35,7 @@ import {
 } from './paneRegistry.js';
 import { modelTabEntries } from './tabMenu.js';
 
-export const RESET_LAYOUT_DESCRIPTION =
-  'Resets the arrangement. Open models stay open; remembered viewer position and closed panes are cleared.';
+const resetLayoutDescription = () => translateNow('layout.resetHint');
 
 interface PaneMenuHost extends CommandHost {
   openPaneSettings: (schema: PaneSettingsSchema) => void;
@@ -95,7 +95,7 @@ function settingsEntry(
 ): MenuEntry {
   return {
     id: 'settings',
-    label: 'Settings',
+    label: translateNow('settings.title'),
     description: schema.description,
     onSelect: () => {
       schema.onOpen?.();
@@ -125,13 +125,13 @@ export function paneMenuEntries(
   const collapsed = layout.isCollapsed(kind);
   const lockEntry: MenuEntry = {
     id: 'lock',
-    label: layout.locked ? 'Unlock layout' : 'Lock layout',
+    label: translateNow(layout.locked ? 'layoutCmd.unlock' : 'layoutCmd.lock'),
     onSelect: () => layout.setLocked(!layout.locked),
   };
   const maximized = layout.maximized === pane;
   const maximizeEntry: MenuEntry = {
     id: 'maximize',
-    label: maximized ? 'Restore' : 'Maximize',
+    label: translateNow(maximized ? 'paneMenu.restore' : 'paneMenu.maximize'),
     disabled: !maximized && floating,
     onSelect: () => layout.toggleMaximize(pane),
   };
@@ -146,30 +146,30 @@ export function paneMenuEntries(
     ...(schema ? [settingsEntry(schema, host)] : []),
     {
       id: 'rename',
-      label: 'Rename pane…',
-      description: 'Set a title for this pane. It survives closing and reload.',
+      label: translateNow('paneMenu.rename'),
+      description: translateNow('paneMenu.renameHint'),
       onSelect: () => host.renamePane?.(),
     },
     {
       id: 'tag',
-      label: 'Color tag…',
-      description: 'Show a colored dot on this pane’s tab.',
+      label: translateNow('paneMenu.tag'),
+      description: translateNow('paneMenu.tagHint'),
       onSelect: () => host.tagPane?.(),
     },
     { kind: 'separator', id: 'sep.appearance' },
     {
       id: 'left',
-      label: 'Move left',
+      label: translateNow('paneMenu.moveLeft'),
       onSelect: () => layout.movePane(pane, 'left'),
     },
     {
       id: 'right',
-      label: 'Move right',
+      label: translateNow('paneMenu.moveRight'),
       onSelect: () => layout.movePane(pane, 'right'),
     },
     {
       id: 'below',
-      label: 'Move below',
+      label: translateNow('paneMenu.moveBelow'),
       onSelect: () => layout.movePane(pane, 'below'),
     },
     maximizeEntry,
@@ -178,31 +178,31 @@ export function paneMenuEntries(
     floating
       ? {
           id: 'dock',
-          label: 'Dock',
+          label: translateNow('paneMenu.dock'),
           onSelect: () => layout.movePane(pane, 'dock'),
         }
       : {
           id: 'float',
-          label: 'Float',
+          label: translateNow('paneMenu.float'),
           onSelect: () => layout.movePane(pane, 'float'),
         },
   );
   if (!floating) {
     entries.push({
       id: 'resize',
-      label: 'Resize with arrow keys',
+      label: translateNow('paneMenu.resize'),
       onSelect: () => layout.startResize(pane),
     });
     entries.push({
       id: 'collapse',
-      label: collapsed ? 'Expand' : 'Collapse',
+      label: translateNow(collapsed ? 'paneMenu.expand' : 'paneMenu.collapse'),
       onSelect: () => layout.setCollapsed(kind, !collapsed),
     });
   }
   if (isPanelClosable(pane)) {
     entries.push({
       id: 'close',
-      label: 'Close',
+      label: translateNow('ui.close'),
       onSelect: () => layout.togglePane(pane),
     });
   }
@@ -215,8 +215,8 @@ export function paneMenuEntries(
   }
   entries.push({ kind: 'separator', id: 'sep' }, lockEntry, {
     id: 'reset',
-    label: 'Reset layout',
-    description: RESET_LAYOUT_DESCRIPTION,
+    label: translateNow('layout.reset'),
+    description: resetLayoutDescription(),
     onSelect: layout.resetLayout,
   });
   return entries;
@@ -229,6 +229,7 @@ function RenamePaneDialog({
   pane: PanelId;
   close: () => void;
 }) {
+  const t = useT();
   const [value, setValue] = useState(
     () => readPaneAppearances()[pane]?.title ?? '',
   );
@@ -247,11 +248,11 @@ function RenamePaneDialog({
       }}
     >
       <FieldLabel layout="row">
-        Title
+        {t('paneMenu.titleLabel')}
         <Input
           ref={inputRef}
           type="text"
-          aria-label="Pane title"
+          aria-label={t('paneMenu.titleAria')}
           maxLength={PANE_TITLE_MAX}
           placeholder={fallback}
           value={value}
@@ -259,11 +260,11 @@ function RenamePaneDialog({
         />
       </FieldLabel>
       <p className="settings__hint">
-        Leave empty to use {fallback}. The title survives closing and reload.
+        {t('paneMenu.titleHint', { title: fallback })}
       </p>
       <div className="settings__actions">
         <Button variant="primary" type="submit">
-          Save title
+          {t('paneMenu.saveTitle')}
         </Button>
         <Button
           onClick={() => {
@@ -271,9 +272,9 @@ function RenamePaneDialog({
             close();
           }}
         >
-          Reset title
+          {t('paneMenu.resetTitle')}
         </Button>
-        <Button onClick={close}>Cancel</Button>
+        <Button onClick={close}>{t('common.cancel')}</Button>
       </div>
     </form>
   );
@@ -286,13 +287,17 @@ function ColorPaneDialog({
   pane: PanelId;
   close: () => void;
 }) {
+  const t = useT();
   const [color, setColor] = useState<PaneColor | null>(
     () => readPaneAppearances()[pane]?.color ?? null,
   );
   return (
     <div className="pane-appearance">
-      <fieldset className="pane-appearance__colors" aria-label="Color tag">
-        <legend className="visually-hidden">Color tag</legend>
+      <fieldset
+        className="pane-appearance__colors"
+        aria-label={t('paneMenu.tagTitle')}
+      >
+        <legend className="visually-hidden">{t('paneMenu.tagTitle')}</legend>
         {PANE_COLORS.map((entry) => (
           <button
             key={entry.id}
@@ -319,15 +324,16 @@ function ColorPaneDialog({
             close();
           }}
         >
-          Remove tag
+          {t('paneMenu.removeTag')}
         </Button>
-        <Button onClick={close}>Cancel</Button>
+        <Button onClick={close}>{t('common.cancel')}</Button>
       </div>
     </div>
   );
 }
 
 export function PaneMenu({ pane }: { pane: PanelId }) {
+  const t = useT();
   const layout = useLayout();
   const modal = useModal();
   const store = useOpenModelsStore();
@@ -343,7 +349,7 @@ export function PaneMenu({ pane }: { pane: PanelId }) {
   return (
     <>
       <Menu
-        label={`${title} pane options`}
+        label={t('paneMenu.options', { title })}
         trigger={<Icon name="more" size={16} />}
         triggerClassName="dock-action"
         items={() =>
@@ -375,7 +381,7 @@ export function PaneMenu({ pane }: { pane: PanelId }) {
         <ModalHost
           definition={{
             id: 'pane-rename',
-            title: 'Rename pane',
+            title: t('paneMenu.renameTitle'),
             size: 'sm',
             Body: ({ close }) => <RenamePaneDialog pane={pane} close={close} />,
           }}
@@ -386,7 +392,7 @@ export function PaneMenu({ pane }: { pane: PanelId }) {
         <ModalHost
           definition={{
             id: 'pane-color',
-            title: 'Color tag',
+            title: t('paneMenu.tagTitle'),
             size: 'sm',
             Body: ({ close }) => <ColorPaneDialog pane={pane} close={close} />,
           }}
@@ -398,11 +404,17 @@ export function PaneMenu({ pane }: { pane: PanelId }) {
 }
 
 export function CollapseAction({ pane }: { pane: PanelId }) {
+  const t = useT();
   const layout = useLayout();
   if (layout.locked || layout.location(pane) === 'floating') return null;
   const kind = definitionOf(pane).id;
   const collapsed = layout.isCollapsed(kind);
-  const label = `${collapsed ? 'Expand' : 'Collapse'} ${layout.paneTitle(pane).label}`;
+  const label = t(
+    collapsed ? 'paneMenu.expandNamed' : 'paneMenu.collapseNamed',
+    {
+      title: layout.paneTitle(pane).label,
+    },
+  );
   return (
     <button
       type="button"
@@ -468,7 +480,7 @@ export function layoutMenuEntries(
       ...(presentCommand.disabled
         ? { description: presentCommand.disabled, disabled: true }
         : layout.canPresent
-          ? { description: 'Show only the viewer. Escape exits.' }
+          ? { description: translateNow('paneMenu.presentHint') }
           : {}),
       onSelect: () => {
         void presentCommand.run(host);
@@ -490,8 +502,8 @@ export function layoutMenuEntries(
   if (resetCommand) {
     entries.push({
       id: resetCommand.id,
-      label: 'Reset layout',
-      description: resetCommand.disabled ?? RESET_LAYOUT_DESCRIPTION,
+      label: translateNow('layout.reset'),
+      description: resetCommand.disabled ?? resetLayoutDescription(),
       ...(resetCommand.disabled ? { disabled: true } : {}),
       onSelect: () => {
         void resetCommand.run(host);

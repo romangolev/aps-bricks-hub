@@ -1,5 +1,6 @@
 import { SettingsField } from '../components/SettingsForm.js';
 import { SwitchRow } from '../components/SwitchRow.js';
+import { useT } from '../i18n/i18n.js';
 import { NumberField } from '../ui/NumberField.js';
 import { Select, SelectOption } from '../ui/Select.js';
 import {
@@ -8,18 +9,19 @@ import {
   useNotificationSettings,
 } from './notificationSettings.js';
 
-const POSITION_LABELS: Record<ToastPosition, string> = {
-  'bottom-right': 'Bottom right',
-  'bottom-left': 'Bottom left',
-  'top-right': 'Top right',
-  'top-left': 'Top left',
-};
+const POSITION_LABELS = {
+  'bottom-right': 'notifications.position.bottomRight',
+  'bottom-left': 'notifications.position.bottomLeft',
+  'top-right': 'notifications.position.topRight',
+  'top-left': 'notifications.position.topLeft',
+} as const satisfies Record<ToastPosition, string>;
 
 export function NotificationSettingsSection() {
+  const t = useT();
   const [settings, update] = useNotificationSettings();
   return (
     <div className="settings__section">
-      <SettingsField label="Toast position">
+      <SettingsField label={t('notifications.toastPosition')}>
         {(id) => (
           <Select
             id={id}
@@ -33,15 +35,15 @@ export function NotificationSettingsSection() {
           >
             {TOAST_POSITIONS.map((position) => (
               <SelectOption key={position} value={position}>
-                {POSITION_LABELS[position]}
+                {t(POSITION_LABELS[position])}
               </SelectOption>
             ))}
           </Select>
         )}
       </SettingsField>
       <SettingsField
-        label="Toast duration (seconds)"
-        hint="0 keeps a toast until you dismiss it. Errors stay until dismissed."
+        label={t('notifications.toastDuration')}
+        hint={t('notifications.toastDurationHint')}
       >
         {(id) => (
           <NumberField
@@ -57,8 +59,8 @@ export function NotificationSettingsSection() {
         )}
       </SettingsField>
       <SwitchRow
-        label="Quiet mode"
-        description="Hides toasts. Outcomes are still announced to screen readers."
+        label={t('notifications.quietMode')}
+        description={t('notifications.quietModeHint')}
         checked={settings.quiet}
         onChange={() => update((prev) => ({ ...prev, quiet: !prev.quiet }))}
       />

@@ -1,4 +1,5 @@
 import type { PropertyRow } from '../../shared/types.js';
+import { translateNow } from '../i18n/i18n.js';
 import {
   ALL_MODELS,
   distinctModelCount,
@@ -13,6 +14,7 @@ import { readScopedRows } from '../viewer/scopedRows.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { type Coloring, entryOf } from './colorBy.js';
 import { saveBlob } from './download.js';
+import { formatCount } from './exportCommon.js';
 import {
   type AboutInfo,
   aboutRows,
@@ -43,7 +45,9 @@ export const COLOR_COLUMN = 'Color';
 export const COLOR_HEX_COLUMN = 'Color hex';
 export const UNIT_SUFFIX = ' unit';
 
-export const FALLBACK_SHEET_NAME = 'Elements';
+function fallbackSheetName(): string {
+  return translateNow('export.excel.sheet.elements');
+}
 
 export const XLSX_ROW_LIMIT = 1_048_576;
 export const SHEET_RESERVED_ROWS = 2;
@@ -91,16 +95,19 @@ export function askOverflow({
   rowCount,
   limit,
 }: OverflowRequest): OverflowChoice {
-  const count = rowCount.toLocaleString('en-US');
-  const perSheet = limit.toLocaleString('en-US');
   if (
     window.confirm(
-      `This export has ${count} rows. One Excel sheet holds ${perSheet}. Split it across several sheets?`,
+      translateNow('export.excel.overflow', {
+        count: formatCount(rowCount),
+        limit: formatCount(limit),
+      }),
     )
   ) {
     return 'split';
   }
-  return window.confirm('Export it as a CSV file instead?') ? 'csv' : 'cancel';
+  return window.confirm(translateNow('export.excel.overflowCsv'))
+    ? 'csv'
+    : 'cancel';
 }
 
 function withExtension(name: string, extension: string): string {
@@ -151,7 +158,7 @@ const FORBIDDEN_SHEET_CHARS = /[\\/?*[\]:]/g;
 export function sheetNameFor(value: string, used: Set<string>): string {
   const base =
     value.replace(FORBIDDEN_SHEET_CHARS, ' ').trim().slice(0, 31) ||
-    FALLBACK_SHEET_NAME;
+    fallbackSheetName();
   let name = base;
   let n = 2;
   while (used.has(name.toLowerCase())) {
@@ -296,7 +303,7 @@ export function buildExportSheets(
       coloring,
       formats,
     );
-    return [{ name: sheetNameFor(FALLBACK_SHEET_NAME, used), ...built }];
+    return [{ name: sheetNameFor(fallbackSheetName(), used), ...built }];
   }
   const groups = new Map<string, PropertyRow[]>();
   for (const row of rows) {
@@ -323,7 +330,6 @@ const IDENTIFIER_COLUMN =
   /(?:^|[\s_-])(?:[Ii][Dd]|[Nn]umber|[Mm]ark|[Cc]ode|[Tt]ag)$|[a-z0-9](?:[A-Z][Dd]|Number|Mark|Code|Tag)$/;
 const MAX_SAFE_DIGITS = 15;
 
-const TOTAL_ROW_PREFIX = 'Total';
 const TOTAL_ROW_SKIP_COLUMN = 0;
 
 function isIdentifierColumn(header: string): boolean {
@@ -369,7 +375,7 @@ export function totalsRow(
   const dbId = header.indexOf('dbId');
   if (dbId >= 0) skip.add(dbId);
   const cells: ExportCell[] = [
-    `${TOTAL_ROW_PREFIX} (${rows.length.toLocaleString('en-US')})`,
+    translateNow('export.excel.total', { count: formatCount(rows.length) }),
   ];
   for (let column = 1; column < header.length; column++) {
     const values = rows
@@ -472,7 +478,11 @@ function filledColorCell(value: ExportCell): XlsxCell | null {
 
 export function legendSheetData(coloring: Coloring): XlsxCellStyle[][] {
   return [
-    ['Value', 'Color', 'Count'].map((value) => ({
+    [
+      translateNow('export.excel.header.value'),
+      translateNow('export.excel.header.color'),
+      translateNow('export.excel.header.count'),
+    ].map((value) => ({
       value,
       fontWeight: 'bold' as const,
     })),
@@ -607,7 +617,9 @@ export async function exportToXlsx(
     );
     throwIfAborted(signal);
     if (failed.length > 0) {
-      throw new Error(`Could not read properties of ${failed.join(', ')}`);
+      throw new Error(
+        translateNow('export.excel.readFailed', { names: failed.join(', ') }),
+      );
     }
     if (rows.length === 0) {
       copyText.reject();
@@ -670,7 +682,7 @@ export async function exportToXlsx(
           ? [
               {
                 sheet: sheetNameFor(
-                  'Legend',
+                  translateNow('export.excel.sheet.legend'),
                   new Set(sheets.map((sheet) => sheet.name.toLowerCase())),
                 ),
                 data: legendSheetData(coloring),
@@ -684,7 +696,7 @@ export async function exportToXlsx(
         ? [
             {
               sheet: sheetNameFor(
-                'About',
+                translateNow('export.excel.sheet.about'),
                 new Set(sheets.map((sheet) => sheet.name.toLowerCase())),
               ),
               data: aboutRows(about()).map(([key, value]) => [
@@ -698,15 +710,20 @@ export async function exportToXlsx(
         ? [
             {
               sheet: sheetNameFor(
-                'Summary',
+                translateNow('export.excel.sheet.summary'),
                 new Set(
-                  [...sheets.map((sheet) => sheet.name), 'About'].map((name) =>
-                    name.toLowerCase(),
-                  ),
+                  [
+                    ...sheets.map((sheet) => sheet.name),
+                    translateNow('export.excel.sheet.about'),
+                  ].map((name) => name.toLowerCase()),
                 ),
               ),
               data: [
-                ['Property', 'Value', 'Count'].map((value) => ({
+                [
+                  translateNow('export.excel.header.property'),
+                  translateNow('export.excel.header.value'),
+                  translateNow('export.excel.header.count'),
+                ].map((value) => ({
                   value,
                   fontWeight: 'bold' as const,
                 })),
@@ -792,7 +809,8 @@ export async function exportToXlsx(
       return emit({ phase: 'cancelled' });
     return emit({
       phase: 'error',
-      message: err instanceof Error ? err.message : 'Export failed',
+      message:
+        err instanceof Error ? err.message : translateNow('export.failed'),
     });
   }
 }
@@ -800,27 +818,42 @@ export async function exportToXlsx(
 export function describeStatus(status: ExportStatus): string {
   switch (status.phase) {
     case 'reading':
-      return 'Reading element properties';
+      return translateNow('export.phase.readingProperties');
     case 'building':
-      return 'Building the Excel file';
+      return translateNow('export.phase.buildingExcel');
     case 'done': {
-      const base = `Exported ${status.rowCount} elements to ${status.fileName}`;
+      const base = translateNow('export.excel.done', {
+        count: status.rowCount,
+        n: formatCount(status.rowCount),
+        file: status.fileName,
+      });
       const notes = [
         status.missing?.length
-          ? `Missing ${status.missing.join(', ')}: properties could not be read`
+          ? translateNow('export.excel.missing', {
+              names: status.missing.join(', '),
+            })
           : '',
         status.missingColumns?.length
-          ? `No values for ${status.missingColumns.join(', ')}: the columns are blank`
+          ? translateNow('export.excel.missingColumns', {
+              names: status.missingColumns.join(', '),
+            })
           : '',
         status.scopeNote ?? '',
       ].filter(Boolean);
-      return notes.length > 0 ? `${base}. ${notes.join('. ')}` : base;
+      return notes.length > 0
+        ? translateNow('export.excel.doneWithNotes', {
+            base,
+            notes: notes.join('. '),
+          })
+        : base;
     }
     case 'empty':
-      return 'No elements to export';
+      return translateNow('export.noElements');
     case 'cancelled':
-      return 'Export cancelled';
+      return translateNow('export.cancelled');
     case 'error':
-      return `Export failed: ${status.message}`;
+      return translateNow('export.failedWithReason', {
+        reason: status.message,
+      });
   }
 }

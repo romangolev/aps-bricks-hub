@@ -1,6 +1,7 @@
 import { Fragment, type KeyboardEvent, useEffect, useRef } from 'react';
 import type { OpenModelsState } from '../api/openModels.js';
 import { Icon } from '../components/icons.js';
+import { useT } from '../i18n/i18n.js';
 import { Drawer, DrawerBody } from '../ui/Drawer.js';
 import { Tab, Tabs, TabsList } from '../ui/Tabs.js';
 import type { PaneTags, PaneTitles } from './layoutContext.js';
@@ -63,6 +64,7 @@ export function ModelSwitcher({
   onSelect,
   onClose,
 }: ModelSwitcherProps) {
+  const t = useT();
   const tabs = useRef(new Map<string, HTMLButtonElement>());
   const refocus = useRef(false);
   const active = models.active;
@@ -88,7 +90,7 @@ export function ModelSwitcher({
     >
       <TabsList
         className="stack__tabs"
-        aria-label="Open models"
+        aria-label={t('stack.openModels')}
         activateOnFocus
         onKeyDown={onKeyDown}
       >
@@ -117,8 +119,8 @@ export function ModelSwitcher({
         <button
           type="button"
           className="stack__model-close"
-          aria-label={`Close ${labelOf(active)}`}
-          title={`Close ${labelOf(active)}`}
+          aria-label={t('stack.closeModel', { label: labelOf(active) })}
+          title={t('stack.closeModel', { label: labelOf(active) })}
           onClick={() => onClose(active)}
         >
           <Icon name="close" size={12} />
@@ -142,6 +144,7 @@ export function StackedLayout({
   onCloseTree,
   userPanels = [],
 }: StackedLayoutProps) {
+  const t = useT();
   const onModel = models.active !== null;
   if (!onModel) {
     return (
@@ -168,7 +171,7 @@ export function StackedLayout({
       <button
         type="button"
         className="tree-backdrop"
-        aria-label="Close document tree"
+        aria-label={t('stack.closeTree')}
         tabIndex={-1}
         hidden={!treeOpen}
         onClick={onCloseTree}

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { isRecord } from '../../shared/guards.js';
+import { translateNow } from '../i18n/i18n.js';
 import {
   defineSavedKind,
   type SavedKindItem,
@@ -10,7 +11,9 @@ import type { ModelDbId } from './modelSet.js';
 export const SELECTION_SET_KIND = 'selection-set';
 export const MAX_SET_ELEMENTS = 10_000;
 export const SET_SCOPE_PREFIX = 'set:';
-export const DELETED_SET_LABEL = 'Deleted set (using all elements)';
+export function deletedSetLabel(): string {
+  return translateNow('export.scope.deletedSet');
+}
 
 export const MAX_KEY_LENGTH = 512;
 
@@ -285,12 +288,15 @@ export function withSetLabels(
   base: Record<string, string>,
   value: string,
   sets: readonly SelectionSet[],
-  prefix = 'Set: ',
 ): Record<string, string> {
   const labels: Record<string, string> = { ...base };
-  for (const set of sets) labels[setScopeOf(set.id)] = `${prefix}${set.name}`;
+  for (const set of sets) {
+    labels[setScopeOf(set.id)] = translateNow('selection.setLabel', {
+      name: set.name,
+    });
+  }
   if (setIdOf(value) !== undefined && !(value in labels)) {
-    labels[value] = DELETED_SET_LABEL;
+    labels[value] = deletedSetLabel();
   }
   return labels;
 }

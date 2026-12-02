@@ -36,7 +36,7 @@ export function ModelBreadcrumb() {
               <button
                 type="button"
                 className="topbar__crumb"
-                title={`${crumb.label}. ${t('topbar.showInDocuments')}`}
+                title={t('topbar.crumbShowInDocuments', { label: crumb.label })}
                 onClick={() => tree?.reveal()}
               >
                 {crumb.label}

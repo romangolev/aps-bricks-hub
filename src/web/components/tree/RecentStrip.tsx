@@ -15,6 +15,7 @@ import {
   subscribeModelStore,
 } from '../../api/modelStore.js';
 import { modelTabTitle } from '../../api/modelTitles.js';
+import { useT } from '../../i18n/i18n.js';
 import { useSettings } from '../../settings/SettingsContext.js';
 import { Icon } from '../icons.js';
 import type { AddTarget } from './DocumentTree.js';
@@ -50,6 +51,7 @@ export function RecentStrip({
 }: RecentStripProps) {
   const home = variant === 'home';
   const { settings } = useSettings();
+  const t = useT();
   const version = useSyncExternalStore(
     subscribeModelStore,
     modelStoreVersion,
@@ -165,8 +167,10 @@ export function RecentStrip({
           <button
             type="button"
             className="recent-strip__remove"
-            aria-label={`Remove ${title.label} from the open viewer`}
-            title="Remove from the open viewer"
+            aria-label={t('docTree.removeFromViewerNamed', {
+              name: title.label,
+            })}
+            title={t('docTree.removeFromViewer')}
             onClick={() => addTarget.onRemove(entry.urn)}
           >
             <Icon name="close" size={13} />
@@ -176,7 +180,9 @@ export function RecentStrip({
           type="button"
           className="recent-strip__pin"
           aria-pressed={isPinned}
-          aria-label={`${isPinned ? 'Unpin' : 'Pin'} ${title.label}`}
+          aria-label={t(isPinned ? 'recent.unpinNamed' : 'recent.pinNamed', {
+            name: title.label,
+          })}
           onClick={() => toggle(entry.urn, entry.context)}
         >
           <Icon name="star" size={14} />
@@ -185,7 +191,7 @@ export function RecentStrip({
           type="button"
           className="recent-strip__more"
           aria-haspopup="menu"
-          aria-label={`Actions for ${title.label}`}
+          aria-label={t('recent.actionsFor', { name: title.label })}
           onClick={(event) => rowMenu.showAt(entries(), event.currentTarget)}
         >
           <Icon name="more" size={14} />
@@ -219,15 +225,15 @@ export function RecentStrip({
     return (
       <div className="recent-strip recent-strip--home" data-open="true">
         {section(
-          'Pinned',
+          t('recent.pinned'),
           pinned,
-          'Pinned models appear here. Pin one from its row menu.',
+          t('recent.pinnedEmpty'),
           show?.pinned ?? true,
         )}
         {section(
-          'Recent',
+          t('recent.recent'),
           recent,
-          'Models you open appear here.',
+          t('recent.recentEmpty'),
           show?.recent ?? true,
         )}
         {rowMenu.menu}
@@ -283,12 +289,14 @@ export function RecentStrip({
           }
         }}
       >
-        <span>Pinned and Recent ({pinned.length + recent.length})</span>
+        <span>
+          {t('recent.toggle', { count: pinned.length + recent.length })}
+        </span>
         <Icon name="chevron" size={12} />
       </button>
       <div id={panelId} className="recent-strip__panel" hidden={!open}>
-        {section('Pinned', pinned, '')}
-        {section('Recent', recent, '')}
+        {section(t('recent.pinned'), pinned, '')}
+        {section(t('recent.recent'), recent, '')}
       </div>
       {rowMenu.menu}
     </div>

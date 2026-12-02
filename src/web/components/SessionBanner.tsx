@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSession, useSessionExpiry, useSignIn } from '../api/hooks.js';
+import { useT } from '../i18n/i18n.js';
 import { useSettings } from '../settings/SettingsContext.js';
 import { Button } from '../ui/Button.js';
 import { Icon } from './icons.js';
@@ -14,6 +15,7 @@ export function SessionBanner() {
   const session = useSession();
   const ended = useSessionExpiry();
   const signIn = useSignIn();
+  const t = useT();
   const { settings } = useSettings();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -40,15 +42,17 @@ export function SessionBanner() {
       <span className="session-banner__message">
         <Icon name="alert" size={16} />
         {expired
-          ? 'Your session has ended. Your open models stay as they are.'
-          : `Your session ends in ${minutesLeft(expiresAt as number, now)} min.`}
+          ? t('session.ended')
+          : t('session.endsSoon', {
+              minutes: minutesLeft(expiresAt as number, now),
+            })}
       </span>
       <Button
         variant="primary"
         onClick={() => signIn.mutate()}
         disabled={signIn.isPending}
       >
-        Sign in again
+        {t('session.signInAgain')}
       </Button>
     </div>
   );

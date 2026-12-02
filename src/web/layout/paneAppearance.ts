@@ -1,3 +1,4 @@
+import { translateNow } from '../i18n/i18n.js';
 import { defineRecord, usePersisted } from '../storage.js';
 import type { PaneTitle, PaneTitles } from './layoutContext.js';
 import { type PanelId, parsePanelId } from './paneRegistry.js';
@@ -14,12 +15,42 @@ export type PaneColor =
   | 'purple';
 
 export const PANE_COLORS: readonly { id: PaneColor; label: string }[] = [
-  { id: 'red', label: 'Red' },
-  { id: 'orange', label: 'Orange' },
-  { id: 'yellow', label: 'Yellow' },
-  { id: 'green', label: 'Green' },
-  { id: 'blue', label: 'Blue' },
-  { id: 'purple', label: 'Purple' },
+  {
+    id: 'red',
+    get label() {
+      return translateNow('pane.color.red');
+    },
+  },
+  {
+    id: 'orange',
+    get label() {
+      return translateNow('pane.color.orange');
+    },
+  },
+  {
+    id: 'yellow',
+    get label() {
+      return translateNow('pane.color.yellow');
+    },
+  },
+  {
+    id: 'green',
+    get label() {
+      return translateNow('pane.color.green');
+    },
+  },
+  {
+    id: 'blue',
+    get label() {
+      return translateNow('pane.color.blue');
+    },
+  },
+  {
+    id: 'purple',
+    get label() {
+      return translateNow('pane.color.purple');
+    },
+  },
 ];
 
 const COLOR_IDS = new Set<string>(PANE_COLORS.map((color) => color.id));

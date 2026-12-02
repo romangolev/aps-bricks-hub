@@ -9,6 +9,7 @@ import {
   type SearchOutcome,
 } from '../extensions/elementSearch.js';
 import { formatCount } from '../i18n/format.js';
+import { useT } from '../i18n/i18n.js';
 import { useSettings } from '../settings/SettingsContext.js';
 import { usePersisted } from '../storage.js';
 import { notify } from '../tasks/notifications.js';
@@ -37,6 +38,7 @@ function labelOf(model: ModelInfo): string {
 }
 
 export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
+  const t = useT();
   const { language } = useSettings().settings;
   const resolved = useResolvedAdapter(adapter);
   const [spec, setSpec] = usePersisted(SEARCH_SPEC);
@@ -74,27 +76,32 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
     setStatus('searching');
     setError(null);
     const task = startTask({
-      label: 'Searching elements',
+      label: t('search.searching'),
       cancel: () => controller.abort(),
     });
     try {
       const result = await runElementSearch(resolved, spec, controller.signal);
       if (controller.signal.aborted) {
-        task.finish('Cancelled');
+        task.finish(t('search.cancelled'));
         if (controllerRef.current === controller) setStatus('idle');
         return;
       }
       setOutcome(result);
       setStale(false);
       setStatus('idle');
-      task.finish(`${formatCount(result.items.length, language)} results`);
+      task.finish(
+        t('search.results', {
+          count: result.items.length,
+          num: formatCount(result.items.length, language),
+        }),
+      );
     } catch (err: unknown) {
       if (controller.signal.aborted) {
-        task.finish('Cancelled');
+        task.finish(t('search.cancelled'));
         if (controllerRef.current === controller) setStatus('idle');
         return;
       }
-      const message = err instanceof Error ? err.message : 'Search failed';
+      const message = err instanceof Error ? err.message : t('search.failed');
       setError(message);
       setStatus('error');
       task.fail(err);
@@ -107,17 +114,14 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
     try {
       stable = await stableKeysFor(resolved, outcome.items);
     } catch (err: unknown) {
-      notify(
-        err instanceof Error ? err.message : 'Could not save the results',
-        {
-          tone: 'error',
-        },
-      );
+      notify(err instanceof Error ? err.message : t('search.saveFailed'), {
+        tone: 'error',
+      });
       return;
     }
     const result = saveSelectionSet(saveName, outcome.items, stable);
     if (result === 'ok') {
-      notify(`Saved the selection set "${saveName.trim()}"`, {
+      notify(t('search.savedSet', { name: saveName.trim() }), {
         tone: 'success',
       });
       setSaveName(null);
@@ -137,11 +141,16 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
   const failed = outcome?.failedModels ?? [];
 
   return (
-    <Card className="bsh-search" aria-label="Search elements">
+    <Card className="bsh-search" aria-label={t('search.title')}>
       <CardHeader className="bsh-search__header">
-        <CardTitle>Search elements</CardTitle>
+        <CardTitle>{t('search.title')}</CardTitle>
         <span className="bsh-muted">
-          {outcome ? `${formatCount(items.length, language)} results` : ''}
+          {outcome
+            ? t('search.results', {
+                count: items.length,
+                num: formatCount(items.length, language),
+              })
+            : ''}
         </span>
       </CardHeader>
       <form
@@ -153,22 +162,22 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
       >
         <Input
           type="search"
-          aria-label="Search elements"
-          placeholder="Name or property value"
+          aria-label={t('search.title')}
+          placeholder={t('search.placeholder')}
           value={spec.text}
           onChange={(event) =>
             setSpec((current) => ({ ...current, text: event.target.value }))
           }
         />
         <Button type="submit" disabled={!resolved || !spec.text.trim()}>
-          Search
+          {t('search.submit')}
         </Button>
         <Button
           aria-expanded={showAttributes}
           disabled={!resolved}
           onClick={() => setShowAttributes((open) => !open)}
         >
-          Attributes
+          {t('search.attributes')}
         </Button>
       </form>
       <div className="bsh-search__actions">
@@ -176,19 +185,19 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
           disabled={!resolved || none}
           onClick={() => resolved?.selectModelIds(items)}
         >
-          Select all
+          {t('search.selectAll')}
         </Button>
         <Button
           disabled={!resolved || none}
           onClick={() => resolved?.isolateModelIds(items)}
         >
-          Isolate
+          {t('models.isolate')}
         </Button>
         <Button
           disabled={!resolved || none}
           onClick={() => resolved?.fitToView(items)}
         >
-          Fit
+          {t('search.fit')}
         </Button>
         <Button
           disabled={!resolved || none}
@@ -196,13 +205,13 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
             setSaveName((current) => (current === null ? '' : null))
           }
         >
-          Save as selection set
+          {t('search.saveAsSet')}
         </Button>
       </div>
       {saveName !== null ? (
         <form
           className="bsh-search__save"
-          aria-label="Save as selection set"
+          aria-label={t('search.saveAsSet')}
           onSubmit={(event) => {
             event.preventDefault();
             void save();
@@ -210,13 +219,13 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
         >
           <Input
             type="text"
-            aria-label="Selection set name"
-            placeholder="Name the results"
+            aria-label={t('search.setName')}
+            placeholder={t('search.setNamePlaceholder')}
             value={saveName}
             onChange={(event) => setSaveName(event.target.value)}
           />
           <Button type="submit" disabled={!saveName.trim()}>
-            Save
+            {t('common.save')}
           </Button>
         </form>
       ) : null}
@@ -233,49 +242,58 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
       {!resolved ? (
         <StateBlock
           variant="empty"
-          title="No model loaded"
-          message="Open a model to search its elements."
+          title={t('properties.noModelTitle')}
+          message={t('search.noModelMessage')}
         />
       ) : null}
       {status === 'searching' ? (
-        <StateBlock variant="loading" message="Searching elements" rows={3} />
+        <StateBlock
+          variant="loading"
+          message={t('search.searching')}
+          rows={3}
+        />
       ) : null}
       {status === 'error' ? (
         <StateBlock
           variant="error"
-          message="We could not search this model. Try again."
+          message={t('search.error')}
           detail={error ?? undefined}
-          action={{ label: 'Retry', onClick: () => void search() }}
+          action={{ label: t('models.retry'), onClick: () => void search() }}
         />
       ) : null}
       {resolved && status === 'idle' && !outcome ? (
         <StateBlock
           variant="empty"
-          title="Search across the open models"
-          message="Type a word and press Enter. Results become a selection or a saved set."
+          title={t('search.idleTitle')}
+          message={t('search.idleMessage')}
         />
       ) : null}
       {resolved && status === 'idle' && outcome && none ? (
         <StateBlock
           variant="empty"
-          title="No elements match"
-          message="Try another word, or search every attribute."
+          title={t('search.noMatchTitle')}
+          message={t('search.noMatchMessage')}
         />
       ) : null}
       {outcome?.truncated ? (
         <p className="bsh-search__notice">
-          Showing the first {formatCount(MAX_SEARCH_RESULTS, language)} results
+          {t('search.truncated', {
+            count: MAX_SEARCH_RESULTS,
+            num: formatCount(MAX_SEARCH_RESULTS, language),
+          })}
         </p>
       ) : null}
       {failed.length > 0 ? (
         <p className="bsh-search__notice">
-          Not searched: {failed.map((id) => labels.get(id) ?? id).join(', ')}
+          {t('search.notSearched', {
+            names: failed.map((id) => labels.get(id) ?? id).join(', '),
+          })}
         </p>
       ) : null}
       {stale ? (
         <div className="bsh-search__stale" role="status">
-          <span>Results may be out of date.</span>
-          <Button onClick={() => void search()}>Search again</Button>
+          <span>{t('search.stale')}</span>
+          <Button onClick={() => void search()}>{t('search.again')}</Button>
         </div>
       ) : null}
       {items.length > 0 ? (
@@ -283,7 +301,7 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
           className="bsh-search__list"
           ref={scrollRef}
           role="listbox"
-          aria-label="Search results"
+          aria-label={t('search.resultsList')}
         >
           <div
             className="bsh-search__spacer"

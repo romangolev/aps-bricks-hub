@@ -1,4 +1,5 @@
 import type { Command } from '../../commands/types.js';
+import { translateNow } from '../../i18n/i18n.js';
 import type { PickedModel, TreeState } from './treeState.js';
 
 export const TREE_COMMAND_LIMIT = 500;
@@ -13,8 +14,8 @@ export function treeCommands(
     .slice(0, TREE_COMMAND_LIMIT)
     .map((node) => ({
       id: `tree.open.${node.id}`,
-      title: `Open ${node.name}`,
-      group: 'Documents (loaded folders)',
+      title: translateNow('docTree.openNamed', { name: node.name }),
+      group: translateNow('docTree.commandGroup'),
       icon: 'version' as const,
       keywords: state.parentName(node) ?? '',
       searchOnly: true,

@@ -13,7 +13,7 @@ import {
   type OpenModelsState,
   type OpenModelsStore,
 } from '../api/openModels.js';
-import { MODEL_LIMIT_MESSAGE } from './modelSet.js';
+import { modelLimitMessage } from './modelSet.js';
 
 export interface PickedModel {
   urn: string;
@@ -125,7 +125,7 @@ function planTabs(
 
 function planTogether(models: readonly PickedModel[], partial: boolean): Plan {
   if (!partial && models.length > MAX_COMBINED_MODELS) {
-    return rejectAll(models, 'combined-limit', MODEL_LIMIT_MESSAGE);
+    return rejectAll(models, 'combined-limit', modelLimitMessage());
   }
   const head = models.slice(0, MAX_COMBINED_MODELS);
   const rest = models.slice(head.length);
@@ -168,7 +168,7 @@ function planAdd(state: OpenModelsState, models: readonly PickedModel[]): Plan {
   return {
     admit,
     skipped,
-    notice: full ? MODEL_LIMIT_MESSAGE : null,
+    notice: full ? modelLimitMessage() : null,
     closeActive: null,
   };
 }

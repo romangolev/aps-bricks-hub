@@ -69,7 +69,7 @@
 
 .mockup__tree {
   padding: var(--space-3) 0;
-  border-right: var(--border-hairline);
+  border-inline-end: var(--border-hairline);
 }
 
 .mockup__tree .tree-row {
@@ -103,7 +103,7 @@
   display: flex;
   min-width: 0;
   padding: var(--space-4);
-  border-left: var(--border-hairline);
+  border-inline-start: var(--border-hairline);
 }
 
 .mockup__summary .bsh-table-wrap {
@@ -231,7 +231,7 @@
 }
 
 .preview__bar-count {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
@@ -255,7 +255,7 @@
 }
 
 .preview__toolbar-label {
-  margin-right: var(--space-1);
+  margin-inline-end: var(--space-1);
   color: var(--color-fog);
   font-size: var(--text-13);
 }
@@ -284,7 +284,7 @@
 }
 
 .preview__export-button {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 @media (max-width: 480px) {

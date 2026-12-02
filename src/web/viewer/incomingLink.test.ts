@@ -14,7 +14,6 @@ import {
   applyViewLink,
   createIncomingLink,
   type IncomingAdapter,
-  LINK_RESTORED_TEXT,
   linkViewerState,
 } from './incomingLink.js';
 import type { ModelInfo } from './modelSet.js';
@@ -93,7 +92,10 @@ describe('incoming link module', () => {
     expect(clear).toHaveBeenCalledTimes(1);
     expect(layout.togglePane).toHaveBeenCalledTimes(1);
     expect(onResult).toHaveBeenCalledTimes(1);
-    expect(onResult).toHaveBeenCalledWith(LINK_RESTORED_TEXT, false);
+    expect(onResult).toHaveBeenCalledWith(
+      'Restored the panes and charts from the link; the summary columns stay local',
+      false,
+    );
     expect(adapter.setCamera).toHaveBeenCalledTimes(1);
     expect(adapter.setCamera).toHaveBeenCalledWith(CAMERA);
     expect(adapter.selectModelIds).toHaveBeenCalledWith([
@@ -192,7 +194,10 @@ describe('incoming link module', () => {
     expect(PANE_SETTINGS.dashboard.view.read().charts[0]?.property).toBe(
       'Level',
     );
-    expect(onResult).toHaveBeenCalledWith(LINK_RESTORED_TEXT, false);
+    expect(onResult).toHaveBeenCalledWith(
+      'Restored the panes and charts from the link; the summary columns stay local',
+      false,
+    );
   });
 
   it('applies the camera of a crafted link that names an unknown pane', () => {

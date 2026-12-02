@@ -2,8 +2,9 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '../components/icons.js';
 import { moveFocus } from '../components/moveFocus.js';
 import { StateBlock } from '../components/StateBlock.js';
+import { useT } from '../i18n/i18n.js';
 import { ModalHost } from '../modal/ModalHost.js';
-import { LOCKED_REASON } from './layoutApply.js';
+import { lockedReason } from './layoutApply.js';
 import { useLayout } from './layoutContext.js';
 import {
   cleanWorkspaceName,
@@ -37,6 +38,7 @@ function NameForm({
   submitLabel: string;
   onSubmit: (name: string) => boolean;
 }) {
+  const t = useT();
   const [name, setName] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
@@ -61,7 +63,7 @@ function NameForm({
           return;
         }
         if (!onSubmit(name)) {
-          setError('Enter a unique name.');
+          setError(t('workspace.nameInvalid'));
           return;
         }
         close();
@@ -72,7 +74,7 @@ function NameForm({
         <Input
           ref={inputRef}
           type="text"
-          aria-label="Workspace name"
+          aria-label={t('workspace.nameLabel')}
           maxLength={40}
           autoComplete="off"
           value={name}
@@ -86,9 +88,9 @@ function NameForm({
       </Field>
       <div className="settings__actions">
         <Button variant="primary" type="submit">
-          {confirm === name ? 'Replace workspace' : submitLabel}
+          {confirm === name ? t('workspace.replace') : submitLabel}
         </Button>
-        <Button onClick={close}>Cancel</Button>
+        <Button onClick={close}>{t('common.cancel')}</Button>
       </div>
     </form>
   );
@@ -98,6 +100,7 @@ function ImportForm({
   workspace,
   close,
 }: FormProps & { workspace: WorkspaceApi }) {
+  const t = useT();
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const fileId = useId();
@@ -116,9 +119,9 @@ function ImportForm({
       }}
     >
       <Field>
-        <FieldLabel>Workspace JSON</FieldLabel>
+        <FieldLabel>{t('workspace.json')}</FieldLabel>
         <Textarea
-          aria-label="Workspace JSON"
+          aria-label={t('workspace.json')}
           rows={7}
           spellCheck={false}
           value={text}
@@ -130,12 +133,12 @@ function ImportForm({
       </Field>
       <Field controlId={fileId}>
         <FieldLabel>
-          Open a file
+          {t('workspace.openFile')}
           <input
             id={fileId}
             type="file"
             accept=".json,application/json"
-            aria-label="Import a workspace file"
+            aria-label={t('workspace.importFile')}
             onChange={(event) => {
               void readFile(event.target.files?.[0]);
             }}
@@ -150,8 +153,8 @@ function ImportForm({
           void readFile(event.dataTransfer.files[0]);
         }}
       >
-        <legend className="visually-hidden">Drop a workspace file</legend>
-        Or drop a workspace JSON file here
+        <legend className="visually-hidden">{t('workspace.dropLegend')}</legend>
+        {t('workspace.dropHint')}
       </fieldset>
       {error ? (
         <p className="settings__hint" role="alert">
@@ -160,15 +163,16 @@ function ImportForm({
       ) : null}
       <div className="settings__actions">
         <Button variant="primary" type="submit" disabled={!text.trim()}>
-          Apply layout
+          {t('workspace.apply')}
         </Button>
-        <Button onClick={close}>Cancel</Button>
+        <Button onClick={close}>{t('common.cancel')}</Button>
       </div>
     </form>
   );
 }
 
 export function WorkspaceSwitcher() {
+  const t = useT();
   const layout = useLayout();
   const workspace = layout.workspaces;
   const [open, setOpen] = useState(false);
@@ -198,7 +202,7 @@ export function WorkspaceSwitcher() {
     moveFocus(event, buttons);
   };
 
-  const lockReason = locked ? LOCKED_REASON : undefined;
+  const lockReason = locked ? lockedReason() : undefined;
   const dialog = workspace.dialog;
   const renaming =
     dialog?.kind === 'rename'
@@ -211,10 +215,10 @@ export function WorkspaceSwitcher() {
         type="button"
         className="workspaces__main"
         data-workspace={item.id}
-        aria-label={`Apply ${item.name}`}
+        aria-label={t('workspace.applyNamed', { name: item.name })}
         aria-pressed={workspace.active === item.id}
         disabled={locked}
-        title={lockReason ?? `Apply ${item.name}`}
+        title={lockReason ?? t('workspace.applyNamed', { name: item.name })}
         onClick={() => run(() => workspace.applySaved(item.id))}
       >
         <span className="workspaces__title">{item.name}</span>
@@ -223,22 +227,22 @@ export function WorkspaceSwitcher() {
         <button
           type="button"
           className="workspaces__action"
-          aria-label={`Rename ${item.name}`}
+          aria-label={t('workspace.renameNamed', { name: item.name })}
           disabled={locked}
           onClick={() =>
             run(() => workspace.openDialog({ kind: 'rename', id: item.id }))
           }
         >
-          Rename
+          {t('common.rename')}
         </button>
         <button
           type="button"
           className="workspaces__action"
-          aria-label={`Delete ${item.name}`}
+          aria-label={t('workspace.deleteNamed', { name: item.name })}
           disabled={locked}
           onClick={() => workspace.remove(item.id)}
         >
-          Delete
+          {t('common.delete')}
         </button>
       </span>
     </li>
@@ -254,7 +258,7 @@ export function WorkspaceSwitcher() {
       >
         <PopoverTrigger
           ref={triggerRef}
-          render={<IconButton label="Workspaces" tooltip />}
+          render={<IconButton label={t('workspace.title')} tooltip />}
           onKeyDown={(event) => {
             if (open || event.key !== 'ArrowDown') return;
             event.preventDefault();
@@ -265,12 +269,12 @@ export function WorkspaceSwitcher() {
         </PopoverTrigger>
         <PopoverPopup
           className="workspaces settings"
-          aria-label="Workspaces"
+          aria-label={t('workspace.title')}
           finalFocus={false}
           onKeyDown={onKeyDown}
         >
-          <section aria-label="Built-in workspaces">
-            <h3 className="workspaces__heading">Built in</h3>
+          <section aria-label={t('workspace.builtInLabel')}>
+            <h3 className="workspaces__heading">{t('workspace.builtIn')}</h3>
             <ul className="workspaces__rows">
               {workspace.presets.map((preset) => {
                 const disabled =
@@ -278,7 +282,7 @@ export function WorkspaceSwitcher() {
                 const reason = locked
                   ? lockReason
                   : preset.id === 'present' && !workspace.canPresent
-                    ? 'Open a model first'
+                    ? t('command.openModelFirst')
                     : undefined;
                 return (
                   <li key={preset.id} className="workspaces__row">
@@ -289,7 +293,10 @@ export function WorkspaceSwitcher() {
                       aria-describedby={`${popoverId}-${preset.id}`}
                       aria-pressed={workspace.active === `preset:${preset.id}`}
                       disabled={disabled}
-                      title={reason ?? `Apply ${preset.name}`}
+                      title={
+                        reason ??
+                        t('workspace.applyNamed', { name: preset.name })
+                      }
                       onClick={() =>
                         run(() => workspace.applyPreset(preset.id))
                       }
@@ -307,13 +314,13 @@ export function WorkspaceSwitcher() {
               })}
             </ul>
           </section>
-          <section aria-label="Saved workspaces">
-            <h3 className="workspaces__heading">Saved</h3>
+          <section aria-label={t('workspace.savedLabel')}>
+            <h3 className="workspaces__heading">{t('workspace.saved')}</h3>
             {workspace.items.length === 0 ? (
               <StateBlock
                 variant="empty"
                 compact
-                message="Save the current arrangement to reuse it later."
+                message={t('workspace.empty')}
               />
             ) : (
               <ul className="workspaces__rows">
@@ -327,7 +334,7 @@ export function WorkspaceSwitcher() {
               className="workspaces__command"
               onClick={() => run(() => workspace.openDialog({ kind: 'save' }))}
             >
-              Save current as…
+              {t('workspace.saveCurrent')}
             </button>
             <button
               type="button"
@@ -338,28 +345,28 @@ export function WorkspaceSwitcher() {
                 run(() => workspace.openDialog({ kind: 'import' }))
               }
             >
-              Import layout…
+              {t('workspace.importMenu')}
             </button>
             <button
               type="button"
               className="workspaces__command"
               onClick={() => run(workspace.download)}
             >
-              Download layout
+              {t('workspace.download')}
             </button>
             <button
               type="button"
               className="workspaces__command"
               onClick={() => run(workspace.copyJson)}
             >
-              Copy layout JSON
+              {t('workspace.copyJson')}
             </button>
             <button
               type="button"
               className="workspaces__command"
               onClick={() => run(workspace.copyLink)}
             >
-              Copy share link
+              {t('workspace.copyShare')}
             </button>
             {workspace.canRevert ? (
               <button
@@ -369,7 +376,7 @@ export function WorkspaceSwitcher() {
                 title={lockReason}
                 onClick={() => run(workspace.revert)}
               >
-                Revert layout
+                {t('workspace.revert')}
               </button>
             ) : null}
           </div>
@@ -379,13 +386,13 @@ export function WorkspaceSwitcher() {
         <ModalHost
           definition={{
             id: 'workspace-save',
-            title: 'Save workspace',
+            title: t('workspace.save'),
             size: 'sm',
             Body: ({ close: done }) => (
               <NameForm
-                title="Name"
+                title={t('common.name')}
                 initial=""
-                submitLabel="Save workspace"
+                submitLabel={t('workspace.save')}
                 close={done}
                 guard={(name) => {
                   const clean = cleanWorkspaceName(name);
@@ -395,12 +402,12 @@ export function WorkspaceSwitcher() {
                   );
                   if (same) {
                     return {
-                      confirm: `${same.name} already exists. Save again to replace it.`,
+                      confirm: t('workspace.exists', { name: same.name }),
                     };
                   }
                   if (workspace.items.length >= MAX_WORKSPACES) {
                     return {
-                      error: `You can keep ${MAX_WORKSPACES} workspaces. Delete one first.`,
+                      error: t('workspace.limit', { max: MAX_WORKSPACES }),
                     };
                   }
                   return null;
@@ -416,13 +423,13 @@ export function WorkspaceSwitcher() {
         <ModalHost
           definition={{
             id: 'workspace-rename',
-            title: 'Rename workspace',
+            title: t('workspace.renameTitle'),
             size: 'sm',
             Body: ({ close: done }) => (
               <NameForm
-                title="Name"
+                title={t('common.name')}
                 initial={renaming.name}
-                submitLabel="Rename"
+                submitLabel={t('common.rename')}
                 close={done}
                 onSubmit={(name) => workspace.rename(renaming.id, name)}
               />
@@ -435,7 +442,7 @@ export function WorkspaceSwitcher() {
         <ModalHost
           definition={{
             id: 'workspace-import',
-            title: 'Import layout',
+            title: t('workspace.importTitle'),
             size: 'md',
             Body: ({ close: done }) => (
               <ImportForm workspace={workspace} close={done} />

@@ -1,15 +1,12 @@
 import { StateBlock } from '../components/StateBlock.js';
 import { formatCount } from '../i18n/format.js';
+import { useT } from '../i18n/i18n.js';
 import { useSettings } from '../settings/SettingsContext.js';
 import { Button } from '../ui/Button.js';
 import { Progress } from '../ui/Progress.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { FailedModels, UnavailableModels } from './ModelScope.js';
-import {
-  HIDDEN_MESSAGE,
-  HIDDEN_TITLE,
-  type ScopedRows,
-} from './useScopedRows.js';
+import type { ScopedRows } from './useScopedRows.js';
 
 export function ScopedRowsStatus({
   state,
@@ -18,6 +15,7 @@ export function ScopedRowsStatus({
   state: ScopedRows;
   resolved: ViewerAdapter | null;
 }) {
+  const t = useT();
   const { language } = useSettings().settings;
   return (
     <>
@@ -25,28 +23,39 @@ export function ScopedRowsStatus({
         <StateBlock
           variant="empty"
           compact
-          title={HIDDEN_TITLE}
-          message={HIDDEN_MESSAGE}
+          title={t('rowsStatus.hiddenTitle')}
+          message={t('rowsStatus.hiddenMessage')}
         />
       ) : null}
       {resolved && state.status === 'loading' ? (
         <div className="bsh-summary__progress">
           <Progress
-            label="Reading element properties"
+            label={t('rowsStatus.reading')}
             max={state.progress?.total || 100}
             value={state.progress?.total ? state.progress.loaded : null}
           />
           <span role="status">
             {state.progress && state.progress.total > 0
-              ? `Reading element properties: ${formatCount(state.progress.loaded, language)} of ${formatCount(state.progress.total, language)}${state.progress.partial ? ' (partial data)' : ''}`
-              : 'Reading element properties'}
+              ? t(
+                  state.progress.partial
+                    ? 'rowsStatus.progressPartial'
+                    : 'rowsStatus.progress',
+                  {
+                    loaded: formatCount(state.progress.loaded, language),
+                    total: formatCount(state.progress.total, language),
+                  },
+                )
+              : t('rowsStatus.reading')}
           </span>
           {state.partialRows.length > 0 && state.progress ? (
             <span role="status">
-              {`Partial: ${formatCount(state.partialRows.length, language)} of ${formatCount(state.progress.total, language)} elements`}
+              {t('rowsStatus.partialRows', {
+                loaded: formatCount(state.partialRows.length, language),
+                total: formatCount(state.progress.total, language),
+              })}
             </span>
           ) : null}
-          <Button onClick={state.cancel}>Cancel</Button>
+          <Button onClick={state.cancel}>{t('common.cancel')}</Button>
         </div>
       ) : null}
       {state.status === 'ready' || state.status === 'cancelled' ? (
@@ -62,33 +71,33 @@ export function ScopedRowsStatus({
         <StateBlock
           variant="loading"
           compact
-          message="Reading element properties"
+          message={t('rowsStatus.reading')}
           rows={3}
         />
       ) : null}
       {state.status === 'ready' && state.stale ? (
         <div className="bsh-summary__partial" role="status">
-          <span>Data may be stale.</span>
-          <Button onClick={state.refresh}>Refresh</Button>
+          <span>{t('rowsStatus.stale')}</span>
+          <Button onClick={state.refresh}>{t('common.refresh')}</Button>
         </div>
       ) : null}
       {state.status === 'error' ? (
         <StateBlock
           variant="error"
           compact
-          message="We could not read this model's properties. Try again."
+          message={t('rowsStatus.error')}
           detail={state.message}
-          action={{ label: 'Retry', onClick: state.refresh }}
+          action={{ label: t('models.retry'), onClick: state.refresh }}
         />
       ) : null}
       {state.status === 'cancelled' ? (
         <div className="bsh-summary__partial" role="status">
           <span>
             {state.total > 0
-              ? 'Partial data: the read was cancelled, so these counts may be out of date.'
-              : 'The read was cancelled, so there is nothing to summarize yet.'}
+              ? t('rowsStatus.cancelledPartial')
+              : t('rowsStatus.cancelledEmpty')}
           </span>
-          <Button onClick={state.refresh}>Read again</Button>
+          <Button onClick={state.refresh}>{t('rowsStatus.readAgain')}</Button>
         </div>
       ) : null}
     </>

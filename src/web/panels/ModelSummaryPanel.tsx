@@ -24,6 +24,8 @@ import {
   viewEntries,
   viewPropertyNames,
 } from '../extensions/modelSummary.js';
+import { formatCount } from '../i18n/format.js';
+import { useT } from '../i18n/i18n.js';
 import { SUMMARY_PANEL, useSummarySpec } from '../layout/instanceSettings.js';
 import type { PanelId } from '../layout/paneRegistry.js';
 import { useSettings } from '../settings/SettingsContext.js';
@@ -66,7 +68,7 @@ export function ModelSummaryPanel({
   adapter,
   model,
   panel = SUMMARY_PANEL,
-  title = 'Model summary',
+  title,
   className,
   collapsed,
   defaultCollapsed = false,
@@ -74,6 +76,7 @@ export function ModelSummaryPanel({
   toggleable = true,
   onOpenSettings,
 }: ModelSummaryPanelProps) {
+  const t = useT();
   const uid = useId();
   const { language } = useSettings().settings;
   const [innerCollapsed, setInnerCollapsed] = useState(defaultCollapsed);
@@ -153,8 +156,11 @@ export function ModelSummaryPanel({
     const { header, rows } = table();
     setNotice(
       (await writeClipboard(toDelimited(header, rows, '\t')))
-        ? `Copied ${rows.length} rows`
-        : 'Could not copy to the clipboard',
+        ? t('modelSummary.copied', {
+            count: rows.length,
+            num: formatCount(rows.length, language),
+          })
+        : t('modelSummary.copyFailed'),
     );
   };
   const downloadCsv = () => {
@@ -179,7 +185,10 @@ export function ModelSummaryPanel({
 
   const bodyId = `${uid}-body`;
   const titleId = `${uid}-title`;
-  const toggleLabel = isCollapsed ? `Expand ${title}` : `Collapse ${title}`;
+  const shownTitle = title ?? t('modelSummary.title');
+  const toggleLabel = isCollapsed
+    ? t('panel.expand', { title: shownTitle })
+    : t('panel.collapse', { title: shownTitle });
 
   return (
     <Card
@@ -196,7 +205,7 @@ export function ModelSummaryPanel({
     >
       <CardHeader className="bsh-summary__header">
         <CardTitle id={titleId} className="bsh-summary__title">
-          {title}
+          {shownTitle}
           {model ? (
             <span className="bsh-summary__model" title={model.tooltip}>
               <span className="bsh-sr-only">: </span>
@@ -223,34 +232,42 @@ export function ModelSummaryPanel({
         ) : null}
         {isCollapsed ? null : (
           <QuickSettings
-            label="Summary controls"
+            label={t('modelSummary.controls')}
             open={quick.open}
             onToggle={quick.toggle}
           >
-            <ModelScopeSelect state={state.models} label="Summarize models" />
+            <ModelScopeSelect
+              state={state.models}
+              label={t('modelSummary.scopeLabel')}
+            />
             <Button
               className="bsh-summary__add"
               disabled={full}
               title={
                 full
-                  ? `The summary already has ${MAX_SUMMARY_ROWS} rows and ${MAX_SUMMARY_COLUMNS} columns`
+                  ? t('modelSummary.full', {
+                      rows: MAX_SUMMARY_ROWS,
+                      columns: MAX_SUMMARY_COLUMNS,
+                    })
                   : undefined
               }
               onClick={() => openAdd()}
             >
               <Icon name="plus" size={14} />
-              <span className="bsh-summary__add-label">Add property</span>
+              <span className="bsh-summary__add-label">
+                {t('modelSummary.addProperty')}
+              </span>
             </Button>
             <Button
               className="bsh-summary__refresh"
               onClick={state.refresh}
               disabled={!resolved}
             >
-              Refresh
+              {t('common.refresh')}
             </Button>
             {onOpenSettings ? (
               <IconButton
-                label="Summary settings"
+                label={t('modelSummary.settings')}
                 tooltip
                 onClick={onOpenSettings}
               >
@@ -270,8 +287,8 @@ export function ModelSummaryPanel({
           {!resolved && (
             <StateBlock
               variant="empty"
-              title="No model loaded yet"
-              message="Select a viewable version in the document tree and its element summary appears here."
+              title={t('modelSummary.noModelTitle')}
+              message={t('modelSummary.noModelMessage')}
             />
           )}
           <ScopedRowsStatus state={state} resolved={resolved} />
@@ -284,9 +301,9 @@ export function ModelSummaryPanel({
             !state.pending && (
               <StateBlock
                 variant="empty"
-                title="No elements to summarize"
-                message="This version has no readable elements. Try another version."
-                action={{ label: 'Refresh', onClick: state.refresh }}
+                title={t('modelSummary.noElementsTitle')}
+                message={t('modelSummary.noElementsMessage')}
+                action={{ label: t('common.refresh'), onClick: state.refresh }}
               />
             )}
           {entries.length > 0 && (
@@ -294,21 +311,29 @@ export function ModelSummaryPanel({
               {view.layout === 'pivot' ? null : (
                 <Input
                   type="search"
-                  aria-label="Filter summary rows"
-                  placeholder="Filter"
+                  aria-label={t('modelSummary.filterRows')}
+                  placeholder={t('common.filter')}
                   value={view.text}
                   onChange={(e) => patch({ text: e.target.value })}
                 />
               )}
               <PaneActionsMenu
-                label="Summary actions"
+                label={t('modelSummary.actions')}
                 actions={() => [
-                  { id: 'copy', label: 'Copy table', onSelect: copyTable },
-                  { id: 'csv', label: 'Download CSV', onSelect: downloadCsv },
+                  {
+                    id: 'copy',
+                    label: t('modelSummary.copyTable'),
+                    onSelect: copyTable,
+                  },
+                  {
+                    id: 'csv',
+                    label: t('modelSummary.downloadCsv'),
+                    onSelect: downloadCsv,
+                  },
                   { kind: 'separator', id: 'viewer-sep' },
                   {
                     id: 'show-all',
-                    label: 'Show all elements',
+                    label: t('modelSummary.showAllElements'),
                     disabled: !resolved,
                     onSelect: () => resolved && showAllElements(resolved),
                   },
@@ -318,14 +343,17 @@ export function ModelSummaryPanel({
                 {notice}
               </span>
               {shares.length > 0 && (
-                <ul className="bsh-summary__shares" aria-label="Empty values">
+                <ul
+                  className="bsh-summary__shares"
+                  aria-label={t('modelSummary.emptyValues')}
+                >
                   {shares.map((share) => (
                     <li key={share.property}>
                       <Badge
                         variant="chip"
                         render={<button type="button" />}
                         className="bsh-summary__share"
-                        title="Add as column"
+                        title={t('modelSummary.addAsColumn')}
                         onClick={() =>
                           openAdd({
                             property: share.property,
@@ -333,8 +361,13 @@ export function ModelSummaryPanel({
                           })
                         }
                       >
-                        <span className="bsh-sr-only">Add as column: </span>
-                        {share.property}: {formatPercent(share.percent)} empty
+                        <span className="bsh-sr-only">
+                          {t('modelSummary.addAsColumnPrefix')}
+                        </span>
+                        {t('modelSummary.emptyShare', {
+                          property: share.property,
+                          percent: formatPercent(share.percent),
+                        })}
                       </Badge>
                     </li>
                   ))}
@@ -344,8 +377,10 @@ export function ModelSummaryPanel({
           )}
           {entries.length > 0 && view.columns.length === 0 ? (
             <p className="bsh-summary__hint">
-              <span>Add a column to count or total these values.</span>
-              <Button onClick={() => openAdd()}>Add a column</Button>
+              <span>{t('modelSummary.addColumnHint')}</span>
+              <Button onClick={() => openAdd()}>
+                {t('modelSummary.addColumn')}
+              </Button>
             </p>
           ) : null}
           {entries.length > 0 &&
@@ -354,8 +389,8 @@ export function ModelSummaryPanel({
               <StateBlock
                 variant="empty"
                 compact
-                title="No rows match"
-                message="Change the filter, or reset the view in Summary settings."
+                title={t('modelSummary.noRowsTitle')}
+                message={t('modelSummary.noRowsMessage')}
               />
             )}
           {(view.layout === 'pivot'
@@ -381,7 +416,12 @@ export function ModelSummaryPanel({
               aria-expanded={showAll}
               onClick={() => setShowAll((value) => !value)}
             >
-              {showAll ? 'Show fewer rows' : `Show all ${shown.length} rows`}
+              {showAll
+                ? t('modelSummary.showFewer')
+                : t('modelSummary.showAll', {
+                    count: shown.length,
+                    num: formatCount(shown.length, language),
+                  })}
             </Button>
           )}
         </div>

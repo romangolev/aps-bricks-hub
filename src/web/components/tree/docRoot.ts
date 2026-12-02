@@ -1,5 +1,6 @@
 import type { TreeNode } from '../../../shared/types.js';
 import { type NodeScope, ROOT_NODE, ROOT_SCOPE } from '../../api/scope.js';
+import { translateNow } from '../../i18n/i18n.js';
 import { defineRecord } from '../../storage.js';
 
 export const DOC_ROOT_KEY = 'bsh.pane.docs.root.v1';
@@ -83,7 +84,7 @@ export function treeRootOf(
         node: {
           id: root.projectId,
           kind: 'project',
-          name: 'Project',
+          name: translateNow('docTree.projectFallback'),
           hasChildren: true,
           viewable: false,
         },
@@ -105,7 +106,7 @@ export function treeRootOf(
     node: {
       id: root.hubId,
       kind: 'hub',
-      name: 'Hub',
+      name: translateNow('docTree.hubFallback'),
       hasChildren: true,
       viewable: false,
     },

@@ -1,5 +1,9 @@
 import { useMemo } from 'react';
 import { isRecord } from '../../shared/guards.js';
+import { translateNow } from '../i18n/i18n.js';
+import { joinList } from '../i18n/joinList.js';
+import { lazyLabels } from '../i18n/lazyLabels.js';
+import { readSettings } from '../settings/settings.js';
 import {
   defineSavedKind,
   type SavedKindItem,
@@ -37,14 +41,12 @@ export type SaveViewpointResult = 'ok' | 'empty' | 'failed';
 
 export type GoResult = 'ok' | 'partial' | 'unavailable' | 'missing' | 'failed';
 
-export const VIEWPOINT_MESSAGES: Record<
-  Exclude<SaveViewpointResult, 'ok'>,
-  string
-> = {
-  empty: 'Open a model first.',
-  failed:
-    'Could not save the viewpoint. Saved items hold up to 4 MB; delete some and try again.',
-};
+export const VIEWPOINT_MESSAGES = lazyLabels<
+  Exclude<SaveViewpointResult, 'ok'>
+>({
+  empty: 'viewpoints.openModelFirst',
+  failed: 'viewpoints.saveFailed',
+});
 
 function toViewpoint(item: SavedKindItem<ViewpointData>): Viewpoint {
   return {
@@ -65,12 +67,11 @@ export function useViewpoints(): Viewpoint[] {
 }
 
 export function nextViewpointName(): string {
-  const used = new Set(
-    listViewpoints().map((point) => /^Viewpoint (\d+)$/.exec(point.name)?.[1]),
-  );
+  const used = new Set(listViewpoints().map((point) => point.name));
+  const nameOf = (n: number) => translateNow('viewpoints.defaultName', { n });
   let number = 1;
-  while (used.has(String(number))) number += 1;
-  return `Viewpoint ${number}`;
+  while (used.has(nameOf(number))) number += 1;
+  return nameOf(number);
 }
 
 export function saveViewpoint(
@@ -103,7 +104,8 @@ export async function goToViewpoint(
   id: string,
 ): Promise<GoOutcome> {
   const point = listViewpoints().find((entry) => entry.id === id);
-  if (!point) return { result: 'missing', text: 'That viewpoint was deleted.' };
+  if (!point)
+    return { result: 'missing', text: translateNow('viewpoints.deleted') };
   const wanted = Object.keys(point.state.models);
   const models = adapter
     .getModels()
@@ -119,9 +121,12 @@ export async function goToViewpoint(
   if (wanted.length > 0 && closed.length + hidden.length === wanted.length) {
     return {
       result: 'unavailable',
-      text: `"${point.name}" belongs to models that are ${
-        closed.length > 0 ? 'not open' : 'hidden. Show them in the model list'
-      }.`,
+      text: translateNow(
+        closed.length > 0
+          ? 'viewpoints.unavailableClosed'
+          : 'viewpoints.unavailableHidden',
+        { name: point.name },
+      ),
     };
   }
   let report: RestoreReport;
@@ -130,21 +135,22 @@ export async function goToViewpoint(
   } catch {
     return {
       result: 'failed',
-      text: `Could not restore "${point.name}".`,
+      text: translateNow('viewpoints.restoreFailed', { name: point.name }),
     };
   }
   const skipped = [
-    closed.length > 0 ? 'models that are not open' : '',
-    hidden.length > 0 ? 'hidden models' : '',
-    report.skippedModels.length > 0
-      ? 'models whose object tree could not be read'
-      : '',
-    report.viewerFailed ? 'the camera and section planes' : '',
+    closed.length > 0 ? translateNow('viewpoints.skip.closed') : '',
+    hidden.length > 0 ? translateNow('viewpoints.skip.hidden') : '',
+    report.skippedModels.length > 0 ? translateNow('viewpoints.skip.tree') : '',
+    report.viewerFailed ? translateNow('viewpoints.skip.camera') : '',
   ].filter(Boolean);
   return skipped.length > 0
     ? {
         result: 'partial',
-        text: `"${point.name}" restored without ${skipped.join(' and ')}.`,
+        text: translateNow('viewpoints.partial', {
+          name: point.name,
+          parts: joinList(skipped, readSettings().language),
+        }),
       }
     : { result: 'ok', text: point.name };
 }

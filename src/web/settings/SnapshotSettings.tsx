@@ -1,5 +1,6 @@
 import { SettingsField } from '../components/SettingsForm.js';
 import { SwitchRow } from '../components/SwitchRow.js';
+import type { MessageId } from '../i18n/en.js';
 import { useT } from '../i18n/i18n.js';
 import { usePersisted } from '../storage.js';
 import { NumberField } from '../ui/NumberField.js';
@@ -12,10 +13,10 @@ import {
   type SnapshotResolution,
 } from '../viewer/snapshot.js';
 
-const RESOLUTIONS: readonly { id: SnapshotResolution; label: string }[] = [
-  { id: '1x', label: 'Pane size (1x)' },
-  { id: '2x', label: 'Double (2x)' },
-  { id: 'custom', label: 'Custom width' },
+const RESOLUTIONS: readonly { id: SnapshotResolution; label: MessageId }[] = [
+  { id: '1x', label: 'snapshots.resolutionPane' },
+  { id: '2x', label: 'snapshots.resolutionDouble' },
+  { id: 'custom', label: 'snapshots.resolutionCustom' },
 ];
 
 export function SnapshotSettings() {
@@ -27,8 +28,8 @@ export function SnapshotSettings() {
         {t('settings.snapshots')}
       </h3>
       <SettingsField
-        label="Snapshot resolution"
-        hint={`Sizes above ${MAX_SIDE} pixels on a side or 30 megapixels are refused.`}
+        label={t('snapshots.resolution')}
+        hint={t('snapshots.resolutionHint', { max: MAX_SIDE })}
       >
         {(id) => (
           <Select
@@ -43,14 +44,14 @@ export function SnapshotSettings() {
           >
             {RESOLUTIONS.map((item) => (
               <SelectOption key={item.id} value={item.id}>
-                {item.label}
+                {t(item.label)}
               </SelectOption>
             ))}
           </Select>
         )}
       </SettingsField>
       {settings.resolution === 'custom' ? (
-        <SettingsField label="Custom width (pixels)">
+        <SettingsField label={t('snapshots.customWidth')}>
           {(id) => (
             <NumberField
               id={id}
@@ -66,14 +67,14 @@ export function SnapshotSettings() {
         </SettingsField>
       ) : null}
       <SwitchRow
-        label="Caption on snapshots"
-        description="Adds the model name, version and date along the bottom edge."
+        label={t('snapshots.caption')}
+        description={t('snapshots.captionHint')}
         checked={settings.overlay}
         onChange={() => update((prev) => ({ ...prev, overlay: !prev.overlay }))}
       />
       <SettingsField
-        label="Present: advance every (seconds)"
-        hint="0 keeps each viewpoint until you press a key."
+        label={t('snapshots.advance')}
+        hint={t('snapshots.advanceHint')}
       >
         {(id) => (
           <NumberField

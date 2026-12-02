@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { StateBlock } from '../components/StateBlock.js';
 import { writeClipboard } from '../extensions/clipboard.js';
+import type { MessageId } from '../i18n/en.js';
+import { useT } from '../i18n/i18n.js';
 import { notify } from '../tasks/notifications.js';
 import { measurementsCsv } from '../viewer/measurements.js';
 import type {
@@ -17,17 +19,16 @@ export interface MeasurementsPanelProps {
   adapter?: ViewerAdapter | null;
 }
 
-const NOT_AVAILABLE = 'The Measure tool is not available in this viewer.';
-
-const MODES: readonly { mode: MeasureMode; label: string }[] = [
-  { mode: 'distance', label: 'Distance' },
-  { mode: 'angle', label: 'Angle' },
-  { mode: 'area', label: 'Area' },
-];
+const MODES = [
+  { mode: 'distance', label: 'measure.distance' },
+  { mode: 'angle', label: 'measure.angle' },
+  { mode: 'area', label: 'measure.area' },
+] as const satisfies readonly { mode: MeasureMode; label: MessageId }[];
 
 export function MeasurementsPanel({
   adapter: override,
 }: MeasurementsPanelProps) {
+  const t = useT();
   const adapter = useResolvedAdapter(override);
   const [list, setList] = useState<MeasurementInfo[]>([]);
   const [notice, setNotice] = useState('');
@@ -50,15 +51,15 @@ export function MeasurementsPanel({
     } catch {
       started = false;
     }
-    setNotice(started ? '' : NOT_AVAILABLE);
+    setNotice(started ? '' : t('measure.unavailable'));
     read();
   };
 
   const copy = async () => {
     if (await writeClipboard(measurementsCsv(list))) {
-      notify('Measurements copied');
+      notify(t('measure.copied'));
     } else {
-      setNotice('Could not copy to the clipboard');
+      setNotice(t('chart.copyFailed'));
     }
   };
 
@@ -69,24 +70,24 @@ export function MeasurementsPanel({
   };
 
   return (
-    <Card className="bsh-measures" aria-label="Measurements">
+    <Card className="bsh-measures" aria-label={t('measure.title')}>
       <CardHeader>
-        <CardTitle>Measurements</CardTitle>
+        <CardTitle>{t('measure.title')}</CardTitle>
       </CardHeader>
       {adapter ? (
         <>
           <div className="bsh-measures__tools">
             {MODES.map(({ mode, label }) => (
               <Button key={mode} onClick={() => void measure(mode)}>
-                {label}
+                {t(label)}
               </Button>
             ))}
           </div>
           {list.length === 0 ? (
             <StateBlock
               variant="empty"
-              title="No measurements yet"
-              message="Pick Distance, Angle or Area, then measure in the viewer."
+              title={t('measure.emptyTitle')}
+              message={t('measure.emptyMessage')}
               compact
             />
           ) : (
@@ -100,9 +101,9 @@ export function MeasurementsPanel({
             </ul>
           )}
           <div className="bsh-measures__tools">
-            <Button onClick={() => void copy()}>Copy CSV</Button>
-            <Button onClick={clear}>Clear</Button>
-            <Button onClick={read}>Refresh</Button>
+            <Button onClick={() => void copy()}>{t('measure.copyCsv')}</Button>
+            <Button onClick={clear}>{t('ui.clear')}</Button>
+            <Button onClick={read}>{t('common.refresh')}</Button>
           </div>
           {notice ? (
             <p className="bsh-measures__notice" role="status">
@@ -113,15 +114,12 @@ export function MeasurementsPanel({
       ) : (
         <StateBlock
           variant="empty"
-          title="No model loaded"
-          message="Open a model to measure it in the viewer."
+          title={t('measure.noModelTitle')}
+          message={t('measure.noModelMessage')}
           compact
         />
       )}
-      <p className="bsh-muted">
-        Measurements are not saved with the tab, a viewpoint or a share link.
-        Units and precision follow the Measure tool's own settings.
-      </p>
+      <p className="bsh-muted">{t('measure.note')}</p>
     </Card>
   );
 }

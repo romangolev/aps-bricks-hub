@@ -17,10 +17,14 @@ import {
   FORMAT_LABELS,
   SCOPE_LABELS,
 } from '../../extensions/exportFormats.js';
+import { formatCount } from '../../i18n/format.js';
+import { useT } from '../../i18n/i18n.js';
 import { LayoutContext } from '../../layout/layoutContext.js';
 import { PropertyPicker } from '../../panels/PropertyPicker.js';
 import { SelectionSets } from '../../panels/SelectionSets.js';
 import { usePropertyCatalog } from '../../panels/usePropertyCatalog.js';
+import { useSettings } from '../../settings/SettingsContext.js';
+import type { Language } from '../../settings/settings.js';
 import { usePersisted } from '../../storage.js';
 import { Button } from '../../ui/Button.js';
 import { Input } from '../../ui/Input.js';
@@ -70,18 +74,24 @@ function SelectField<T extends string>({
   );
 }
 
-function rowsMessage(count: ScopeCount): string {
+function rowsMessage(
+  count: ScopeCount,
+  t: ReturnType<typeof useT>,
+  language: Language,
+): string {
   switch (count.status) {
     case 'ready':
-      return `Rows to export: ${count.count.toLocaleString('en-US')}`;
+      return t('tools.excel.rowsReady', {
+        n: formatCount(count.count, language),
+      });
     case 'none':
-      return 'Rows to export: n/a, no model is shown';
+      return t('tools.excel.rowsNone');
     case 'large':
-      return 'Rows to export: not counted, the model is large.';
+      return t('tools.excel.rowsLarge');
     case 'error':
-      return 'Rows to export: could not be counted';
+      return t('tools.excel.rowsError');
     default:
-      return 'Rows to export: counting…';
+      return t('tools.excel.rowsCounting');
   }
 }
 
@@ -97,6 +107,8 @@ function withFormat(
 }
 
 export function ExcelFields() {
+  const t = useT();
+  const { language } = useSettings().settings;
   const [excel, setExcel] = usePersisted(EXCEL_SETTINGS);
   const layout = useContext(LayoutContext);
   const active = useActiveViewer();
@@ -129,42 +141,36 @@ export function ExcelFields() {
   return (
     <section className="settings__section" aria-labelledby="settings-excel">
       <h3 id="settings-excel" className="settings__heading">
-        Table export
+        {t('tools.excel.tableExport')}
       </h3>
       {layout && !layout.isOpen('export') ? (
         <div className="settings__actions">
           <Button onClick={() => layout.togglePane('export')}>
-            Open Export pane
+            {t('tools.excel.openExportPane')}
           </Button>
         </div>
       ) : null}
-      <p className="settings__hint">
-        Exported data stays in your browser. Text that starts with =, +, - or @
-        is prefixed with an apostrophe so it cannot run as a spreadsheet
-        formula. Excel files write numbers as numbers and end with a totals row:
-        sums for number columns, value counts for text columns. CSV, JSON and
-        copy keep plain values and have no totals row.
-      </p>
+      <p className="settings__hint">{t('tools.excel.privacyHint')}</p>
       <SelectField<ExportFormat>
-        label="Format"
+        label={t('tools.excel.format')}
         value={excel.format}
         labels={FORMAT_LABELS}
         onChange={(format) => update({ format })}
       />
       <SelectField<ExportScope>
-        label="Rows"
+        label={t('tools.excel.rows')}
         value={excel.scope}
         labels={scopeLabels}
         onChange={(scope) => update({ scope })}
       />
       {viewer ? (
         <p className="settings__hint" role="status">
-          {rowsMessage(count)}
+          {rowsMessage(count, t, language)}
           {count.status === 'large' ? (
             <>
               {' '}
               <button type="button" onClick={countNow}>
-                Count now
+                {t('tools.excel.countNow')}
               </button>
             </>
           ) : null}
@@ -172,7 +178,7 @@ export function ExcelFields() {
       ) : null}
       {modelOptions.length > 0 ? (
         <SelectField<string>
-          label="Models"
+          label={t('tools.excel.models')}
           value={resolveScope(excel.modelScope, models)}
           labels={Object.fromEntries(
             modelOptions.map((option) => [option.id, option.label]),
@@ -181,7 +187,9 @@ export function ExcelFields() {
         />
       ) : null}
       <fieldset className="settings__section">
-        <legend className="settings__heading">Columns</legend>
+        <legend className="settings__heading">
+          {t('tools.excel.columns')}
+        </legend>
         <PropertyPicker
           adapter={viewer}
           value={excel.properties}
@@ -189,10 +197,13 @@ export function ExcelFields() {
         />
       </fieldset>
       <details>
-        <summary>Column formats</summary>
+        <summary>{t('tools.excel.columnFormats')}</summary>
         {excel.properties.map((name) => {
           return (
-            <SettingsField key={name} label={<>Format of {name}</>}>
+            <SettingsField
+              key={name}
+              label={t('tools.excel.formatOf', { name })}
+            >
               {(id) => (
                 <>
                   <Select
@@ -221,24 +232,22 @@ export function ExcelFields() {
         })}
       </details>
       <SwitchRow
-        label="Add a Color column and a Color hex column"
+        label={t('tools.excel.colorColumns')}
         checked={excel.colorColumn}
         disabled={!coloring}
         onChange={() => update({ colorColumn: !excel.colorColumn })}
       />
       <SwitchRow
-        label="Add a Legend sheet to the Excel file"
-        description={
-          coloring ? undefined : 'Color the model in the Colors pane first'
-        }
+        label={t('tools.excel.legendSheet')}
+        description={coloring ? undefined : t('tools.excel.legendNeedsColors')}
         checked={excel.legendSheet}
         disabled={!coloring}
         onChange={() => update({ legendSheet: !excel.legendSheet })}
       />
       <PresetFields current={excel} apply={update} catalog={catalog} />
       <SettingsField
-        label="Group by"
-        hint="Excel files get one sheet per value of a chosen column."
+        label={t('tools.excel.groupBy')}
+        hint={t('tools.excel.groupByHint')}
       >
         {(id) => (
           <>
@@ -247,7 +256,7 @@ export function ExcelFields() {
               value={groupBy}
               onValueChange={(next) => update({ groupBy: next || null })}
             >
-              <SelectOption value="">One sheet</SelectOption>
+              <SelectOption value="">{t('tools.excel.oneSheet')}</SelectOption>
               {excel.properties.map((name) => (
                 <SelectOption key={name} value={name}>
                   {name}
@@ -258,12 +267,8 @@ export function ExcelFields() {
         )}
       </SettingsField>
       <SettingsField
-        label="File name pattern"
-        hint={
-          <>
-            Use {'{model}'} and {'{date}'}.
-          </>
-        }
+        label={t('tools.excel.namePattern')}
+        hint={t('tools.excel.namePatternHint')}
       >
         {(id) => (
           <>
@@ -277,11 +282,13 @@ export function ExcelFields() {
         )}
       </SettingsField>
       <SettingsField
-        label="Ask before exporting over rows"
+        label={t('tools.excel.confirmAbove')}
         hint={
           excel.confirmAbove === 0
-            ? 'Never asks.'
-            : `Asks above ${excel.confirmAbove.toLocaleString('en-US')} rows.`
+            ? t('tools.excel.neverAsks')
+            : t('tools.excel.asksAbove', {
+                n: formatCount(excel.confirmAbove, language),
+              })
         }
       >
         {(id) => (
@@ -297,41 +304,41 @@ export function ExcelFields() {
         )}
       </SettingsField>
       <SelectField<CsvDelimiter>
-        label="CSV and copy delimiter"
+        label={t('tools.excel.delimiter')}
         value={excel.csvDelimiter}
         labels={DELIMITER_LABELS}
         onChange={(csvDelimiter) => update({ csvDelimiter })}
       />
       <SelectField<DecimalMark>
-        label="CSV and copy decimal mark"
+        label={t('tools.excel.decimalMark')}
         value={excel.decimalMark}
         labels={DECIMAL_LABELS}
         onChange={(decimalMark) => update({ decimalMark })}
       />
       <SelectField<EmptyLabel>
-        label="Empty cells"
+        label={t('tools.excel.emptyCells')}
         value={excel.emptyLabel}
         labels={EMPTY_LABELS}
         onChange={(emptyLabel) => update({ emptyLabel })}
       />
       <SwitchRow
-        label="Include the header row in CSV and copy"
+        label={t('tools.excel.includeHeader')}
         checked={excel.includeHeader}
         onChange={() => update({ includeHeader: !excel.includeHeader })}
       />
       <SwitchRow
-        label="Add a Summary sheet to the Excel file"
+        label={t('tools.excel.summarySheet')}
         checked={excel.summarySheet}
         onChange={() => update({ summarySheet: !excel.summarySheet })}
       />
       <SwitchRow
-        label="Name this app as the exporter in the About data"
+        label={t('tools.excel.exporterName')}
         checked={excel.exporterName}
         onChange={() => update({ exporterName: !excel.exporterName })}
       />
       <SwitchRow
-        label="Add an About sheet (XLSX) or about block (JSON)"
-        description="Not used for CSV or copy."
+        label={t('tools.excel.aboutSheet')}
+        description={t('tools.excel.aboutSheetHint')}
         checked={excel.metadata}
         onChange={() => update({ metadata: !excel.metadata })}
       />

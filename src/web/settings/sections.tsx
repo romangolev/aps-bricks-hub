@@ -139,8 +139,8 @@ function GeneralSection() {
           )}
         </SettingsField>
         <SwitchRow
-          label="Reopen my tabs after the browser restarts"
-          description="Restores the tabs from your last visit. Their view state is not kept."
+          label={t('settings.restoreTabs')}
+          description={t('settings.restoreTabsHint')}
           checked={settings.restoreSession}
           onChange={() => {
             setSetting('restoreSession', !settings.restoreSession);

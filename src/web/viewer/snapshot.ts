@@ -1,4 +1,5 @@
 import { isRecord } from '../../shared/guards.js';
+import { translateNow } from '../i18n/i18n.js';
 import { BSH_KEYS, defineRecord } from '../storage.js';
 import type { ViewerAdapter } from './ViewerAdapter.js';
 
@@ -75,7 +76,12 @@ export function snapshotSize(
   const height = Math.round((width * frame.height) / frame.width);
   if (Math.max(width, height) > MAX_SIDE || width * height > MAX_PIXELS) {
     throw new SnapshotError(
-      `Snapshot too large: ${width} by ${height} pixels. The limit is ${MAX_SIDE} on a side and ${MAX_PIXELS / 1_000_000} megapixels. Lower the resolution in Settings.`,
+      translateNow('snapshot.tooLarge', {
+        width,
+        height,
+        side: MAX_SIDE,
+        megapixels: MAX_PIXELS / 1_000_000,
+      }),
     );
   }
   return { width, height };
@@ -102,7 +108,7 @@ export async function drawCaption(blob: Blob, text: string): Promise<Blob> {
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
     const context = canvas.getContext('2d');
-    if (!context) throw new SnapshotError('The snapshot could not be drawn');
+    if (!context) throw new SnapshotError(translateNow('snapshot.drawFailed'));
     context.drawImage(bitmap, 0, 0);
     const font = Math.max(12, Math.round(canvas.height * 0.022));
     const bar = Math.round(font * 2);
@@ -120,7 +126,9 @@ export async function drawCaption(blob: Blob, text: string): Promise<Blob> {
     return await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob(
         (out) =>
-          out ? resolve(out) : reject(new SnapshotError('The snapshot failed')),
+          out
+            ? resolve(out)
+            : reject(new SnapshotError(translateNow('snapshot.failed'))),
         'image/png',
       ),
     );

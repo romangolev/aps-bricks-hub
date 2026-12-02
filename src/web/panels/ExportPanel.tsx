@@ -3,6 +3,9 @@ import {
   exportPreview,
   PREVIEW_ROWS,
 } from '../extensions/excelExport.js';
+import { formatCount } from '../i18n/format.js';
+import { useT } from '../i18n/i18n.js';
+import { useSettings } from '../settings/SettingsContext.js';
 import { usePersisted } from '../storage.js';
 import { ExcelFields } from '../tools/excel/ExcelFields.js';
 import {
@@ -34,6 +37,8 @@ export interface ExportPanelProps {
 }
 
 export function ExportPanel({ adapter, fileName }: ExportPanelProps) {
+  const t = useT();
+  const { language } = useSettings().settings;
   const resolved = useResolvedAdapter(adapter);
   const [excel, setExcel] = usePersisted(EXCEL_SETTINGS);
   const state = useScopedRows(resolved, {
@@ -61,14 +66,14 @@ export function ExportPanel({ adapter, fileName }: ExportPanelProps) {
   return (
     <Drawer aria-labelledby="export-panel">
       <DrawerHeader>
-        <CardTitle id="export-panel">Export</CardTitle>
+        <CardTitle id="export-panel">{t('export.title')}</CardTitle>
       </DrawerHeader>
       <DrawerBody>
         <div className="settings">
           <ExcelFields />
         </div>
         <p className="settings__hint">
-          File: {excelFileNameFrom(fileName, excel)}
+          {t('export.file', { name: excelFileNameFrom(fileName, excel) })}
         </p>
         <div className="settings__actions">
           <Button
@@ -78,7 +83,7 @@ export function ExportPanel({ adapter, fileName }: ExportPanelProps) {
             }}
             disabled={!resolved}
           >
-            Export
+            {t('export.action')}
           </Button>
         </div>
         {status ? (
@@ -88,12 +93,15 @@ export function ExportPanel({ adapter, fileName }: ExportPanelProps) {
         {preview ? (
           <>
             <p className="settings__hint">
-              Rows: {state.total} · first {PREVIEW_ROWS}
+              {t('export.rows', {
+                total: formatCount(state.total, language),
+                shown: formatCount(PREVIEW_ROWS, language),
+              })}
             </p>
             <div className="bsh-table-wrap">
               <Table
                 className="bsh-table"
-                aria-label="Export preview"
+                aria-label={t('export.preview')}
                 aria-rowcount={preview.rows.length + 1}
               >
                 <TableHeader>

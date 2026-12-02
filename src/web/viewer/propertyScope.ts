@@ -1,4 +1,5 @@
 import type { PropertyRow } from '../../shared/types.js';
+import { translateNow } from '../i18n/i18n.js';
 import { ALL_MODELS, type ModelScope, scopeRows } from './modelScope.js';
 import type { ModelDbId } from './modelSet.js';
 import { getSet, setIdOf } from './selectionSets.js';
@@ -30,7 +31,7 @@ export function resolveElementScope(scope: ElementScope): ElementScope {
 export function scopeNoteFor(scope: ElementScope): string | undefined {
   return resolveElementScope(scope) === scope
     ? undefined
-    : 'The saved selection set no longer exists, so all elements were used';
+    : translateNow('scope.setMissing');
 }
 
 export interface PropertyScope {
