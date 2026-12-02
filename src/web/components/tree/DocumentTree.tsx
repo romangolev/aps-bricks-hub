@@ -900,7 +900,7 @@ export function DocumentTree({
   };
 
   const containerProps: Record<string, unknown> = searching
-    ? { role: 'listbox', 'aria-label': 'Filter results' }
+    ? { role: 'listbox', 'aria-label': t('docTree.filterResults') }
     : tree.getContainerProps('Documents');
 
   const onResultKeyDown = (event: KeyboardEvent, node: TreeNode) => {

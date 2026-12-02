@@ -6,6 +6,7 @@ import type {
 } from '../extensions/dashboardData.js';
 import type { ElementAction } from '../extensions/elementActions.js';
 import type { MessageId } from '../i18n/en.js';
+import { lazyLabels } from '../i18n/lazyLabels.js';
 import {
   BSH_KEYS,
   defineRecord,
@@ -20,12 +21,12 @@ export const CHART_PALETTE_IDS = [
   'contrast',
 ] as const satisfies readonly ChartPaletteId[];
 
-export const CHART_PALETTE_LABELS: Record<ChartPaletteId, string> = {
-  default: 'Default',
-  'okabe-ito': 'Okabe–Ito (colour-blind safe)',
-  viridis: 'Viridis (colour-blind safe)',
-  contrast: 'High contrast',
-};
+export const CHART_PALETTE_LABELS = lazyLabels({
+  default: 'chart.paletteDefault',
+  'okabe-ito': 'chart.paletteOkabeIto',
+  viridis: 'chart.paletteViridis',
+  contrast: 'chart.paletteContrast',
+} as const satisfies Record<ChartPaletteId, MessageId>);
 
 export const AGGREGATE_KEYS = {
   count: 'dashboard.aggregateCount',

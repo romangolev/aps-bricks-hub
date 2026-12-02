@@ -1,4 +1,5 @@
 import type { ApiErrorCode } from '../../shared/types.js';
+import { translateNow } from '../i18n/i18n.js';
 import { ApiError } from './client.js';
 
 export interface FriendlyError {
@@ -9,7 +10,7 @@ export interface FriendlyError {
 
 export function friendlyError(
   error: unknown,
-  fallback = 'Something went wrong. Try again.',
+  fallback = translateNow('error.generic'),
 ): FriendlyError {
   const detail =
     error instanceof Error && error.message ? error.message : undefined;
@@ -17,35 +18,35 @@ export function friendlyError(
     const code = error.code;
     if (error.status === 401) {
       return {
-        message: 'Your session has expired. Sign in again to continue.',
+        message: translateNow('error.sessionExpired'),
         detail,
         code,
       };
     }
     if (error.status === 403) {
       return {
-        message: 'Your account does not have access to this.',
+        message: translateNow('error.forbidden'),
         detail,
         code,
       };
     }
     if (error.status === 404) {
       return {
-        message: 'We could not find this. It may have moved.',
+        message: translateNow('error.notFound'),
         detail,
         code,
       };
     }
     if (error.status === 429) {
       return {
-        message: 'Too many requests. Wait a moment and try again.',
+        message: translateNow('error.tooManyRequests'),
         detail,
         code,
       };
     }
     if (error.status >= 500) {
       return {
-        message: 'The service had a problem. Try again in a moment.',
+        message: translateNow('error.serviceProblem'),
         detail,
         code,
       };
@@ -54,7 +55,7 @@ export function friendlyError(
   }
   if (error instanceof TypeError) {
     return {
-      message: 'Cannot reach the server. Check your connection and try again.',
+      message: translateNow('error.network'),
       detail,
     };
   }

@@ -11,7 +11,6 @@ export const EN = {
   'topbar.expandTree': 'Expand document tree',
   'topbar.collapseTree': 'Collapse document tree',
   'topbar.sessionUnavailable': 'Session unavailable',
-  'topbar.showInDocuments': 'Show in Documents',
   'help.shortcuts': 'Keyboard shortcuts',
   'help.docs': 'Documentation',
   'help.opensInNewTab': 'Opens in a new tab',

@@ -8,7 +8,6 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'topbar.expandTree': 'Dokumentenbaum erweitern',
   'topbar.collapseTree': 'Dokumentenbaum reduzieren',
   'topbar.sessionUnavailable': 'Sitzung nicht verfügbar',
-  'topbar.showInDocuments': 'In Dokumenten anzeigen',
   'help.shortcuts': 'Tastenkürzel',
   'help.docs': 'Dokumentation',
   'help.opensInNewTab': 'Wird in einem neuen Tab geöffnet',
@@ -572,7 +571,6 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'command.group.workspaces': 'Arbeitsbereiche',
   'command.group.tabs': 'Tabs',
   'command.group.documents': 'Dokumente',
-  'command.group.documentsLoaded': 'Dokumente (geladene Ordner)',
   'command.group.recentModels': 'Zuletzt verwendete Modelle',
   'palette.pinnedEvicted':
     '{title} angeheftet. {evicted} wurde gelöst; es bleiben {limit} angeheftet.',
@@ -1235,7 +1233,6 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'summaryTable.titleFor': 'Titel für {property}',
   'summaryTable.property': 'Eigenschaft',
   'summaryTable.value': 'Wert',
-  'summaryTable.blankNote': 'keine Werte in diesen Elementen',
   'summaryTable.blankAfter': ', keine Werte in diesen Elementen',
   'summaryTable.headerBlank': '{title}, keine Werte in diesen Elementen',
   'summaryTable.mixedUnits': 'Gemischte Einheiten: {units}',
@@ -2065,4 +2062,47 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'viewer.snapshotTimedOut': 'Zeitüberschreitung beim Schnappschuss',
   'viewer.snapshotUnsupported':
     'Der Viewer kann keinen Schnappschuss erstellen',
+  'error.generic': 'Etwas ist schiefgelaufen. Erneut versuchen.',
+  'error.sessionExpired':
+    'Die Sitzung ist abgelaufen. Erneut anmelden, um fortzufahren.',
+  'error.forbidden': 'Das Konto hat darauf keinen Zugriff.',
+  'error.notFound': 'Nicht gefunden. Möglicherweise wurde es verschoben.',
+  'error.tooManyRequests':
+    'Zu viele Anfragen. Kurz warten und erneut versuchen.',
+  'error.serviceProblem':
+    'Der Dienst hatte ein Problem. In Kürze erneut versuchen.',
+  'error.network':
+    'Server nicht erreichbar. Verbindung prüfen und erneut versuchen.',
+  'model.untitled': 'Unbenanntes Modell',
+  'docTree.filterResults': 'Filterergebnisse',
+  'deepSearch.warningBoth': '{first}. {second}',
+  'paint.undone': 'Letzte Einfärbung rückgängig gemacht',
+  'paint.redone': 'Einfärbung wiederholt',
+  'paint.nothingToUndo': 'Nichts rückgängig zu machen',
+  'paint.nothingToRedo': 'Nichts zu wiederholen',
+  'chart.paletteDefault': 'Standard',
+  'chart.paletteOkabeIto': 'Okabe–Ito (farbenblindheitsgeeignet)',
+  'chart.paletteViridis': 'Viridis (farbenblindheitsgeeignet)',
+  'chart.paletteContrast': 'Hoher Kontrast',
+  'ifcBatch.taskLabel': 'IFC-Stapelexport',
+  'ifcBatch.cancelledLabel': 'IFC-Stapelexport abgebrochen',
+  'ifcBatch.alreadyRunning':
+    'Ein Stapel läuft bereits. Bis zum Abschluss warten.',
+  'ifcBatch.progress':
+    'IFC {index} von {total} wird exportiert: {name}, {phase}',
+  'ifcBatch.summary':
+    '{done} von {total} exportiert. Fehlgeschlagen: {failures}',
+  'ifcBatch.downloaded': '{done} von {total} heruntergeladen',
+  'ifcBatch.nothingExported': 'Nichts wurde exportiert',
+  'ifcBatch.noFileExported': 'Es wurde keine Datei exportiert. {failures}',
+  'ifcBatch.tooMany_one':
+    'Ein Stapel fasst bis zu {count} Modell. Weniger Versionen auswählen.',
+  'ifcBatch.tooMany_other':
+    'Ein Stapel fasst bis zu {count} Modelle. Weniger Versionen auswählen.',
+  'ifcBatch.confirm_one':
+    '{count} Modell als IFC exportieren? Das kann etwas dauern.',
+  'ifcBatch.confirm_other':
+    '{count} Modelle als IFC exportieren? Das kann etwas dauern.',
+  'ifcBatch.finished_one': '{count} Datei, {mb} MB',
+  'ifcBatch.finished_other': '{count} Dateien, {mb} MB',
 };

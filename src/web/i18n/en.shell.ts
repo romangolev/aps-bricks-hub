@@ -418,7 +418,6 @@ export const EN_SHELL = {
   'command.group.workspaces': 'Workspaces',
   'command.group.tabs': 'Tabs',
   'command.group.documents': 'Documents',
-  'command.group.documentsLoaded': 'Documents (loaded folders)',
   'command.group.recentModels': 'Recent models',
   'palette.pinnedEvicted':
     'Pinned {title}. {evicted} was unpinned to keep {limit}.',
@@ -1046,7 +1045,6 @@ export const EN_SHELL = {
   'summaryTable.titleFor': 'Title for {property}',
   'summaryTable.property': 'Property',
   'summaryTable.value': 'Value',
-  'summaryTable.blankNote': 'no values in these elements',
   'summaryTable.blankAfter': ', no values in these elements',
   'summaryTable.headerBlank': '{title}, no values in these elements',
   'summaryTable.mixedUnits': 'Mixed units: {units}',
@@ -1257,4 +1255,16 @@ export const EN_SHELL = {
     'Resizing {title}. Arrow keys change its size, Shift moves faster, Escape finishes.',
   'lifecycle.size': '{title} {width} by {height} pixels',
   'lifecycle.resizeFinished': '{title} resize finished',
+  'error.generic': 'Something went wrong. Try again.',
+  'error.sessionExpired':
+    'Your session has expired. Sign in again to continue.',
+  'error.forbidden': 'Your account does not have access to this.',
+  'error.notFound': 'We could not find this. It may have moved.',
+  'error.tooManyRequests': 'Too many requests. Wait a moment and try again.',
+  'error.serviceProblem': 'The service had a problem. Try again in a moment.',
+  'error.network':
+    'Cannot reach the server. Check your connection and try again.',
+  'model.untitled': 'Untitled model',
+  'docTree.filterResults': 'Filter results',
+  'deepSearch.warningBoth': '{first}. {second}',
 } as const;

@@ -1,5 +1,6 @@
 import { MAX_COMBINED_MODELS } from '../../shared/combined.js';
 import { decodeBase64Url } from '../../shared/urn.js';
+import { translateNow } from '../i18n/i18n.js';
 
 export interface ModelContext {
   file?: string;
@@ -106,7 +107,7 @@ export function describeModel(
   const decoded = decodeUrn(urn);
   const derived = decoded ? /[?&]version=(\d+)/.exec(decoded)?.[1] : undefined;
   return {
-    title: 'Untitled model',
+    title: translateNow('model.untitled'),
     version: version ?? (derived ? `v${derived}` : undefined),
     hasFile: false,
   };

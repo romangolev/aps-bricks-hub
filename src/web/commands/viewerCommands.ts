@@ -3,13 +3,13 @@ import { translateNow } from '../i18n/i18n.js';
 import { notify } from '../tasks/notifications.js';
 import {
   clearPaintState,
-  NOTHING_TO_REDO_MESSAGE,
-  NOTHING_TO_UNDO_MESSAGE,
-  REDO_PAINT_MESSAGE,
+  nothingToRedoMessage,
+  nothingToUndoMessage,
   recordPaint,
   redoPaint,
-  UNDO_PAINT_MESSAGE,
+  redoPaintMessage,
   undoPaint,
+  undoPaintMessage,
 } from '../tools/paint/paintHistory.js';
 import { PAINT_SETTINGS } from '../tools/paint/paintSettings.js';
 import { listSets, saveSelectionSet } from '../viewer/selectionSets.js';
@@ -184,7 +184,7 @@ export function viewerCommands(adapter: ViewerAdapter | null): Command[] {
       noModel,
       (viewer) => {
         notify(
-          undoPaint(viewer) ? UNDO_PAINT_MESSAGE : NOTHING_TO_UNDO_MESSAGE,
+          undoPaint(viewer) ? undoPaintMessage() : nothingToUndoMessage(),
           {
             tone: 'info',
           },
@@ -197,7 +197,7 @@ export function viewerCommands(adapter: ViewerAdapter | null): Command[] {
       noModel,
       (viewer) => {
         notify(
-          redoPaint(viewer) ? REDO_PAINT_MESSAGE : NOTHING_TO_REDO_MESSAGE,
+          redoPaint(viewer) ? redoPaintMessage() : nothingToRedoMessage(),
           {
             tone: 'info',
           },

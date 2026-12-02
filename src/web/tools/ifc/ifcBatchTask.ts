@@ -1,5 +1,8 @@
 import type { PickedModel } from '../../components/tree/treeState.js';
 import { runIfcBatch } from '../../extensions/ifcBatch.js';
+import { formatFixed } from '../../i18n/format.js';
+import { translateNow } from '../../i18n/i18n.js';
+import { readSettings } from '../../settings/settings.js';
 import { startTask } from '../../tasks/taskStore.js';
 import { IFC_SETTINGS } from './ifcSettings.js';
 
@@ -15,7 +18,7 @@ function projectOf(models: readonly PickedModel[]): string | undefined {
 }
 
 function summarize(done: number, total: number, failures: string): string {
-  return `Exported ${done} of ${total}. Failed: ${failures}`;
+  return translateNow('ifcBatch.summary', { done, total, failures });
 }
 
 export function exportPickedAsIfcBatch(
@@ -23,22 +26,20 @@ export function exportPickedAsIfcBatch(
 ): boolean {
   if (models.length === 0) return false;
   if (running) {
-    startTask({ label: 'Exporting IFC batch', notify: true }).warn(
-      'A batch is already running. Wait for it to finish.',
+    startTask({ label: translateNow('ifcBatch.taskLabel'), notify: true }).warn(
+      translateNow('ifcBatch.alreadyRunning'),
     );
     return false;
   }
   if (models.length > MAX_BATCH) {
-    startTask({ label: 'Exporting IFC batch', notify: true }).warn(
-      `A batch holds up to ${MAX_BATCH} models. Select fewer versions.`,
+    startTask({ label: translateNow('ifcBatch.taskLabel'), notify: true }).warn(
+      translateNow('ifcBatch.tooMany', { count: MAX_BATCH }),
     );
     return false;
   }
   if (
     models.length > CONFIRM_BATCH_ABOVE &&
-    !window.confirm(
-      `Export ${models.length} models to IFC? This can take a while.`,
-    )
+    !window.confirm(translateNow('ifcBatch.confirm', { count: models.length }))
   ) {
     return false;
   }
@@ -46,7 +47,7 @@ export function exportPickedAsIfcBatch(
   const controller = new AbortController();
   const total = models.length;
   const task = startTask({
-    label: 'Exporting IFC batch',
+    label: translateNow('ifcBatch.taskLabel'),
     notify: true,
     cancel: () => controller.abort(),
     retry: () => exportPickedAsIfcBatch(models),
@@ -64,7 +65,12 @@ export function exportPickedAsIfcBatch(
       onProgress: ({ index, name, phase, step }) =>
         task.progress(
           (index + step / 3) / total,
-          `Exporting IFC ${index + 1} of ${total}: ${name}, ${phase}`,
+          translateNow('ifcBatch.progress', {
+            index: index + 1,
+            total,
+            name,
+            phase,
+          }),
         ),
     },
   )
@@ -75,18 +81,30 @@ export function exportPickedAsIfcBatch(
         .join('; ');
       if (result.cancelled) {
         task.cancel();
-        startTask({ label: 'IFC batch cancelled' }).warn(
+        startTask({ label: translateNow('ifcBatch.cancelledLabel') }).warn(
           result.done.length
-            ? `Downloaded ${result.done.length} of ${total}`
-            : 'Nothing was exported',
+            ? translateNow('ifcBatch.downloaded', {
+                done: result.done.length,
+                total,
+              })
+            : translateNow('ifcBatch.nothingExported'),
         );
       } else if (result.done.length === 0) {
-        task.fail(`No file was exported. ${failures}`);
+        task.fail(translateNow('ifcBatch.noFileExported', { failures }));
       } else if (result.failed.length > 0) {
         task.warn(summarize(result.done.length, total, failures));
       } else {
-        const megabytes = (result.bytes / 1024 / 1024).toFixed(1);
-        task.finish(`${result.done.length} files, ${megabytes} MB`);
+        const megabytes = formatFixed(
+          result.bytes / 1024 / 1024,
+          1,
+          readSettings().language,
+        );
+        task.finish(
+          translateNow('ifcBatch.finished', {
+            count: result.done.length,
+            mb: megabytes,
+          }),
+        );
       }
     })
     .catch((error: unknown) => {

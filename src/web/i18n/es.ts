@@ -8,7 +8,6 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'topbar.expandTree': 'Expandir el árbol de documentos',
   'topbar.collapseTree': 'Contraer el árbol de documentos',
   'topbar.sessionUnavailable': 'Sesión no disponible',
-  'topbar.showInDocuments': 'Mostrar en Documentos',
   'help.shortcuts': 'Atajos de teclado',
   'help.docs': 'Documentación',
   'help.opensInNewTab': 'Se abre en una pestaña nueva',
@@ -594,7 +593,6 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'command.group.workspaces': 'Espacios de trabajo',
   'command.group.tabs': 'Pestañas',
   'command.group.documents': 'Documentos',
-  'command.group.documentsLoaded': 'Documentos (carpetas cargadas)',
   'command.group.recentModels': 'Modelos recientes',
   'palette.pinnedEvicted':
     '{title} fijado. {evicted} se desfijó para mantener {limit}.',
@@ -1252,7 +1250,6 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'summaryTable.titleFor': 'Título de {property}',
   'summaryTable.property': 'Propiedad',
   'summaryTable.value': 'Valor',
-  'summaryTable.blankNote': 'sin valores en estos elementos',
   'summaryTable.blankAfter': ', sin valores en estos elementos',
   'summaryTable.headerBlank': '{title}, sin valores en estos elementos',
   'summaryTable.mixedUnits': 'Unidades mixtas: {units}',
@@ -2105,4 +2102,49 @@ export const ES: Partial<Record<CatalogKey, string>> = {
     'No se pudieron enumerar las propiedades de este modelo.',
   'measure.note':
     'Las mediciones no se guardan con la pestaña, un punto de vista ni un enlace para compartir. Las unidades y la precisión siguen los ajustes propios de la herramienta Medir.',
+  'error.generic': 'Algo salió mal. Inténtalo de nuevo.',
+  'error.sessionExpired':
+    'Tu sesión ha caducado. Inicia sesión de nuevo para continuar.',
+  'error.forbidden': 'Tu cuenta no tiene acceso a esto.',
+  'error.notFound': 'No pudimos encontrarlo. Puede que se haya movido.',
+  'error.tooManyRequests':
+    'Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.',
+  'error.serviceProblem':
+    'El servicio tuvo un problema. Inténtalo de nuevo en un momento.',
+  'error.network':
+    'No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.',
+  'model.untitled': 'Modelo sin título',
+  'docTree.filterResults': 'Resultados del filtro',
+  'deepSearch.warningBoth': '{first}. {second}',
+  'paint.undone': 'Se deshizo la última pintura',
+  'paint.redone': 'Se rehizo la pintura',
+  'paint.nothingToUndo': 'Nada que deshacer',
+  'paint.nothingToRedo': 'Nada que rehacer',
+  'chart.paletteDefault': 'Predeterminada',
+  'chart.paletteOkabeIto': 'Okabe–Ito (apta para daltonismo)',
+  'chart.paletteViridis': 'Viridis (apta para daltonismo)',
+  'chart.paletteContrast': 'Alto contraste',
+  'ifcBatch.taskLabel': 'Exportando lote IFC',
+  'ifcBatch.cancelledLabel': 'Lote IFC cancelado',
+  'ifcBatch.alreadyRunning': 'Ya hay un lote en curso. Espera a que termine.',
+  'ifcBatch.progress': 'Exportando IFC {index} de {total}: {name}, {phase}',
+  'ifcBatch.summary': 'Exportados {done} de {total}. Con error: {failures}',
+  'ifcBatch.downloaded': 'Descargados {done} de {total}',
+  'ifcBatch.nothingExported': 'No se exportó nada',
+  'ifcBatch.noFileExported': 'No se exportó ningún archivo. {failures}',
+  'ifcBatch.tooMany_one':
+    'Un lote admite hasta {count} modelo. Elige menos versiones.',
+  'ifcBatch.tooMany_many':
+    'Un lote admite hasta {count} de modelos. Elige menos versiones.',
+  'ifcBatch.tooMany_other':
+    'Un lote admite hasta {count} modelos. Elige menos versiones.',
+  'ifcBatch.confirm_one':
+    '¿Exportar {count} modelo a IFC? Puede tardar un rato.',
+  'ifcBatch.confirm_many':
+    '¿Exportar {count} de modelos a IFC? Puede tardar un rato.',
+  'ifcBatch.confirm_other':
+    '¿Exportar {count} modelos a IFC? Puede tardar un rato.',
+  'ifcBatch.finished_one': '{count} archivo, {mb} MB',
+  'ifcBatch.finished_many': '{count} de archivos, {mb} MB',
+  'ifcBatch.finished_other': '{count} archivos, {mb} MB',
 };

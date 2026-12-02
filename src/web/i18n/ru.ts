@@ -8,7 +8,6 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'topbar.expandTree': 'Развернуть дерево документов',
   'topbar.collapseTree': 'Свернуть дерево документов',
   'topbar.sessionUnavailable': 'Сеанс недоступен',
-  'topbar.showInDocuments': 'Показать в документах',
   'help.shortcuts': 'Сочетания клавиш',
   'help.opensInNewTab': 'Откроется в новой вкладке',
   'help.action': 'Действие',
@@ -525,7 +524,6 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'command.group.workspaces': 'Рабочие области',
   'command.group.tabs': 'Вкладки',
   'command.group.documents': 'Документы',
-  'command.group.documentsLoaded': 'Документы (загруженные папки)',
   'command.group.recentModels': 'Недавние модели',
   'palette.pinnedEvicted':
     'Закреплено: {title}. Открепено: {evicted}, чтобы осталось не больше {limit}.',
@@ -1258,7 +1256,6 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'summaryTable.titleFor': 'Заголовок для {property}',
   'summaryTable.property': 'Свойство',
   'summaryTable.value': 'Значение',
-  'summaryTable.blankNote': 'нет значений в этих элементах',
   'summaryTable.blankAfter': ', нет значений в этих элементах',
   'summaryTable.headerBlank': '{title}, нет значений в этих элементах',
   'summaryTable.mixedUnits': 'Смешанные единицы: {units}',
@@ -2131,4 +2128,52 @@ export const RU: Partial<Record<CatalogKey, string>> = {
     'Не удалось загрузить ни одну из {count} моделей. {error}',
   'viewerModels.noneLoaded_other':
     'Не удалось загрузить ни одну из {count} моделей. {error}',
+  'error.generic': 'Что-то пошло не так. Повторите попытку.',
+  'error.sessionExpired': 'Сеанс истёк. Войдите снова, чтобы продолжить.',
+  'error.forbidden': 'У вашей учётной записи нет доступа к этому.',
+  'error.notFound': 'Не удалось найти это. Возможно, оно перемещено.',
+  'error.tooManyRequests':
+    'Слишком много запросов. Подождите немного и повторите попытку.',
+  'error.serviceProblem': 'Сбой службы. Повторите попытку через минуту.',
+  'error.network':
+    'Не удаётся связаться с сервером. Проверьте подключение и повторите попытку.',
+  'model.untitled': 'Модель без названия',
+  'docTree.filterResults': 'Результаты фильтра',
+  'deepSearch.warningBoth': '{first}. {second}',
+  'paint.undone': 'Последняя раскраска отменена',
+  'paint.redone': 'Раскраска повторена',
+  'paint.nothingToUndo': 'Нечего отменять',
+  'paint.nothingToRedo': 'Нечего повторять',
+  'chart.paletteDefault': 'По умолчанию',
+  'chart.paletteOkabeIto': 'Окабе—Ито (для дальтоников)',
+  'chart.paletteViridis': 'Виридис (для дальтоников)',
+  'chart.paletteContrast': 'Высокий контраст',
+  'ifcBatch.taskLabel': 'Пакетный экспорт IFC',
+  'ifcBatch.cancelledLabel': 'Пакетный экспорт IFC отменён',
+  'ifcBatch.alreadyRunning': 'Пакет уже выполняется. Дождитесь завершения.',
+  'ifcBatch.progress': 'Экспорт IFC {index} из {total}: {name}, {phase}',
+  'ifcBatch.summary': 'Экспортировано {done} из {total}. Ошибки: {failures}',
+  'ifcBatch.downloaded': 'Скачано {done} из {total}',
+  'ifcBatch.nothingExported': 'Ничего не экспортировано',
+  'ifcBatch.noFileExported': 'Ни один файл не экспортирован. {failures}',
+  'ifcBatch.tooMany_one':
+    'В пакете может быть не более {count} модели. Выберите меньше версий.',
+  'ifcBatch.tooMany_few':
+    'В пакете может быть не более {count} модели. Выберите меньше версий.',
+  'ifcBatch.tooMany_many':
+    'В пакете может быть не более {count} моделей. Выберите меньше версий.',
+  'ifcBatch.tooMany_other':
+    'В пакете может быть не более {count} модели. Выберите меньше версий.',
+  'ifcBatch.confirm_one':
+    'Экспортировать {count} модель в IFC? Это может занять некоторое время.',
+  'ifcBatch.confirm_few':
+    'Экспортировать {count} модели в IFC? Это может занять некоторое время.',
+  'ifcBatch.confirm_many':
+    'Экспортировать {count} моделей в IFC? Это может занять некоторое время.',
+  'ifcBatch.confirm_other':
+    'Экспортировать {count} модели в IFC? Это может занять некоторое время.',
+  'ifcBatch.finished_one': '{count} файл, {mb} МБ',
+  'ifcBatch.finished_few': '{count} файла, {mb} МБ',
+  'ifcBatch.finished_many': '{count} файлов, {mb} МБ',
+  'ifcBatch.finished_other': '{count} файла, {mb} МБ',
 };

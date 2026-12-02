@@ -568,7 +568,7 @@ export function ViewerPane({
               className="bsh-viewer-models__notice-dismiss"
               onClick={() => setSetNotice(null)}
             >
-              Dismiss
+              {t('ui.dismiss')}
             </button>
           </div>
         ) : null}

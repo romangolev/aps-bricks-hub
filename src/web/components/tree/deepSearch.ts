@@ -49,7 +49,11 @@ export function warningText(result: CrawlResult): string | null {
       translateNow('deepSearch.foldersFailed', { count: result.failed }),
     );
   }
-  return parts.length > 0 ? parts.join('. ') : null;
+  const [first, second] = parts;
+  if (first === undefined) return null;
+  return second === undefined
+    ? first
+    : translateNow('deepSearch.warningBoth', { first, second });
 }
 
 export function createDeepSearch({

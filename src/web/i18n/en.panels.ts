@@ -590,4 +590,30 @@ export const EN_PANELS = {
     'None of the {count} models could be loaded. {error}',
   'viewer.snapshotTimedOut': 'The snapshot timed out',
   'viewer.snapshotUnsupported': 'The viewer cannot take a snapshot',
+  'paint.undone': 'Undid the last paint',
+  'paint.redone': 'Redid the paint',
+  'paint.nothingToUndo': 'Nothing to undo',
+  'paint.nothingToRedo': 'Nothing to redo',
+  'chart.paletteDefault': 'Default',
+  'chart.paletteOkabeIto': 'Okabe–Ito (colour-blind safe)',
+  'chart.paletteViridis': 'Viridis (colour-blind safe)',
+  'chart.paletteContrast': 'High contrast',
+  'ifcBatch.taskLabel': 'Exporting IFC batch',
+  'ifcBatch.cancelledLabel': 'IFC batch cancelled',
+  'ifcBatch.alreadyRunning':
+    'A batch is already running. Wait for it to finish.',
+  'ifcBatch.progress': 'Exporting IFC {index} of {total}: {name}, {phase}',
+  'ifcBatch.summary': 'Exported {done} of {total}. Failed: {failures}',
+  'ifcBatch.downloaded': 'Downloaded {done} of {total}',
+  'ifcBatch.nothingExported': 'Nothing was exported',
+  'ifcBatch.noFileExported': 'No file was exported. {failures}',
+  'ifcBatch.tooMany_one':
+    'A batch holds up to {count} model. Select fewer versions.',
+  'ifcBatch.tooMany_other':
+    'A batch holds up to {count} models. Select fewer versions.',
+  'ifcBatch.confirm_one': 'Export {count} model to IFC? This can take a while.',
+  'ifcBatch.confirm_other':
+    'Export {count} models to IFC? This can take a while.',
+  'ifcBatch.finished_one': '{count} file, {mb} MB',
+  'ifcBatch.finished_other': '{count} files, {mb} MB',
 } as const;
