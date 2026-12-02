@@ -6,7 +6,7 @@ export const SETTINGS_VERSION = 4;
 
 export type Density = 'comfortable' | 'compact';
 export type TextSize = 100 | 112 | 125;
-export type Language = 'en' | 'ru';
+export type Language = 'en' | 'ru' | 'es' | 'de';
 export type Units = 'metric' | 'imperial';
 
 export interface Settings {
@@ -24,7 +24,7 @@ export interface Settings {
 
 export const DENSITIES: readonly Density[] = ['comfortable', 'compact'];
 export const TEXT_SIZES: readonly TextSize[] = [100, 112, 125];
-export const LANGUAGES: readonly Language[] = ['en', 'ru'];
+export const LANGUAGES: readonly Language[] = ['en', 'ru', 'es', 'de'];
 export const UNITS: readonly Units[] = ['metric', 'imperial'];
 
 export const DEFAULT_SETTINGS: Settings = {

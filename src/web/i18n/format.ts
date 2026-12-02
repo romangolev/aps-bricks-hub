@@ -1,6 +1,11 @@
 import type { Language } from '../settings/settings.js';
 
-const LOCALES: Record<Language, string> = { en: 'en-US', ru: 'ru-RU' };
+const LOCALES: Record<Language, string> = {
+  en: 'en-US',
+  ru: 'ru-RU',
+  es: 'es-ES',
+  de: 'de-DE',
+};
 
 export function localeOf(language: Language): string {
   return LOCALES[language];

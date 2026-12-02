@@ -54,6 +54,8 @@ const THEME_LABELS: Record<ThemePreference, MessageId> = {
 const LANGUAGE_LABELS: Record<Language, string> = {
   en: 'English',
   ru: 'Русский',
+  es: 'Español',
+  de: 'Deutsch',
 };
 
 const UNITS_LABELS: Record<Units, MessageId> = {

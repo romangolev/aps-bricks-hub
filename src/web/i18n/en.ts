@@ -1,4 +1,9 @@
+import { EN_PANELS } from './en.panels.js';
+import { EN_SHELL } from './en.shell.js';
+
 export const EN = {
+  ...EN_SHELL,
+  ...EN_PANELS,
   'topbar.settings': 'Settings',
   'topbar.help': 'Help',
   'topbar.signIn': 'Sign in',
