@@ -439,7 +439,7 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'paneSettings.tree.actionRowMenu': 'Zeilenmenü öffnen',
   'viewState.action':
     'Die Datei in Revit oder Navisworks öffnen und eine 3D-Ansicht veröffentlichen oder neu übersetzen.',
-  'viewState.ready.label': 'Anzeigbar',
+  'viewState.ready.label': 'Bereit',
   'viewState.ready.reason': 'Diese Version hat eine 3D- oder 2D-Ansicht.',
   'viewState.unknown.label': 'Ungeprüft',
   'viewState.unknown.reason':
