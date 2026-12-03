@@ -56,7 +56,7 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'settings.breadcrumbFile': 'Nur Dateiname',
   'settings.breadcrumbOff': 'Aus',
   'settings.density': 'Oberflächendichte',
-  'settings.densityComfortable': 'Komfortabel',
+  'settings.densityComfortable': 'Standard',
   'settings.densityCompact': 'Kompakt',
   'settings.densityHint':
     'Kompakt verringert Abstände, Zeilen, Steuerelemente und Andockbereich-Tabs.',

@@ -58,7 +58,7 @@ export const EN = {
   'settings.breadcrumbFile': 'File name only',
   'settings.breadcrumbOff': 'Off',
   'settings.density': 'Interface density',
-  'settings.densityComfortable': 'Comfortable',
+  'settings.densityComfortable': 'Standard',
   'settings.densityCompact': 'Compact',
   'settings.densityHint':
     'Compact tightens gutters, rows, controls and dock tabs.',
