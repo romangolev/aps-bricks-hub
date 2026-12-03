@@ -56,6 +56,7 @@ describe('storage keys', () => {
         dashboardAction: 'bsh.dashboard.action.v1',
         dashboardView: 'bsh.dashboard.view.v1',
         saved: 'bsh.saved.v1',
+        setupGuideSeen: 'bsh.setup.guide.seen.v1',
         recentCommands: 'bsh.commands.recent.v1',
         layoutInstances: 'bsh.layout.instances.v1',
         workspaces: 'bsh.workspaces.v1',

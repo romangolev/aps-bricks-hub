@@ -1016,14 +1016,44 @@ export const DE: Partial<Record<CatalogKey, string>> = {
     'Die Eigenschaften dieses Modells konnten nicht aufgelistet werden.',
   'propertyPicker.noMatch': 'Keine passenden Eigenschaften.',
   'propertyPicker.more': '{num} weitere, Suche eingrenzen',
+  'setup.open': 'Einrichtungsanleitung',
+  'setup.title': 'Erste Schritte',
+  'setup.intro':
+    'Deine persönlichen Dateien funktionieren sofort. Team-Hubs in ACC, BIM 360 oder Forma brauchen einmalig einen Schritt von einem Kontoadministrator.',
+  'setup.signedInTitle': 'Mit Autodesk anmelden',
+  'setup.signedInBody': 'Angemeldet als {name}.',
+  'setup.personalTitle': 'Persönlicher Hub',
+  'setup.personalBody':
+    'Modelle in deinem persönlichen Hub öffnen sich ohne Einrichtung.',
+  'setup.teamTitle': 'Team-Hubs: diese App hinzufügen',
+  'setup.teamBody':
+    'Das erledigt ein Kontoadministrator, einmal pro Konto. Gib ihm diese Client ID.',
+  'setup.illustration':
+    'Skizze der Seite Custom Integrations mit drei nummerierten Stellen: der Menüeintrag Custom Integrations, die Schaltfläche Add custom integration und das Feld Client ID.',
+  'setup.legend1':
+    'Öffne Account Admin, dann Settings, dann Custom Integrations. In Forma: Hub Admin, Settings, Custom Integrations.',
+  'setup.legend2': 'Wähle Add custom integration.',
+  'setup.legend3':
+    'Füge die Client ID von oben ein, ergänze Name und Beschreibung und speichere.',
+  'setup.adminOnly':
+    'Das kann nur ein Kontoadministrator tun. Falls du das nicht bist, sende ihm diese Seite. Änderungen können einige Minuten dauern, und die Integration muss in derselben Region wie dein Konto liegen.',
+  'setup.checkTitle': 'Zugriff prüfen',
+  'setup.checkBody':
+    'Sobald der Administrator die App hinzugefügt hat, prüfe erneut.',
+  'setup.result.teamHubs': 'Team-Hubs gefunden. Du bist startklar.',
+  'setup.result.personalOnly':
+    'Bisher ist nur dein persönlicher Hub verfügbar.',
+  'setup.result.empty': 'Für dein Konto wurde noch kein Hub gefunden.',
+  'setup.result.notProvisioned':
+    'Die App ist noch nicht zu deinem Konto hinzugefügt.',
+  'setup.result.failed': 'Prüfung fehlgeschlagen. Versuche es erneut.',
   'noHubs.copy': 'Kopieren',
   'noHubs.copied': 'Kopiert',
   'noHubs.copyFailed':
     'Kopieren fehlgeschlagen. {field} markieren und von Hand kopieren.',
   'noHubs.clientId': 'Client-ID',
-  'noHubs.callbackUrl': 'Callback-URL',
   'noHubs.adminStep':
-    'Ein Hub-Administrator hat diese App unter Custom Integrations hinzugefügt, mit der Client-ID und der Callback-URL unten. In Forma Hub Admin ist das Settings, Custom Integrations. In ACC und BIM 360 ist es Account Admin, Settings, Custom Integrations.',
+    'Ein Hub-Administrator hat diese App unter Custom Integrations hinzugefügt, mit der Client-ID unten. In Forma Hub Admin ist das Settings, Custom Integrations. In ACC und BIM 360 ist es Account Admin, Settings, Custom Integrations.',
   'noHubs.title': 'Noch keine Projekte vorhanden',
   'noHubs.intro':
     'Projekte erscheinen hier, sobald zwei Bedingungen erfüllt sind.',

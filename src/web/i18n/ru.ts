@@ -1044,14 +1044,40 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'propertyPicker.error': 'Не удалось получить список свойств этой модели.',
   'propertyPicker.noMatch': 'Нет подходящих свойств.',
   'propertyPicker.more': 'Ещё {num}, уточните поиск',
+  'setup.open': 'Руководство по настройке',
+  'setup.title': 'Начало работы',
+  'setup.intro':
+    'Личные файлы работают сразу. Командным хабам в ACC, BIM 360 или Forma нужен один шаг от администратора аккаунта.',
+  'setup.signedInTitle': 'Войдите через Autodesk',
+  'setup.signedInBody': 'Вы вошли как {name}.',
+  'setup.personalTitle': 'Личный хаб',
+  'setup.personalBody': 'Модели из личного хаба открываются без настройки.',
+  'setup.teamTitle': 'Командные хабы: добавьте это приложение',
+  'setup.teamBody':
+    'Подключение выполняет администратор аккаунта, один раз для аккаунта. Передайте ему этот Client ID.',
+  'setup.illustration':
+    'Схема страницы Custom Integrations с тремя отметками: пункт меню Custom Integrations, кнопка Add custom integration и поле Client ID.',
+  'setup.legend1':
+    'Откройте Account Admin, затем Settings, затем Custom Integrations. В Forma: Hub Admin, Settings, Custom Integrations.',
+  'setup.legend2': 'Выберите Add custom integration.',
+  'setup.legend3':
+    'Вставьте Client ID выше, добавьте название и описание и сохраните.',
+  'setup.adminOnly':
+    'Это может сделать только администратор аккаунта. Если это не вы, отправьте ему эту страницу. Изменения могут применяться несколько минут, а интеграция должна быть в том же регионе, что и ваш аккаунт.',
+  'setup.checkTitle': 'Проверьте доступ',
+  'setup.checkBody': 'Когда администратор добавит приложение, проверьте снова.',
+  'setup.result.teamHubs': 'Командные хабы найдены. Всё готово.',
+  'setup.result.personalOnly': 'Пока доступен только ваш личный хаб.',
+  'setup.result.empty': 'Для вашего аккаунта пока не найдено ни одного хаба.',
+  'setup.result.notProvisioned': 'Приложение ещё не добавлено в ваш аккаунт.',
+  'setup.result.failed': 'Не удалось проверить. Повторите попытку.',
   'noHubs.copy': 'Копировать',
   'noHubs.copied': 'Скопировано',
   'noHubs.copyFailed':
     'Не удалось скопировать. Выделите {field} и скопируйте вручную.',
   'noHubs.clientId': 'Client ID',
-  'noHubs.callbackUrl': 'Callback URL',
   'noHubs.adminStep':
-    'Администратор хаба добавил это приложение в разделе «Custom Integrations», используя приведённые ниже Client ID и Callback URL. В Forma Hub Admin это Settings, Custom Integrations. В ACC и BIM 360 это Account Admin, Settings, Custom Integrations.',
+    'Администратор хаба добавил это приложение в разделе «Custom Integrations», используя приведённые ниже Client ID. В Forma Hub Admin это Settings, Custom Integrations. В ACC и BIM 360 это Account Admin, Settings, Custom Integrations.',
   'noHubs.title': 'Проектов для показа пока нет',
   'noHubs.intro': 'Проекты появятся здесь, когда выполнятся два условия.',
   'noHubs.memberStep': 'Вы участник проекта в этом хабе с доступом к Files.',

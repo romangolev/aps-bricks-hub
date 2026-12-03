@@ -838,14 +838,40 @@ export const EN_SHELL = {
   'propertyPicker.error': "We could not list this model's properties.",
   'propertyPicker.noMatch': 'No properties match.',
   'propertyPicker.more': '{num} more, refine the search',
+  'setup.open': 'Setup guide',
+  'setup.title': 'Get started',
+  'setup.intro':
+    'Your personal files work right away. Team hubs in ACC, BIM 360 or Forma need a one-time step by an account admin.',
+  'setup.signedInTitle': 'Sign in with Autodesk',
+  'setup.signedInBody': 'Signed in as {name}.',
+  'setup.personalTitle': 'Personal hub',
+  'setup.personalBody': 'Models in your personal hub open without any setup.',
+  'setup.teamTitle': 'Team hubs: add this app',
+  'setup.teamBody':
+    'Provisioning is done by an account admin, once per account. Give them this Client ID.',
+  'setup.illustration':
+    'Sketch of the Custom Integrations page with three numbered spots: the Custom Integrations menu entry, the Add custom integration button and the Client ID field.',
+  'setup.legend1':
+    'Open Account Admin, then Settings, then Custom Integrations. In Forma it is Hub Admin, Settings, Custom Integrations.',
+  'setup.legend2': 'Choose Add custom integration.',
+  'setup.legend3':
+    'Paste the Client ID above, add a name and a description, then save.',
+  'setup.adminOnly':
+    'Only an account admin can do this. If that is not you, send them this page. Changes can take a few minutes, and the integration must be in the same region as your account.',
+  'setup.checkTitle': 'Check access',
+  'setup.checkBody': 'Once the admin has added the app, check again.',
+  'setup.result.teamHubs': 'Team hubs found. You are ready.',
+  'setup.result.personalOnly': 'Only your personal hub is available so far.',
+  'setup.result.empty': 'No hubs found for your account yet.',
+  'setup.result.notProvisioned': 'The app is not added to your account yet.',
+  'setup.result.failed': 'Could not check. Try again.',
   'noHubs.copy': 'Copy',
   'noHubs.copied': 'Copied',
   'noHubs.copyFailed':
     'Could not copy. Select the {field} and copy it by hand.',
   'noHubs.clientId': 'Client ID',
-  'noHubs.callbackUrl': 'Callback URL',
   'noHubs.adminStep':
-    'A hub admin has added this app under Custom Integrations, using the Client ID and Callback URL below. In Forma Hub Admin this is Settings, Custom Integrations. In ACC and BIM 360 it is Account Admin, Settings, Custom Integrations.',
+    'A hub admin has added this app under Custom Integrations, using the Client ID below. In Forma Hub Admin this is Settings, Custom Integrations. In ACC and BIM 360 it is Account Admin, Settings, Custom Integrations.',
   'noHubs.title': 'No projects to show yet',
   'noHubs.intro': 'Projects show up here once two things are true.',
   'noHubs.memberStep':

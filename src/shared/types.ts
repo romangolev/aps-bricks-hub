@@ -33,7 +33,6 @@ export interface SessionUser {
   name: string;
   picture: string | null;
   appClientId?: string;
-  appCallbackUrl?: string;
   expiresAt?: number;
   expiresInMs?: number;
 }

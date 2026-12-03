@@ -4,6 +4,7 @@ import '@fontsource-variable/inter';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/shell.css';
+import './styles/setup-guide.css';
 import './styles/tree.css';
 import './styles/landing.css';
 import './styles/model.css';

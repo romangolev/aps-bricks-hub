@@ -22,6 +22,11 @@ export function HelpMenu({ extra = () => [] }: { extra?: () => MenuEntry[] }) {
           onSelect: () => modal.open('help.shortcuts'),
         },
         {
+          id: 'help-setup',
+          label: t('setup.open'),
+          onSelect: () => modal.open('setup.guide'),
+        },
+        {
           id: 'help-docs',
           label: t('help.docs'),
           description: t('help.opensInNewTab'),
