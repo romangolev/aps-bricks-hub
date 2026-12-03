@@ -1,4 +1,5 @@
 import { Icon } from '../components/icons.js';
+import { useT } from '../i18n/i18n.js';
 import {
   Dialog,
   DialogBody,
@@ -17,6 +18,7 @@ export interface ModalHostProps {
 }
 
 export function ModalHost({ definition, back, onClose }: ModalHostProps) {
+  useT();
   const { Body } = definition;
 
   return (

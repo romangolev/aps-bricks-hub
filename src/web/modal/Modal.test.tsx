@@ -1,5 +1,6 @@
 import { StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { useSettings } from '../settings/SettingsContext.js';
 import { act, fireEvent, render, screen } from '../test/render.js';
 import { ModalProvider, useModal } from './index.js';
 import type { ModalDefinition } from './types.js';
@@ -171,5 +172,36 @@ describe('ModalProvider', () => {
 
   it('throws when used outside the provider', () => {
     expect(() => render(<Trigger id="demo" />)).toThrow();
+  });
+});
+
+describe('ModalHost language', () => {
+  it('reads the title again when the language changes', () => {
+    const reads = vi.fn();
+    const localized: ModalDefinition = {
+      id: 'localized',
+      get title() {
+        reads();
+        return 'Title';
+      },
+      size: 'sm',
+      Body: () => {
+        const { setSetting } = useSettings();
+        return (
+          <button type="button" onClick={() => setSetting('language', 'ru')}>
+            Switch
+          </button>
+        );
+      },
+    };
+    render(
+      <ModalProvider definitions={[localized]}>
+        <Trigger id="localized" />
+      </ModalProvider>,
+    );
+    fireEvent.click(screen.getByText('Open localized'));
+    const before = reads.mock.calls.length;
+    fireEvent.click(screen.getByText('Switch'));
+    expect(reads.mock.calls.length).toBeGreaterThan(before);
   });
 });
