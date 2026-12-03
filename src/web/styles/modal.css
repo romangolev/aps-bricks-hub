@@ -129,7 +129,6 @@
 .settings__shortcuts td:last-child {
   padding-inline-end: 0;
   text-align: end;
-  white-space: nowrap;
 }
 
 .settings__shortcuts :is([data-slot="button"], [data-slot="toggle-button"]) {
