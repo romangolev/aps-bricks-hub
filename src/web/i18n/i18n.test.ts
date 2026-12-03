@@ -44,14 +44,15 @@ describe('plurals', () => {
     expect(r(5)).toBe('5 элементов');
     expect(r(21)).toBe('21 элемент');
     expect(r(11)).toBe('11 элементов');
-    expect(r(1.5)).toBe('1.5 элемента');
+    expect(r(1.5)).toBe('1,5 элемента');
+    expect(r(12345)).toBe('12\u00a0345 элементов');
   });
 
   it('picks Spanish one, many and other', () => {
     const t = (count: number) =>
       translate('es', 'documents.elements', { count });
     expect(t(1)).toBe('1 elemento');
-    expect(t(1000000)).toBe('1000000 de elementos');
+    expect(t(1000000)).toBe('1.000.000 de elementos');
     expect(t(2)).toBe('2 elementos');
   });
 
@@ -74,5 +75,16 @@ describe('plurals', () => {
   it('does not accept unknown ids', () => {
     // @ts-expect-error unknown id
     translate('en', 'documents.nope', { count: 1 });
+  });
+});
+
+describe('plural counts', () => {
+  it('formats the count for the language', () => {
+    expect(translate('en', 'documents.elements', { count: 12345 })).toBe(
+      '12,345 elements',
+    );
+    expect(translate('de', 'documents.elements', { count: 12345 })).toBe(
+      '12.345 Elemente',
+    );
   });
 });

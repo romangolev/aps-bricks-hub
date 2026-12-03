@@ -2081,6 +2081,35 @@ export const ES: Partial<Record<CatalogKey, string>> = {
     'Esta versión ya está abierta en este visor.',
   'viewerModels.farApart':
     'Algunos modelos están muy separados en el espacio del modelo (unos {km} km). Se muestran en sus posiciones reales.',
+  'viewerModels.tabLimitFull_one':
+    'Un visor carga hasta {max} modelos. Ya hay {count} modelo cargado. Cierra un modelo para abrir otro.',
+  'viewerModels.tabLimitRoom_one':
+    'Un visor carga hasta {max} modelos. Ya hay {count} modelo cargado. Selecciona {room} o menos para abrirlos como pestañas.',
+  'viewerModels.tabLimitFull_many':
+    'Un visor carga hasta {max} modelos. Ya hay {count} de modelos cargados. Cierra un modelo para abrir otro.',
+  'viewerModels.tabLimitRoom_many':
+    'Un visor carga hasta {max} modelos. Ya hay {count} de modelos cargados. Selecciona {room} o menos para abrirlos como pestañas.',
+  'viewerModels.tabLimitFull_other':
+    'Un visor carga hasta {max} modelos. Ya hay {count} modelos cargados. Cierra un modelo para abrir otro.',
+  'viewerModels.tabLimitRoom_other':
+    'Un visor carga hasta {max} modelos. Ya hay {count} modelos cargados. Selecciona {room} o menos para abrirlos como pestañas.',
+  'viewerModels.tabLimitEmpty':
+    'Un visor carga hasta {max} modelos. Selecciona {room} o menos para abrirlos como pestañas.',
+  'viewerModels.leftOutTabs_one':
+    'Se abrieron {admitted} de {total} modelos. {count} modelo quedó fuera: las pestañas admiten {cap}.',
+  'viewerModels.leftOutTabs_many':
+    'Se abrieron {admitted} de {total} modelos. {count} de modelos quedaron fuera: las pestañas admiten {cap}.',
+  'viewerModels.leftOutTabs_other':
+    'Se abrieron {admitted} de {total} modelos. {count} modelos quedaron fuera: las pestañas admiten {cap}.',
+  'viewerModels.leftOutCombined_one':
+    'Se abrieron {admitted} de {total} modelos. {count} modelo quedó fuera: un visor combinado admite {cap}.',
+  'viewerModels.leftOutCombined_many':
+    'Se abrieron {admitted} de {total} modelos. {count} de modelos quedaron fuera: un visor combinado admite {cap}.',
+  'viewerModels.leftOutCombined_other':
+    'Se abrieron {admitted} de {total} modelos. {count} modelos quedaron fuera: un visor combinado admite {cap}.',
+  'export.modelsStem_one': '{count} modelo',
+  'export.modelsStem_many': '{count} de modelos',
+  'export.modelsStem_other': '{count} modelos',
   'viewerModels.limitMessage':
     'Una vista combinada admite hasta {max} modelos. Quita uno para añadir otro.',
   'viewerModels.loadFailed': 'Error al cargar',

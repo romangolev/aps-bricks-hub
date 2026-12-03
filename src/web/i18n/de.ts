@@ -2052,6 +2052,26 @@ export const DE: Partial<Record<CatalogKey, string>> = {
     'Diese Version ist in diesem Viewer bereits geöffnet.',
   'viewerModels.farApart':
     'Einige Modelle liegen im Modellraum weit auseinander (etwa {km} km). Sie werden an ihren echten Positionen angezeigt.',
+  'viewerModels.tabLimitFull_one':
+    'Ein Viewer lädt bis zu {max} Modelle. {count} Modell ist bereits geladen. Ein Modell schließen, um ein weiteres zu öffnen.',
+  'viewerModels.tabLimitRoom_one':
+    'Ein Viewer lädt bis zu {max} Modelle. {count} Modell ist bereits geladen. Höchstens {room} auswählen, um sie als Tabs zu öffnen.',
+  'viewerModels.tabLimitFull_other':
+    'Ein Viewer lädt bis zu {max} Modelle. {count} Modelle sind bereits geladen. Ein Modell schließen, um ein weiteres zu öffnen.',
+  'viewerModels.tabLimitRoom_other':
+    'Ein Viewer lädt bis zu {max} Modelle. {count} Modelle sind bereits geladen. Höchstens {room} auswählen, um sie als Tabs zu öffnen.',
+  'viewerModels.tabLimitEmpty':
+    'Ein Viewer lädt bis zu {max} Modelle. Höchstens {room} auswählen, um sie als Tabs zu öffnen.',
+  'viewerModels.leftOutTabs_one':
+    '{admitted} von {total} Modellen geöffnet. {count} wurde ausgelassen: Tabs fassen {cap}.',
+  'viewerModels.leftOutTabs_other':
+    '{admitted} von {total} Modellen geöffnet. {count} wurden ausgelassen: Tabs fassen {cap}.',
+  'viewerModels.leftOutCombined_one':
+    '{admitted} von {total} Modellen geöffnet. {count} wurde ausgelassen: ein kombinierter Viewer fasst {cap}.',
+  'viewerModels.leftOutCombined_other':
+    '{admitted} von {total} Modellen geöffnet. {count} wurden ausgelassen: ein kombinierter Viewer fasst {cap}.',
+  'export.modelsStem_one': '{count} Modell',
+  'export.modelsStem_other': '{count} Modelle',
   'viewerModels.limitMessage':
     'Eine kombinierte Ansicht fasst bis zu {max} Modelle. Eines entfernen, um ein weiteres hinzuzufügen.',
   'viewerModels.loadFailed': 'Laden fehlgeschlagen',

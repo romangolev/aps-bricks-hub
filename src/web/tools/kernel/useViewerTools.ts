@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef } from 'react';
 import { COMMANDS } from '../../commands/registry.js';
 import { viewerCommands } from '../../commands/viewerCommands.js';
+import { useLanguage } from '../../i18n/i18n.js';
 import { type LayoutApi, LayoutContext } from '../../layout/layoutContext.js';
 import { type ModalApi, useModalApi } from '../../modal/modalApi.js';
 import { usePersisted } from '../../storage.js';
@@ -34,6 +35,7 @@ export function useViewerTools(
   options: ViewerToolsOptions,
 ): void {
   const { adapter, active, suffix } = options;
+  const language = useLanguage();
   const tools = registry.all();
   const live: Record<string, ToolSettings> = {};
   const signatures: unknown[] = [];
@@ -89,7 +91,7 @@ export function useViewerTools(
     const ctx = makeCtxRef.current(adapter);
     const group = registry.buildGroup(ctx, snapshot);
     return group ? adapter.registerToolGroup(group) : undefined;
-  }, [adapter, active, suffix, registry, snapshot]);
+  }, [adapter, active, suffix, registry, snapshot, language]);
 
   useEffect(() => {
     if (!adapter || !active) return;

@@ -581,6 +581,26 @@ export const EN_PANELS = {
     'This version is already open in this viewer.',
   'viewerModels.farApart':
     'Some models are far apart in model space (about {km} km). They are shown at their real positions.',
+  'viewerModels.tabLimitFull_one':
+    'A viewer loads up to {max} models. {count} model is already loaded. Close a model to open another.',
+  'viewerModels.tabLimitFull_other':
+    'A viewer loads up to {max} models. {count} models are already loaded. Close a model to open another.',
+  'viewerModels.tabLimitRoom_one':
+    'A viewer loads up to {max} models. {count} model is already loaded. Select {room} or fewer to open them as tabs.',
+  'viewerModels.tabLimitRoom_other':
+    'A viewer loads up to {max} models. {count} models are already loaded. Select {room} or fewer to open them as tabs.',
+  'viewerModels.tabLimitEmpty':
+    'A viewer loads up to {max} models. Select {room} or fewer to open them as tabs.',
+  'viewerModels.leftOutTabs_one':
+    'Opened {admitted} of {total} models. {count} was left out: tabs hold {cap}.',
+  'viewerModels.leftOutTabs_other':
+    'Opened {admitted} of {total} models. {count} were left out: tabs hold {cap}.',
+  'viewerModels.leftOutCombined_one':
+    'Opened {admitted} of {total} models. {count} was left out: a combined viewer holds {cap}.',
+  'viewerModels.leftOutCombined_other':
+    'Opened {admitted} of {total} models. {count} were left out: a combined viewer holds {cap}.',
+  'export.modelsStem_one': '{count} model',
+  'export.modelsStem_other': '{count} models',
   'viewerModels.limitMessage':
     'A combined view holds up to {max} models. Remove one to add another.',
   'viewerModels.loadFailed': 'Load failed',

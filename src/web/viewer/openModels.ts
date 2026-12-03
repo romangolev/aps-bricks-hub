@@ -13,6 +13,7 @@ import {
   type OpenModelsState,
   type OpenModelsStore,
 } from '../api/openModels.js';
+import { translateNow } from '../i18n/i18n.js';
 import { modelLimitMessage } from './modelSet.js';
 
 export interface PickedModel {
@@ -68,23 +69,23 @@ export function loadedMembers(state: OpenModelsState): number {
 
 export function tabLimitMessage(openCount: number): string {
   const room = MAX_LOADED_MEMBERS - openCount;
-  const open =
+  const vars = { max: MAX_LOADED_MEMBERS, room, count: openCount };
+  if (room < 1) return translateNow('viewerModels.tabLimitFull', vars);
+  return translateNow(
     openCount === 0
-      ? ''
-      : `${openCount} ${openCount === 1 ? 'model is' : 'models are'} already loaded. `;
-  return room < 1
-    ? `A viewer loads up to ${MAX_LOADED_MEMBERS} models. ${open}Close a model to open another.`
-    : `A viewer loads up to ${MAX_LOADED_MEMBERS} models. ${open}Select ${room} or fewer to open them as tabs.`;
+      ? 'viewerModels.tabLimitEmpty'
+      : 'viewerModels.tabLimitRoom',
+    vars,
+  );
 }
 
 function leftOut(
+  id: 'viewerModels.leftOutTabs' | 'viewerModels.leftOutCombined',
   admitted: number,
   total: number,
-  holder: string,
   cap: number,
 ): string {
-  const left = total - admitted;
-  return `Opened ${admitted} of ${total} models. ${left} ${left === 1 ? 'was' : 'were'} left out: ${holder} ${cap}.`;
+  return translateNow(id, { admitted, total, cap, count: total - admitted });
 }
 
 function rejectAll(
@@ -117,7 +118,12 @@ function planTabs(
     skipped: rest.map((model) => ({ model, reason: 'tab-limit' as const })),
     notice:
       rest.length > 0
-        ? leftOut(head.length, models.length, 'tabs hold', MAX_LOADED_MEMBERS)
+        ? leftOut(
+            'viewerModels.leftOutTabs',
+            head.length,
+            models.length,
+            MAX_LOADED_MEMBERS,
+          )
         : null,
     closeActive: null,
   };
@@ -138,9 +144,9 @@ function planTogether(models: readonly PickedModel[], partial: boolean): Plan {
     notice:
       rest.length > 0
         ? leftOut(
+            'viewerModels.leftOutCombined',
             head.length,
             models.length,
-            'a combined viewer holds',
             MAX_COMBINED_MODELS,
           )
         : null,

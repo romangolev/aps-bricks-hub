@@ -286,8 +286,16 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
   const ownerId = user?.id;
   const ownerName = user?.name ?? '';
   const t = useT();
-  const paneFallback = (
-    <StateBlock variant="loading" compact message={t('ui.loading')} rows={3} />
+  const paneFallback = useMemo(
+    () => (
+      <StateBlock
+        variant="loading"
+        compact
+        message={t('ui.loading')}
+        rows={3}
+      />
+    ),
+    [t],
   );
   const { language } = useSettings().settings;
   const lifecycleRef = useRef<PaneLifecycle | null>(null);
@@ -737,25 +745,28 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
     };
   }, [api, modelStore, lifecycle]);
 
-  const renderPane = useCallback((id: PanelId) => {
-    const parsed = parsePanelId(id);
-    if (!parsed) return null;
-    const pane = paneById(parsed.kind);
-    if (parsed.instance && pane.instances) {
-      const Instance = pane.instances.component;
-      return (
+  const renderPane = useCallback(
+    (id: PanelId) => {
+      const parsed = parsePanelId(id);
+      if (!parsed) return null;
+      const pane = paneById(parsed.kind);
+      if (parsed.instance && pane.instances) {
+        const Instance = pane.instances.component;
+        return (
+          <Suspense fallback={paneFallback}>
+            <Instance instance={parsed.instance} />
+          </Suspense>
+        );
+      }
+      const Component = pane.component;
+      return Component ? (
         <Suspense fallback={paneFallback}>
-          <Instance instance={parsed.instance} />
+          <Component />
         </Suspense>
-      );
-    }
-    const Component = pane.component;
-    return Component ? (
-      <Suspense fallback={paneFallback}>
-        <Component />
-      </Suspense>
-    ) : null;
-  }, []);
+      ) : null;
+    },
+    [paneFallback],
+  );
 
   const helpExtra = useCallback(
     (): MenuEntry[] =>

@@ -2101,6 +2101,44 @@ export const RU: Partial<Record<CatalogKey, string>> = {
     'Эта версия уже открыта в этом просмотрщике.',
   'viewerModels.farApart':
     'Некоторые модели находятся далеко друг от друга в пространстве модели (около {km} км). Они показаны в реальных положениях.',
+  'viewerModels.tabLimitFull_one':
+    'Просмотрщик загружает до {max} моделей. {count} модель уже загружена. Закройте модель, чтобы открыть другую.',
+  'viewerModels.tabLimitFull_few':
+    'Просмотрщик загружает до {max} моделей. {count} модели уже загружены. Закройте модель, чтобы открыть другую.',
+  'viewerModels.tabLimitFull_many':
+    'Просмотрщик загружает до {max} моделей. {count} моделей уже загружено. Закройте модель, чтобы открыть другую.',
+  'viewerModels.tabLimitFull_other':
+    'Просмотрщик загружает до {max} моделей. {count} модели уже загружено. Закройте модель, чтобы открыть другую.',
+  'viewerModels.tabLimitRoom_one':
+    'Просмотрщик загружает до {max} моделей. {count} модель уже загружена. Выберите не более {room}, чтобы открыть их во вкладках.',
+  'viewerModels.tabLimitRoom_few':
+    'Просмотрщик загружает до {max} моделей. {count} модели уже загружены. Выберите не более {room}, чтобы открыть их во вкладках.',
+  'viewerModels.tabLimitRoom_many':
+    'Просмотрщик загружает до {max} моделей. {count} моделей уже загружено. Выберите не более {room}, чтобы открыть их во вкладках.',
+  'viewerModels.tabLimitRoom_other':
+    'Просмотрщик загружает до {max} моделей. {count} модели уже загружено. Выберите не более {room}, чтобы открыть их во вкладках.',
+  'viewerModels.tabLimitEmpty':
+    'Просмотрщик загружает до {max} моделей. Выберите не более {room}, чтобы открыть их во вкладках.',
+  'viewerModels.leftOutTabs_one':
+    'Открыто {admitted} из {total} моделей. Не поместилась {count} модель: во вкладках помещается {cap}.',
+  'viewerModels.leftOutTabs_few':
+    'Открыто {admitted} из {total} моделей. Не поместились {count} модели: во вкладках помещается {cap}.',
+  'viewerModels.leftOutTabs_many':
+    'Открыто {admitted} из {total} моделей. Не поместились {count} моделей: во вкладках помещается {cap}.',
+  'viewerModels.leftOutTabs_other':
+    'Открыто {admitted} из {total} моделей. Не поместились {count} модели: во вкладках помещается {cap}.',
+  'viewerModels.leftOutCombined_one':
+    'Открыто {admitted} из {total} моделей. Не поместилась {count} модель: в объединённом просмотрщике помещается {cap}.',
+  'viewerModels.leftOutCombined_few':
+    'Открыто {admitted} из {total} моделей. Не поместились {count} модели: в объединённом просмотрщике помещается {cap}.',
+  'viewerModels.leftOutCombined_many':
+    'Открыто {admitted} из {total} моделей. Не поместились {count} моделей: в объединённом просмотрщике помещается {cap}.',
+  'viewerModels.leftOutCombined_other':
+    'Открыто {admitted} из {total} моделей. Не поместились {count} модели: в объединённом просмотрщике помещается {cap}.',
+  'export.modelsStem_one': '{count} модель',
+  'export.modelsStem_few': '{count} модели',
+  'export.modelsStem_many': '{count} моделей',
+  'export.modelsStem_other': '{count} модели',
   'viewerModels.limitMessage':
     'В объединённом виде помещается до {max} моделей. Удалите одну, чтобы добавить другую.',
   'viewerModels.loadFailed': 'Ошибка загрузки',

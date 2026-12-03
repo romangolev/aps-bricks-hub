@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PropertyRow } from '../../shared/types.js';
-import { translateNow } from '../i18n/i18n.js';
+import { translateNow, useLanguage } from '../i18n/i18n.js';
 import {
   ALL_MODELS,
   type ModelScope,
@@ -293,7 +293,8 @@ export function useScopedRows(
   }, []);
 
   const [inner, setInner] = useState<ModelScope>(ALL_MODELS);
-  const options = useMemo(() => modelScopeOptions(all), [all]);
+  const language = useLanguage();
+  const options = useMemo(() => modelScopeOptions(all), [all, language]);
   const chosen = controlled?.value ?? inner;
   const scope = options.length > 0 ? resolveScope(chosen, all) : ALL_MODELS;
   const unavailable = useMemo(() => unavailableModels(all), [all]);

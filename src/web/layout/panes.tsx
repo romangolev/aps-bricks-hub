@@ -50,7 +50,9 @@ export function exportNameOf(
 ): string {
   return exportFileName(
     memberCount > 0
-      ? exportStem(`${memberCount + 1} models`)
+      ? exportStem(
+          translateNow('export.modelsStem', { count: memberCount + 1 }),
+        )
       : exportStem(context?.file, context?.v),
     DEFAULT_FILE_NAME,
     '-properties',
