@@ -1,4 +1,5 @@
 import { createZip, type ZipBuilder } from '../../shared/zip.js';
+import { translateNow } from '../i18n/i18n.js';
 import type { IfcSettings } from '../ifc/types.js';
 import { exportStem } from '../tools/kernel/exportKit.js';
 import { createViewerAdapter } from '../viewer/createViewerAdapter.js';
@@ -115,7 +116,7 @@ async function exportOne(
   const host = offscreenHost();
   let adapter: ViewerAdapter | undefined;
   try {
-    report('Loading model', 0);
+    report(translateNow('export.phase.loadingModel'), 0);
     adapter = await factory(host);
     const loading = adapter.load(
       item.urn,
@@ -134,18 +135,28 @@ async function exportOne(
           blob = captured;
         },
         onStatus: (s) => {
-          if (s.phase === 'reading') report('Reading model', 1);
-          if (s.phase === 'building') report('Building IFC', 2);
+          if (s.phase === 'reading') {
+            report(translateNow('export.phase.readingModel'), 1);
+          }
+          if (s.phase === 'building') {
+            report(translateNow('export.phase.buildingIfc'), 2);
+          }
         },
       });
       if (status.phase === 'done' && blob) return blob;
-      if (status.phase === 'empty') throw new Error('No elements to export');
+      if (status.phase === 'empty')
+        throw new Error(translateNow('export.noElements'));
       const message = status.phase === 'error' ? status.message : '';
       if (
         !message.includes(STILL_LOADING_MESSAGE) ||
         waited >= RETRY_LIMIT_MS
       ) {
-        throw new Error(message.replace(/^Export failed: /, '') || 'Failed');
+        const prefix = translateNow('export.failedWithReason', { reason: '' });
+        throw new Error(
+          (message.startsWith(prefix)
+            ? message.slice(prefix.length)
+            : message) || translateNow('export.failedShort'),
+        );
       }
       if (options.signal?.aborted) return null;
       await wait(RETRY_INTERVAL_MS);
@@ -198,7 +209,9 @@ export async function runIfcBatch(
       result.failed.push({
         name,
         reason:
-          error instanceof Error && error.message ? error.message : 'Failed',
+          error instanceof Error && error.message
+            ? error.message
+            : translateNow('export.failedShort'),
       });
     }
   }

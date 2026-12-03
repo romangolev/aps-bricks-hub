@@ -94,7 +94,7 @@ describe('SettingsBody', () => {
       within(screen.getByLabelText('Language') as HTMLElement)
         .getAllByRole('option')
         .map((option) => option.textContent),
-    ).toEqual(['English', 'Русский']);
+    ).toEqual(['English', 'Русский', 'Español', 'Deutsch']);
     expect(
       within(screen.getByLabelText('Units') as HTMLElement)
         .getAllByRole('option')
@@ -267,7 +267,7 @@ describe('SettingsBody', () => {
       within(screen.getByLabelText('Язык') as HTMLElement)
         .getAllByRole('option')
         .map((option) => option.textContent),
-    ).toEqual(['English', 'Русский']);
+    ).toEqual(['English', 'Русский', 'Español', 'Deutsch']);
     expect(screen.getByText('Настройки приложения')).toBeTruthy();
     section('Внешний вид');
     expect(screen.getByRole('heading', { name: 'Внешний вид' })).toBeTruthy();

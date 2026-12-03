@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { isRecord } from '../../../shared/guards.js';
 import type { Command } from '../../commands/types.js';
 import type { FormDefinition } from '../../components/SettingsForm.js';
+import { translateNow } from '../../i18n/i18n.js';
 import type { ModalDefinition } from '../../modal/types.js';
 import type { PersistedRecord } from '../../storage.js';
 import type {
@@ -38,7 +39,10 @@ export abstract class ViewerTool<S extends ToolSettings = ToolSettings> {
   abstract readonly title: string;
   abstract readonly description: string;
   abstract readonly settings: PersistedRecord<S>;
-  readonly exportTitle?: string;
+  get exportTitle(): string | undefined {
+    return undefined;
+  }
+
   readonly form?: FormDefinition<S>;
 
   abstract contribute(ctx: ToolContext, settings: S): ToolContribution;
@@ -48,8 +52,8 @@ export abstract class ViewerTool<S extends ToolSettings = ToolSettings> {
       ? [
           {
             id: `${this.id}.settings`,
-            title: `${this.title} settings`,
-            group: 'Settings',
+            title: translateNow('tools.settingsTitle', { title: this.title }),
+            group: translateNow('settings.title'),
             icon: 'settings',
             run: (host) => host.openModal(this.modalId),
           },
@@ -64,10 +68,10 @@ export abstract class ViewerTool<S extends ToolSettings = ToolSettings> {
       commands.push({
         id: `${this.id}.export`,
         title: this.exportTitle,
-        group: 'Export',
+        group: translateNow('command.group.export'),
         disabled: settings.enabled
-          ? 'Open a model first'
-          : 'Turned off in Settings',
+          ? translateNow('tools.openModelFirst')
+          : translateNow('tools.turnedOffInSettings'),
         run: () => undefined,
       });
     }
@@ -75,7 +79,7 @@ export abstract class ViewerTool<S extends ToolSettings = ToolSettings> {
       commands.push({
         id: `${this.id}.export${index ? `.${index}` : ''}`,
         title: spec.tooltip,
-        group: 'Export',
+        group: translateNow('command.group.export'),
         run: () => spec.onExport(),
       });
     });
@@ -120,7 +124,7 @@ export abstract class ViewerTool<S extends ToolSettings = ToolSettings> {
     const render = () => this.renderSettings();
     return {
       id: this.modalId,
-      title: `${this.title} settings`,
+      title: translateNow('tools.settingsTitle', { title: this.title }),
       size: 'lg',
       Body: () => <>{render()}</>,
     };

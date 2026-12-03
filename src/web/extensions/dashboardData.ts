@@ -1,4 +1,5 @@
 import type { PropertyRow } from '../../shared/types.js';
+import { lazyLabels } from '../i18n/lazyLabels.js';
 import type { ModelDbId } from '../viewer/modelSet.js';
 import { type ParsedMeasure, parseMeasure } from './measureParse.js';
 import { EMPTY_VALUE_LABEL, formatValue } from './modelSummary.js';
@@ -22,22 +23,22 @@ export const TOP_N_MAX = 100;
 
 export const AGGREGATES = ['count', 'sum', 'avg', 'min', 'max'] as const;
 export type Aggregate = (typeof AGGREGATES)[number];
-export const AGGREGATE_LABELS: Record<Aggregate, string> = {
-  count: 'Count',
-  sum: 'Sum',
-  avg: 'Average',
-  min: 'Minimum',
-  max: 'Maximum',
-};
+export const AGGREGATE_LABELS = lazyLabels<Aggregate>({
+  count: 'dashboard.aggregate.count',
+  sum: 'dashboard.aggregate.sum',
+  avg: 'dashboard.aggregate.avg',
+  min: 'dashboard.aggregate.min',
+  max: 'dashboard.aggregate.max',
+});
 
 export const CHART_TYPES = ['bar', 'hbar', 'doughnut', 'table'] as const;
 export type ChartType = (typeof CHART_TYPES)[number];
-export const CHART_TYPE_LABELS: Record<ChartType, string> = {
-  bar: 'Bar',
-  hbar: 'Horizontal bars',
-  doughnut: 'Doughnut',
-  table: 'Table',
-};
+export const CHART_TYPE_LABELS = lazyLabels<ChartType>({
+  bar: 'dashboard.chartType.bar',
+  hbar: 'dashboard.chartType.hbar',
+  doughnut: 'dashboard.chartType.doughnut',
+  table: 'dashboard.chartType.table',
+});
 
 export function sanitizeAggregate(raw: unknown): Aggregate {
   return AGGREGATES.find((aggregate) => aggregate === raw) ?? 'count';

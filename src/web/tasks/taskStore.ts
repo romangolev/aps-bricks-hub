@@ -1,3 +1,5 @@
+import type { MessageId } from '../i18n/en.js';
+import { translateNow } from '../i18n/i18n.js';
 import { notify } from './notifications.js';
 
 export type TaskState = 'running' | 'done' | 'warning' | 'failed' | 'cancelled';
@@ -105,11 +107,11 @@ export function createTaskStore(
     id: number,
     state: Exclude<TaskState, 'running'>,
     detail: string | null,
-    verb: string,
+    messageId: MessageId,
   ) => {
     const task = find(id);
     if (task?.state !== 'running') return;
-    const message = `${task.label} ${verb}`;
+    const message = translateNow(messageId, { label: task.label });
     const outcome = state !== 'cancelled' && hooks.get(id)?.notify;
     patch(
       id,
@@ -133,7 +135,7 @@ export function createTaskStore(
   const cancel = (id: number) => {
     if (find(id)?.state !== 'running') return;
     const onCancel = hooks.get(id)?.cancel;
-    settle(id, 'cancelled', null, 'cancelled');
+    settle(id, 'cancelled', null, 'tasks.outcome.cancelled');
     onCancel?.();
   };
 
@@ -186,10 +188,12 @@ export function createTaskStore(
             snapshot.announcement,
           );
         },
-        finish: (detail) => settle(id, 'done', detail ?? null, 'finished'),
+        finish: (detail) =>
+          settle(id, 'done', detail ?? null, 'tasks.outcome.finished'),
         warn: (detail) =>
-          settle(id, 'warning', detail ?? null, 'finished with warnings'),
-        fail: (error) => settle(id, 'failed', messageOf(error), 'failed'),
+          settle(id, 'warning', detail ?? null, 'tasks.outcome.warning'),
+        fail: (error) =>
+          settle(id, 'failed', messageOf(error), 'tasks.outcome.failed'),
         cancel: () => cancel(id),
         discard: () => discard(id),
       };

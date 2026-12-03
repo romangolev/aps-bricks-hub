@@ -1,6 +1,8 @@
 import { useId, useState } from 'react';
 import { ItemList, ItemRow } from '../../components/ItemList.js';
 import { SettingsField } from '../../components/SettingsForm.js';
+import type { MessageId } from '../../i18n/en.js';
+import { useT } from '../../i18n/i18n.js';
 import { ALLOWED_CLASSES, PROXY_CLASS } from '../../ifc/classTable.js';
 import { usePersisted } from '../../storage.js';
 import { Button } from '../../ui/Button.js';
@@ -79,6 +81,7 @@ function OverrideEditor({
   overrides: Record<string, string>;
   onChange: (next: Record<string, string>) => void;
 }) {
+  const t = useT();
   const headingId = useId();
   const [category, setCategory] = useState('');
   const [ifcClass, setIfcClass] = useState(PROXY_CLASS);
@@ -91,11 +94,9 @@ function OverrideEditor({
   return (
     <section className="settings__section" aria-labelledby={headingId}>
       <h3 id={headingId} className="settings__heading">
-        Class overrides
+        {t('tools.ifc.overrides')}
       </h3>
-      <p className="settings__hint">
-        Export every element of a category as another IFC class.
-      </p>
+      <p className="settings__hint">{t('tools.ifc.overridesHint')}</p>
       {Object.keys(overrides).length > 0 ? (
         <ItemList>
           {Object.entries(overrides).map(([name, target]) => (
@@ -104,19 +105,19 @@ function OverrideEditor({
               <span>{target}</span>
               <Button
                 size="small"
-                aria-label={`Remove ${name}`}
+                aria-label={t('tools.ifc.removeNamed', { name })}
                 onClick={() => {
                   const { [name]: _removed, ...rest } = overrides;
                   onChange(rest);
                 }}
               >
-                Remove
+                {t('tools.ifc.remove')}
               </Button>
             </ItemRow>
           ))}
         </ItemList>
       ) : null}
-      <SettingsField label="Category">
+      <SettingsField label={t('tools.ifc.category')}>
         {(id) => (
           <>
             <Input
@@ -128,7 +129,7 @@ function OverrideEditor({
           </>
         )}
       </SettingsField>
-      <SettingsField label="IFC class">
+      <SettingsField label={t('tools.ifc.class')}>
         {(id) => (
           <>
             <Select
@@ -146,23 +147,24 @@ function OverrideEditor({
         )}
       </SettingsField>
       <div className="settings__actions">
-        <Button onClick={add}>Add override</Button>
+        <Button onClick={add}>{t('tools.ifc.addOverride')}</Button>
       </div>
     </section>
   );
 }
 
-const TEXT_FIELDS: readonly { key: TextKey; label: string }[] = [
-  { key: 'projectName', label: 'Project name' },
-  { key: 'siteName', label: 'Site name' },
-  { key: 'buildingName', label: 'Building name' },
-  { key: 'author', label: 'Author' },
-  { key: 'organisation', label: 'Organisation' },
-  { key: 'levelProperty', label: 'Level property' },
-  { key: 'fallbackStorey', label: 'Fallback storey' },
-];
+const TEXT_FIELDS = [
+  { key: 'projectName', label: 'tools.ifc.projectName' },
+  { key: 'siteName', label: 'tools.ifc.siteName' },
+  { key: 'buildingName', label: 'tools.ifc.buildingName' },
+  { key: 'author', label: 'tools.ifc.author' },
+  { key: 'organisation', label: 'tools.ifc.organisation' },
+  { key: 'levelProperty', label: 'tools.ifc.levelProperty' },
+  { key: 'fallbackStorey', label: 'tools.ifc.fallbackStorey' },
+] as const satisfies readonly { key: TextKey; label: MessageId }[];
 
 export function IfcFields() {
+  const t = useT();
   const [ifc, setIfc] = usePersisted(IFC_SETTINGS);
   const update = (patch: Partial<IfcToolSettings>) =>
     setIfc((current) => ({ ...current, ...patch }));
@@ -170,17 +172,17 @@ export function IfcFields() {
     <>
       <section className="settings__section" aria-labelledby="settings-ifc">
         <h3 id="settings-ifc" className="settings__heading">
-          IFC file
+          {t('tools.ifc.fileHeading')}
         </h3>
         {TEXT_FIELDS.map(({ key, label }) => (
           <TextField
             key={key}
-            label={label}
+            label={t(label)}
             value={ifc[key]}
             onCommit={(value) => update({ [key]: value })}
           />
         ))}
-        <SettingsField label="Length unit">
+        <SettingsField label={t('tools.ifc.lengthUnit')}>
           {(id) => (
             <>
               <Select
@@ -192,19 +194,21 @@ export function IfcFields() {
                   })
                 }
               >
-                <SelectOption value="m">Metres</SelectOption>
-                <SelectOption value="mm">Millimetres</SelectOption>
+                <SelectOption value="m">{t('tools.ifc.metres')}</SelectOption>
+                <SelectOption value="mm">
+                  {t('tools.ifc.millimetres')}
+                </SelectOption>
               </Select>
             </>
           )}
         </SettingsField>
         <ListField
-          label="Include property groups"
+          label={t('tools.ifc.includeGroups')}
           values={ifc.psetInclude}
           onCommit={(values) => update({ psetInclude: values })}
         />
         <ListField
-          label="Exclude property groups"
+          label={t('tools.ifc.excludeGroups')}
           values={ifc.psetExclude}
           onCommit={(values) => update({ psetExclude: values })}
         />

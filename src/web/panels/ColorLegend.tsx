@@ -2,6 +2,7 @@ import { type Coloring, entryItems, legendCsv } from '../extensions/colorBy.js';
 import { saveBlob } from '../extensions/download.js';
 import { runElementAction } from '../extensions/elementActions.js';
 import { formatCount } from '../extensions/exportCommon.js';
+import { useT } from '../i18n/i18n.js';
 import { Button } from '../ui/Button.js';
 import { Checkbox } from '../ui/Checkbox.js';
 import {
@@ -23,6 +24,7 @@ export function ColorLegend({
   coloring,
   onOverride,
 }: ColorLegendProps) {
+  const t = useT();
   const hidden = useHiddenGroups(adapter);
   return (
     <div className="bsh-color-legend">
@@ -31,7 +33,7 @@ export function ColorLegend({
       ) : null}
       <ul
         className="bsh-color-legend__list"
-        aria-label={`Legend for ${coloring.title}`}
+        aria-label={t('colors.legendFor', { name: coloring.title })}
       >
         {coloring.legend.map((entry, index) => (
           <li key={entry.key} className="bsh-color-legend__row">
@@ -39,7 +41,7 @@ export function ColorLegend({
               <input
                 type="color"
                 className="bsh-color-legend__swatch"
-                aria-label={`Colour for ${entry.label}`}
+                aria-label={t('colors.colorFor', { name: entry.label })}
                 value={hexColor(entry.color)}
                 onChange={(event) => onOverride(entry.key, event.target.value)}
               />
@@ -57,12 +59,12 @@ export function ColorLegend({
               {formatCount(entry.count)}
             </span>
             <Checkbox
-              aria-label={`Show ${entry.label}`}
+              aria-label={t('colors.showGroup', { name: entry.label })}
               checked={!hidden.has(entry.key)}
               onChange={() => toggleColoringGroup(adapter, entry.key)}
             />
             <Button
-              aria-label={`Isolate ${entry.label}`}
+              aria-label={t('colors.isolateGroup', { name: entry.label })}
               onClick={() =>
                 runElementAction(
                   adapter,
@@ -71,13 +73,15 @@ export function ColorLegend({
                 )
               }
             >
-              Isolate
+              {t('colors.isolate')}
             </Button>
           </li>
         ))}
       </ul>
       <div className="bsh-color-legend__actions">
-        <Button onClick={() => clearColoring(adapter)}>Clear colours</Button>
+        <Button onClick={() => clearColoring(adapter)}>
+          {t('colors.clear')}
+        </Button>
         <Button
           onClick={() =>
             saveBlob(
@@ -88,7 +92,7 @@ export function ColorLegend({
             )
           }
         >
-          Download legend (CSV)
+          {t('colors.downloadLegend')}
         </Button>
       </div>
     </div>

@@ -48,6 +48,7 @@ import {
   summaryBlocks,
 } from '../extensions/modelSummary.js';
 import { localeOf } from '../i18n/format.js';
+import { translate, useT } from '../i18n/i18n.js';
 import { useSettings } from '../settings/SettingsContext.js';
 import type { Language } from '../settings/settings.js';
 import { COLUMN_LIMITS, useColumnResize } from './useColumnResize.js';
@@ -71,7 +72,6 @@ export const ENTRY_CAP = 500;
 
 const DEFAULT_COLUMNS: readonly SummaryColumnSpec[] = [COUNT_COLUMN];
 const NO_ROWS: readonly PropertyRow[] = [];
-const BLANK_NOTE = 'no values in these elements';
 
 function TitleInput({
   property,
@@ -84,6 +84,7 @@ function TitleInput({
   onCommit: (title: string) => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(title);
   useEffect(() => {
@@ -95,7 +96,7 @@ function TitleInput({
       ref={ref}
       type="text"
       className="bsh-table-block__input"
-      aria-label={`Title for ${property}`}
+      aria-label={t('summaryTable.titleFor', { property })}
       maxLength={MAX_TITLE_LENGTH}
       value={value}
       onChange={(event) => setValue(event.target.value)}
@@ -229,21 +230,21 @@ function sortEntries(
 const NO_ATTRS: CellAttrs = {};
 const COLUMN_DEFAULTS = { ...COLUMN_LIMITS, sortUndefined: 'last' as const };
 const NO_CELLS: readonly SummaryCell[] = [];
-const PROPERTY_COLUMN: GridColumn = {
+const propertyColumn = (language: Language): GridColumn => ({
   id: 'bsh:property',
-  header: 'Property',
+  header: translate(language, 'summaryTable.property'),
   cell: ({ row }) => (
     <span className="bsh-clamp" title={row.original.entry?.property}>
       {row.original.entry?.property}
     </span>
   ),
   meta: {
-    label: 'Property',
+    label: translate(language, 'summaryTable.property'),
     className: 'bsh-col-property',
     sortValue: (line) => line.entry?.property ?? null,
     attrs: (line) => ({ title: line.entry?.property }),
   },
-};
+});
 
 function specColumns(
   specs: readonly SummaryColumnSpec[],
@@ -265,7 +266,9 @@ function specColumns(
         text,
         title:
           cell.status === 'mixed'
-            ? `Mixed units: ${cell.units.join(', ')}`
+            ? translate(language, 'summaryTable.mixedUnits', {
+                units: cell.units.join(', '),
+              })
             : text,
         share: null,
       };
@@ -286,7 +289,9 @@ function specColumns(
           {empty ? (
             <>
               <Icon name="alert" size={12} />
-              <span className="bsh-sr-only">, {BLANK_NOTE}</span>
+              <span className="bsh-sr-only">
+                {translate(language, 'summaryTable.blankAfter')}
+              </span>
             </>
           ) : null}
         </>
@@ -307,10 +312,14 @@ function specColumns(
         );
       },
       meta: {
-        label: empty ? `${title}, ${BLANK_NOTE}` : title,
+        label: empty
+          ? translate(language, 'summaryTable.headerBlank', { title })
+          : title,
         className: spec.property === null ? 'bsh-num bsh-col-count' : 'bsh-num',
         numeric: true,
-        title: empty ? `${title}: ${BLANK_NOTE}` : title,
+        title: empty
+          ? translate(language, 'summaryTable.blankTitle', { title })
+          : title,
         sortValue: (line) => cellSortValue(line.cells[index] ?? NO_CELL),
         sortCell: spec,
         attrs: (line) => ({ title: read(line).title }),
@@ -407,6 +416,7 @@ function Grid({
   cap?: GridCap;
   more?: (hidden: number) => ReactNode;
 }) {
+  const t = useT();
   const gridColumns = useMemo(
     () => columns.map((column) => sortableColumn(column, locale)),
     [columns, locale],
@@ -449,7 +459,10 @@ function Grid({
               };
               const resize = resizable ? (
                 <TableResizeHandle
-                  {...resizeProps(header, `Resize ${meta?.label} column`)}
+                  {...resizeProps(
+                    header,
+                    t('summaryTable.resize', { label: meta?.label ?? '' }),
+                  )}
                 />
               ) : null;
               if (sortable && column.getCanSort()) {
@@ -515,10 +528,13 @@ function MoreRow({
   count: number;
   onShow: () => void;
 }) {
+  const t = useT();
   return (
     <TableRow>
       <TableCell colSpan={span}>
-        <Button onClick={onShow}>Show {formatCount(count)} more</Button>
+        <Button onClick={onShow}>
+          {t('summaryTable.showMore', { amount: formatCount(count) })}
+        </Button>
       </TableCell>
     </TableRow>
   );
@@ -655,6 +671,7 @@ export function SummaryTable({
 }) {
   const uid = useId();
   const { language } = useSettings().settings;
+  const t = useT();
   const locale = localeOf(language);
   const wrapRef = useRef<HTMLDivElement>(null);
   const scrollable = useScrollable(wrapRef);
@@ -759,7 +776,7 @@ export function SummaryTable({
   const valueColumns = useMemo(() => {
     const column = (rowHeader: boolean): GridColumn => ({
       id: 'bsh:value',
-      header: 'Value',
+      header: translate(language, 'summaryTable.value'),
       cell: ({ row }) => {
         const entry = row.original.entry;
         if (!entry) return null;
@@ -780,7 +797,7 @@ export function SummaryTable({
         );
       },
       meta: {
-        label: 'Value',
+        label: translate(language, 'summaryTable.value'),
         className: 'bsh-col-value',
         rowHeader,
         sortValue: (line) => line.entry?.value ?? null,
@@ -788,10 +805,10 @@ export function SummaryTable({
       },
     });
     return { cell: column(false), rowHeader: column(true) };
-  }, [pickable]);
+  }, [pickable, language]);
   const flatColumns = useMemo(
     () => [
-      ...(showProperty ? [PROPERTY_COLUMN] : []),
+      ...(showProperty ? [propertyColumn(language)] : []),
       valueColumns.cell,
       ...specColumns(columns, blank, null, language),
     ],
@@ -834,7 +851,7 @@ export function SummaryTable({
     (): GridColumn[] => [
       {
         id: 'bsh:value',
-        header: 'Value',
+        header: translate(language, 'summaryTable.value'),
         cell: ({ row }) => {
           const { node, collapsed, key } = row.original;
           if (!node) return null;
@@ -842,11 +859,11 @@ export function SummaryTable({
             <>
               {node.children.length > 0 ? (
                 <IconButton
-                  label={
-                    collapsed
-                      ? `Expand ${node.value}`
-                      : `Collapse ${node.value}`
-                  }
+                  label={translate(
+                    language,
+                    collapsed ? 'summaryTable.expand' : 'summaryTable.collapse',
+                    { name: node.value },
+                  )}
                   className="bsh-pivot__toggle"
                   aria-expanded={!collapsed}
                   onClick={() => actions.current.toggleNode(key)}
@@ -868,7 +885,7 @@ export function SummaryTable({
           );
         },
         meta: {
-          label: 'Value',
+          label: translate(language, 'summaryTable.value'),
           className: 'bsh-col-value',
           cellClassName: 'bsh-col-value bsh-pivot__value',
           rowHeader: true,
@@ -901,14 +918,14 @@ export function SummaryTable({
       ? {
           role: 'region' as const,
           tabIndex: 0,
-          'aria-label': 'Summary table, scrollable',
+          'aria-label': t('summaryTable.scrollable'),
         }
       : {};
   const tools = (show: boolean) =>
     show ? (
       <div className="bsh-summary-blocks__tools">
-        <Button onClick={expandAll}>Expand all</Button>
-        <Button onClick={collapseAll}>Collapse all</Button>
+        <Button onClick={expandAll}>{t('summaryTable.expandAll')}</Button>
+        <Button onClick={collapseAll}>{t('summaryTable.collapseAll')}</Button>
       </div>
     ) : null;
 
@@ -950,7 +967,10 @@ export function SummaryTable({
           >
             <div className="bsh-table-block__header">
               <IconButton
-                label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
+                label={t(
+                  collapsed ? 'summaryTable.expand' : 'summaryTable.collapse',
+                  { name: title },
+                )}
                 className="bsh-table-block__toggle"
                 aria-expanded={!collapsed}
                 aria-controls={bodyId}
@@ -986,7 +1006,7 @@ export function SummaryTable({
                     className="bsh-table-block__rename"
                     onClick={() => setEditing(block.property)}
                   >
-                    Rename
+                    {t('common.rename')}
                   </Button>
                 )
               ) : null}
@@ -1025,7 +1045,7 @@ export function SummaryTable({
         columns={pivotColumns}
         lines={pivotLines}
         className="bsh-table bsh-table--summary bsh-table--pivot"
-        label={`Pivot by ${groupBy.join(', ')}`}
+        label={t('summaryTable.pivotBy', { names: groupBy.join(', ') })}
         locale={locale}
         resizable={!decorative}
         sortable={false}

@@ -12,6 +12,7 @@ import {
   saveDashboardPreset,
   withCharts,
 } from '../extensions/dashboardPresets.js';
+import { useT } from '../i18n/i18n.js';
 import { useSavedKindItems } from '../store/savedKinds.js';
 import { notify } from '../tasks/notifications.js';
 import { promptPresetName } from './PresetNamePrompt.js';
@@ -21,10 +22,8 @@ interface DashboardPresetMenuProps {
   apply: (view: DashboardView) => void;
 }
 
-const SAVE_FAILED =
-  'Could not save the preset. Delete some saved items and try again.';
-
 export function DashboardPresetMenu({ view, apply }: DashboardPresetMenuProps) {
+  const t = useT();
   const saved = useSavedKindItems(DASHBOARD_USER_PRESETS);
   const [lastId, setLastId] = useState<string | null>(null);
   const current = chartsKey(view.charts);
@@ -35,16 +34,17 @@ export function DashboardPresetMenu({ view, apply }: DashboardPresetMenuProps) {
   const ownMatch = own.find(({ next }) => chartsKey(next.charts) === current);
   const builtin = matchingPreset(view.charts);
   const target = ownMatch?.item ?? saved.find((item) => item.id === lastId);
-  const label = builtin?.label ?? ownMatch?.item.name ?? 'Custom';
+  const label =
+    builtin?.label ?? ownMatch?.item.name ?? t('dashboardPreset.custom');
 
   const saveAs = () =>
     promptPresetName({
-      title: 'Save current as preset',
-      confirm: 'Save preset',
+      title: t('dashboardPreset.saveAsTitle'),
+      confirm: t('dashboardPreset.saveConfirm'),
       onSubmit: (name) => {
         const item = DASHBOARD_USER_PRESETS.save(name, view);
         if (item) setLastId(item.id);
-        else notify(SAVE_FAILED, { tone: 'error' });
+        else notify(t('dashboardPreset.saveFailed'), { tone: 'error' });
       },
     });
 
@@ -75,7 +75,7 @@ export function DashboardPresetMenu({ view, apply }: DashboardPresetMenuProps) {
     { kind: 'separator' as const, id: 'actions-sep' },
     {
       id: 'save-as',
-      label: 'Save current as preset...',
+      label: t('dashboardPreset.saveAs'),
       icon: 'plus' as const,
       onSelect: saveAs,
     },
@@ -83,36 +83,38 @@ export function DashboardPresetMenu({ view, apply }: DashboardPresetMenuProps) {
       ? [
           {
             id: 'update',
-            label: `Update "${target.name}" with current charts`,
+            label: t('dashboardPreset.update', { name: target.name }),
             onSelect: () => {
               if (!saveDashboardPreset(target.name, view, target.id)) {
-                notify(SAVE_FAILED, { tone: 'error' });
+                notify(t('dashboardPreset.saveFailed'), { tone: 'error' });
               }
             },
           },
           {
             id: 'rename',
-            label: 'Rename...',
+            label: t('dashboardPreset.rename'),
             onSelect: () =>
               promptPresetName({
-                title: 'Rename preset',
-                confirm: 'Rename',
+                title: t('dashboardPreset.renameTitle'),
+                confirm: t('common.rename'),
                 initial: target.name,
                 onSubmit: (name) => {
                   if (!DASHBOARD_USER_PRESETS.rename(target.id, name)) {
-                    notify('Could not rename the preset.', { tone: 'error' });
+                    notify(t('dashboardPreset.renameFailed'), {
+                      tone: 'error',
+                    });
                   }
                 },
               }),
           },
           {
             id: 'delete',
-            label: 'Delete',
+            label: t('common.delete'),
             onSelect: () => {
               if (DASHBOARD_USER_PRESETS.remove(target.id)) {
                 setLastId(null);
               } else {
-                notify('Could not delete the preset.', { tone: 'error' });
+                notify(t('dashboardPreset.deleteFailed'), { tone: 'error' });
               }
             },
           },
@@ -122,14 +124,14 @@ export function DashboardPresetMenu({ view, apply }: DashboardPresetMenuProps) {
 
   return (
     <Menu
-      label="Dashboard presets"
+      label={t('dashboardPreset.menu')}
       triggerVariant="button"
       triggerClassName="bsh-presets-trigger"
       align="start"
       trigger={
         <>
           <Icon name="layers" size={13} />
-          <span>Presets</span>
+          <span>{t('dashboardPreset.presets')}</span>
           <span className="bsh-presets-trigger__value" title={label}>
             {label}
           </span>

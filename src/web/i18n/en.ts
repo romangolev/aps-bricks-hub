@@ -1,4 +1,9 @@
+import { EN_PANELS } from './en.panels.js';
+import { EN_SHELL } from './en.shell.js';
+
 export const EN = {
+  ...EN_SHELL,
+  ...EN_PANELS,
   'topbar.settings': 'Settings',
   'topbar.help': 'Help',
   'topbar.signIn': 'Sign in',
@@ -6,7 +11,6 @@ export const EN = {
   'topbar.expandTree': 'Expand document tree',
   'topbar.collapseTree': 'Collapse document tree',
   'topbar.sessionUnavailable': 'Session unavailable',
-  'topbar.showInDocuments': 'Show in Documents',
   'help.shortcuts': 'Keyboard shortcuts',
   'help.docs': 'Documentation',
   'help.opensInNewTab': 'Opens in a new tab',
@@ -38,8 +42,8 @@ export const EN = {
   'documents.emptyTitle': 'Pick a file to start',
   'documents.emptyMessage':
     'Below, choose a hub, then a project and a folder, and select a version to open it in the viewer.',
-  'documents.oneElement': '{count} element',
-  'documents.manyElements': '{count} elements',
+  'documents.elements_one': '{count} element',
+  'documents.elements_other': '{count} elements',
   'documents.noSets': 'Save a selection in the viewer to see it here.',
   'settings.title': 'Settings',
   'settings.appearance': 'Appearance',
@@ -54,7 +58,7 @@ export const EN = {
   'settings.breadcrumbFile': 'File name only',
   'settings.breadcrumbOff': 'Off',
   'settings.density': 'Interface density',
-  'settings.densityComfortable': 'Comfortable',
+  'settings.densityComfortable': 'Standard',
   'settings.densityCompact': 'Compact',
   'settings.densityHint':
     'Compact tightens gutters, rows, controls and dock tabs.',
@@ -135,4 +139,11 @@ export const EN = {
   'ui.more': 'More',
 } as const;
 
-export type MessageId = keyof typeof EN;
+export type MessageKey = keyof typeof EN;
+export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
+type PluralKey = Extract<MessageKey, `${string}_${PluralCategory}`>;
+export type PluralBase = PluralKey extends `${infer B}_${PluralCategory}`
+  ? B
+  : never;
+export type CatalogKey = MessageKey | `${PluralBase}_${PluralCategory}`;
+export type MessageId = Exclude<MessageKey, PluralKey> | PluralBase;

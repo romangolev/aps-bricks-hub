@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useT } from '../i18n/i18n.js';
 import { Icon, type IconName } from './icons.js';
 import './state-block.css';
 import { Button } from '../ui/Button.js';
@@ -46,6 +47,7 @@ export function StateBlock({
   className,
   children,
 }: StateBlockProps) {
+  const t = useT();
   const size = compact ? 'small' : 'default';
 
   if (variant === 'loading') {
@@ -58,7 +60,7 @@ export function StateBlock({
         role="status"
         aria-live="polite"
       >
-        <span className="visually-hidden">{message ?? 'Loading'}</span>
+        <span className="visually-hidden">{message ?? t('ui.loading')}</span>
       </Skeleton>
     );
   }

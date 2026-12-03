@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '../components/icons.js';
+import { useT } from '../i18n/i18n.js';
 import { Button } from '../ui/Button.js';
 import { IconButton } from '../ui/IconButton.js';
 import { List, ListItem } from '../ui/List.js';
@@ -14,13 +15,13 @@ import {
 import type { Task, TaskStore } from './taskStore.js';
 import { useTasks } from './useTasks.js';
 
-const STATE_TEXT: Record<Task['state'], string> = {
-  running: 'Running',
-  done: 'Done',
-  warning: 'Done with warnings',
-  failed: 'Failed',
-  cancelled: 'Cancelled',
-};
+const STATE_KEY = {
+  running: 'tasks.state.running',
+  done: 'tasks.state.done',
+  warning: 'tasks.state.warning',
+  failed: 'tasks.state.failed',
+  cancelled: 'tasks.state.cancelled',
+} as const;
 
 function TaskRow({
   task,
@@ -33,6 +34,7 @@ function TaskRow({
   onRetry: () => void;
   onDismiss: () => void;
 }) {
+  const t = useT();
   const percent =
     task.progress === null ? null : Math.round(task.progress * 100);
   return (
@@ -42,27 +44,34 @@ function TaskRow({
           {task.label}
         </span>
         <span className="task-row__detail">
-          {STATE_TEXT[task.state]}
-          {task.detail ? `: ${task.detail}` : ''}
+          {task.detail
+            ? t('tasks.stateDetail', {
+                state: t(STATE_KEY[task.state]),
+                detail: task.detail,
+              })
+            : t(STATE_KEY[task.state])}
         </span>
         {task.state === 'running' ? (
-          <Progress label={`${task.label} progress`} value={percent} />
+          <Progress
+            label={t('tasks.progress', { label: task.label })}
+            value={percent}
+          />
         ) : null}
       </div>
       {task.state === 'running' && task.cancellable ? (
         <Button size="small" onClick={onCancel}>
-          Cancel
+          {t('tasks.cancel')}
         </Button>
       ) : null}
       {task.state === 'failed' && task.retryable ? (
         <Button size="small" onClick={onRetry}>
-          Retry
+          {t('tasks.retry')}
         </Button>
       ) : null}
       {task.state !== 'running' ? (
         <IconButton
           className="task-row__dismiss"
-          label={`Dismiss ${task.label}`}
+          label={t('tasks.dismissNamed', { label: task.label })}
           onClick={onDismiss}
         >
           <Icon name="close" size={14} />
@@ -79,6 +88,7 @@ export function TaskCenter({
   store?: TaskStore;
   notifications?: NotificationStore;
 }) {
+  const t = useT();
   const center = useTasks(store);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -111,8 +121,8 @@ export function TaskCenter({
                 className="task-center__trigger"
                 label={
                   center.running > 0
-                    ? `Tasks, ${center.running} running`
-                    : 'Tasks'
+                    ? t('tasks.triggerRunning', { count: center.running })
+                    : t('tasks.title')
                 }
                 data-failed={failed}
                 data-warning={warned && !failed}
@@ -132,7 +142,7 @@ export function TaskCenter({
           </PopoverTrigger>
         ) : null}
         <PopoverPopup className="task-center__popover">
-          <section id={listId} aria-label="Tasks">
+          <section id={listId} aria-label={t('tasks.title')}>
             <List className="task-center__list">
               {shown.map((task) => (
                 <TaskRow
@@ -146,7 +156,7 @@ export function TaskCenter({
             </List>
             {finished.length > 0 ? (
               <Button size="small" onClick={center.clearFinished}>
-                Clear finished
+                {t('tasks.clearFinished')}
               </Button>
             ) : null}
           </section>

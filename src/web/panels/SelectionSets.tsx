@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ItemList, ItemRow } from '../components/ItemList.js';
 import { formatCount } from '../i18n/format.js';
+import { translate, useT } from '../i18n/i18n.js';
 import { useSettings } from '../settings/SettingsContext.js';
 import type { Language } from '../settings/settings.js';
 import { MAX_NAME_LENGTH } from '../store/savedStore.js';
@@ -31,20 +32,17 @@ export function setMessages(
   language: Language,
 ): Record<Exclude<SaveSetResult, 'ok'>, string> {
   return {
-    empty: 'Select elements in the viewer first.',
-    'too-big': `A set holds up to ${formatCount(MAX_SET_ELEMENTS, language)} elements.`,
-    failed:
-      'Could not save the set. Saved items hold up to 4 MB; delete some and try again.',
+    empty: translate(language, 'selectionSets.errEmpty'),
+    'too-big': translate(language, 'selectionSets.errTooBig', {
+      max: formatCount(MAX_SET_ELEMENTS, language),
+    }),
+    failed: translate(language, 'selectionSets.errSaveFailed'),
   };
 }
 
-const MERGE_MESSAGES: Record<MergeMode, string> = {
-  union: 'Union keeps every element that is in either set.',
-  intersect: 'Intersect keeps only the elements that are in both sets.',
-};
-
 export function SelectionSets({ adapter }: { adapter: ViewerAdapter | null }) {
   const { language } = useSettings().settings;
+  const t = useT();
   const messages = setMessages(language);
   const sets = useSelectionSets();
   const [name, setName] = useState('');
@@ -64,7 +62,9 @@ export function SelectionSets({ adapter }: { adapter: ViewerAdapter | null }) {
     const stable = await stableKeysFor(adapter, items);
     const result = saveSelectionSet(name, items, stable);
     if (result === 'ok') {
-      notify(`Saved the selection set "${name.trim()}"`, { tone: 'success' });
+      notify(t('selectionSets.saved', { name: name.trim() }), {
+        tone: 'success',
+      });
       setName('');
       setProblem(null);
     } else {
@@ -76,10 +76,13 @@ export function SelectionSets({ adapter }: { adapter: ViewerAdapter | null }) {
   const select = async (adapter: ViewerAdapter, id: string, total: number) => {
     const count = await selectSet(adapter, id);
     if (count === 0 && total > 0) {
-      setProblem("None of this set's models are open.");
+      setProblem(t('selectionSets.noneOpen'));
     } else if (count < total) {
       setProblem(
-        `Selected ${formatCount(count, language)} of ${formatCount(total, language)} elements. The rest belong to models that are not open or no longer exist in the model.`,
+        t('selectionSets.partial', {
+          selected: formatCount(count, language),
+          total: formatCount(total, language),
+        }),
       );
     } else setProblem(null);
   };
@@ -101,7 +104,7 @@ export function SelectionSets({ adapter }: { adapter: ViewerAdapter | null }) {
         await migrateSelectionSet(adapter, second);
       } catch {
         setMerging(false);
-        setProblem('Could not read the sets. Try again.');
+        setProblem(t('selectionSets.readFailed'));
         return;
       }
     }
@@ -112,11 +115,13 @@ export function SelectionSets({ adapter }: { adapter: ViewerAdapter | null }) {
     const result = mergeSets(label, first, second, mode);
     setMerging(false);
     if (result === 'ok') {
-      notify(`Saved the merged set "${label}"`, { tone: 'success' });
+      notify(t('selectionSets.mergedSaved', { name: label }), {
+        tone: 'success',
+      });
       setName('');
       setProblem(null);
     } else if (result === 'empty') {
-      setProblem('No elements are in both sets.');
+      setProblem(t('selectionSets.noOverlap'));
     } else {
       setProblem(messages[result]);
       notify(messages[result], { tone: 'error' });
@@ -125,12 +130,12 @@ export function SelectionSets({ adapter }: { adapter: ViewerAdapter | null }) {
 
   return (
     <fieldset className="settings__section">
-      <legend className="settings__heading">Selection sets</legend>
+      <legend className="settings__heading">{t('selectionSets.title')}</legend>
       <div className="settings__actions">
         <Input
           type="text"
-          aria-label="Selection set name"
-          placeholder="Name the current selection"
+          aria-label={t('selectionSets.nameAria')}
+          placeholder={t('selectionSets.namePlaceholder')}
           maxLength={MAX_NAME_LENGTH}
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -139,7 +144,7 @@ export function SelectionSets({ adapter }: { adapter: ViewerAdapter | null }) {
           }}
         />
         <Button disabled={!adapter || !name.trim()} onClick={() => void save()}>
-          Save selection as set
+          {t('selectionSets.saveSelection')}
         </Button>
       </div>
       {problem ? (
@@ -150,13 +155,13 @@ export function SelectionSets({ adapter }: { adapter: ViewerAdapter | null }) {
       {sets.length > 0 ? (
         <>
           <FieldLabel layout="row">
-            Merge set A
+            {t('selectionSets.mergeA')}
             <Select
-              aria-label="Merge set A"
+              aria-label={t('selectionSets.mergeA')}
               value={first}
               onValueChange={(next) => setFirstId(next)}
             >
-              <SelectOption value="">Choose a set</SelectOption>
+              <SelectOption value="">{t('selectionSets.choose')}</SelectOption>
               {sets.map((set) => (
                 <SelectOption key={set.id} value={set.id}>
                   {set.name}
@@ -165,13 +170,13 @@ export function SelectionSets({ adapter }: { adapter: ViewerAdapter | null }) {
             </Select>
           </FieldLabel>
           <FieldLabel layout="row">
-            Merge set B
+            {t('selectionSets.mergeB')}
             <Select
-              aria-label="Merge set B"
+              aria-label={t('selectionSets.mergeB')}
               value={second}
               onValueChange={(next) => setSecondId(next)}
             >
-              <SelectOption value="">Choose a set</SelectOption>
+              <SelectOption value="">{t('selectionSets.choose')}</SelectOption>
               {sets.map((set) => (
                 <SelectOption key={set.id} value={set.id}>
                   {set.name}
@@ -181,63 +186,57 @@ export function SelectionSets({ adapter }: { adapter: ViewerAdapter | null }) {
           </FieldLabel>
           <div className="settings__actions">
             <Button disabled={!canMerge} onClick={() => void merge('union')}>
-              Union
+              {t('selectionSets.union')}
             </Button>
             <Button
               disabled={!canMerge}
               onClick={() => void merge('intersect')}
             >
-              Intersect
+              {t('selectionSets.intersect')}
             </Button>
           </div>
-          <p className="settings__hint">
-            {MERGE_MESSAGES.union} {MERGE_MESSAGES.intersect}
-          </p>
+          <p className="settings__hint">{t('selectionSets.mergeHint')}</p>
         </>
       ) : null}
       {sets.length === 0 ? (
-        <p className="settings__hint">No selection sets yet.</p>
+        <p className="settings__hint">{t('selectionSets.none')}</p>
       ) : (
         <ItemList>
           {sets.map((set) => (
             <ItemRow key={`${set.id}:${set.name}`}>
               <Input
                 type="text"
-                aria-label={`Rename ${set.name}`}
+                aria-label={t('selectionSets.renameAria', { name: set.name })}
                 maxLength={MAX_NAME_LENGTH}
                 defaultValue={set.name}
                 onBlur={(event) => {
                   const ok = renameSet(set.id, event.target.value);
                   if (!ok) event.target.value = set.name;
-                  setProblem(
-                    ok
-                      ? null
-                      : 'Could not rename the set. Use a non-empty name.',
-                  );
+                  setProblem(ok ? null : t('selectionSets.renameFailed'));
                 }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') event.currentTarget.blur();
                 }}
               />
               <span className="settings__hint">
-                {formatCount(set.items.length, language)} elements
+                {t('documents.elements', { count: set.items.length })}
               </span>
               <Button
                 size="small"
-                aria-label={`Select ${set.name}`}
+                aria-label={t('selectionSets.selectAria', { name: set.name })}
                 disabled={!adapter}
                 onClick={() => {
                   if (adapter) void select(adapter, set.id, set.items.length);
                 }}
               >
-                Select
+                {t('selectionSets.select')}
               </Button>
               <Button
                 size="small"
-                aria-label={`Delete ${set.name}`}
+                aria-label={t('selectionSets.deleteAria', { name: set.name })}
                 onClick={() => deleteSet(set.id)}
               >
-                Delete
+                {t('selectionSets.delete')}
               </Button>
             </ItemRow>
           ))}

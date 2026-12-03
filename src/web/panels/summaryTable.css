@@ -124,6 +124,7 @@
 .bsh-summary .bsh-table.bsh-table--summary td.bsh-col-count {
   position: sticky;
   inset-inline-end: 0;
+  z-index: var(--z-raised);
   background: var(--color-graphite);
 }
 

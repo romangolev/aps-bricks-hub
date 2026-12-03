@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { childrenQueryOptions, sessionQueryOptions } from '../../api/hooks.js';
 import { ROOT_SCOPE } from '../../api/scope.js';
+import { useT } from '../../i18n/i18n.js';
 import { BSH_KEYS, defineRecord } from '../../storage.js';
 import { Button } from '../../ui/Button.js';
 import { EmptyDescription } from '../../ui/Empty.js';
@@ -43,6 +44,7 @@ async function writeClipboard(text: string): Promise<boolean> {
 }
 
 function CopyField({ label, value }: { label: string; value: string }) {
+  const t = useT();
   const id = useId();
   const [status, setStatus] = useState<CopyStatus>('idle');
   const timer = useRef<number | undefined>(undefined);
@@ -65,19 +67,19 @@ function CopyField({ label, value }: { label: string; value: string }) {
         <code className="no-hubs__client-id">{value}</code>
         <Button size="small" onClick={() => void copy()} aria-describedby={id}>
           <Icon name={status === 'copied' ? 'check' : 'item'} size={14} />
-          Copy
+          {t('noHubs.copy')}
         </Button>
         {status === 'copied' ? (
           <span className="no-hubs__copied" aria-hidden="true">
-            Copied
+            {t('noHubs.copied')}
           </span>
         ) : null}
       </div>
       <span className="visually-hidden" role="status" aria-live="polite">
         {status === 'copied'
-          ? 'Copied'
+          ? t('noHubs.copied')
           : status === 'failed'
-            ? `Could not copy. Select the ${label} and copy it by hand.`
+            ? t('noHubs.copyFailed', { field: label })
             : ''}
       </span>
     </div>
@@ -91,24 +93,25 @@ function ProvisionFields({
   clientId?: string;
   callbackUrl?: string;
 }) {
+  const t = useT();
   return (
     <>
-      {clientId ? <CopyField label="Client ID" value={clientId} /> : null}
+      {clientId ? (
+        <CopyField label={t('noHubs.clientId')} value={clientId} />
+      ) : null}
       {callbackUrl ? (
-        <CopyField label="Callback URL" value={callbackUrl} />
+        <CopyField label={t('noHubs.callbackUrl')} value={callbackUrl} />
       ) : null}
     </>
   );
 }
-
-const ADMIN_STEP =
-  'A hub admin has added this app under Custom Integrations, using the Client ID and Callback URL below. In Forma Hub Admin this is Settings, Custom Integrations. In ACC and BIM 360 it is Account Admin, Settings, Custom Integrations.';
 
 export interface NoHubsHintProps {
   onCheckAgain: () => void;
 }
 
 export function NoHubsHint({ onCheckAgain }: NoHubsHintProps) {
+  const t = useT();
   const { data: session } = useQuery({
     ...sessionQueryOptions,
     enabled: false,
@@ -120,15 +123,13 @@ export function NoHubsHint({ onCheckAgain }: NoHubsHintProps) {
       variant="empty"
       className="no-hubs"
       icon="hub"
-      title="No projects to show yet"
+      title={t('noHubs.title')}
       titleAs="h3"
     >
-      <EmptyDescription>
-        Projects show up here once two things are true.
-      </EmptyDescription>
+      <EmptyDescription>{t('noHubs.intro')}</EmptyDescription>
       <ol className="no-hubs__steps">
-        <li>{ADMIN_STEP}</li>
-        <li>You are a member of a project in that hub with access to Files.</li>
+        <li>{t('noHubs.adminStep')}</li>
+        <li>{t('noHubs.memberStep')}</li>
       </ol>
       <ProvisionFields
         clientId={clientId}
@@ -136,7 +137,7 @@ export function NoHubsHint({ onCheckAgain }: NoHubsHintProps) {
       />
       <div className="no-hubs__actions">
         <Button size="small" onClick={onCheckAgain}>
-          Check again
+          {t('noHubs.checkAgain')}
         </Button>
         <a
           className="no-hubs__link"
@@ -144,8 +145,8 @@ export function NoHubsHint({ onCheckAgain }: NoHubsHintProps) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          How to add a custom integration
-          <span className="visually-hidden"> (opens in a new tab)</span>
+          {t('noHubs.howTo')}{' '}
+          <span className="visually-hidden">{t('noHubs.opensInNewTab')}</span>
         </a>
       </div>
     </StateBlock>
@@ -168,6 +169,7 @@ export interface PersonalHubNoticeProps {
 }
 
 export function PersonalHubNotice({ onCheckAgain }: PersonalHubNoticeProps) {
+  const t = useT();
   const { data: session } = useQuery({
     ...sessionQueryOptions,
     enabled: false,
@@ -202,15 +204,15 @@ export function PersonalHubNotice({ onCheckAgain }: PersonalHubNoticeProps) {
     <section className="hub-notice" aria-labelledby="hub-notice-title">
       <div className="hub-notice__head">
         <h3 id="hub-notice-title" className="hub-notice__title">
-          Looking for projects from ACC, BIM 360 or Forma?
+          {t('noHubs.personalTitle')}
         </h3>
         <Button size="small" onClick={dismiss}>
-          Dismiss
+          {t('ui.dismiss')}
         </Button>
       </div>
       <ol className="no-hubs__steps">
-        <li>{ADMIN_STEP}</li>
-        <li>You are a member of a project in that hub with access to Files.</li>
+        <li>{t('noHubs.adminStep')}</li>
+        <li>{t('noHubs.memberStep')}</li>
       </ol>
       <ProvisionFields
         clientId={clientId}
@@ -218,7 +220,7 @@ export function PersonalHubNotice({ onCheckAgain }: PersonalHubNoticeProps) {
       />
       <div className="no-hubs__actions">
         <Button size="small" onClick={onCheckAgain}>
-          Check again
+          {t('noHubs.checkAgain')}
         </Button>
         <a
           className="no-hubs__link"
@@ -226,8 +228,8 @@ export function PersonalHubNotice({ onCheckAgain }: PersonalHubNoticeProps) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          How to add a custom integration
-          <span className="visually-hidden"> (opens in a new tab)</span>
+          {t('noHubs.howTo')}{' '}
+          <span className="visually-hidden">{t('noHubs.opensInNewTab')}</span>
         </a>
       </div>
     </section>

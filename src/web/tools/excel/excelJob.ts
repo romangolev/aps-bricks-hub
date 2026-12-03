@@ -9,6 +9,9 @@ import {
   DEFAULT_NAME_PATTERN,
   type ExcelSettings,
 } from '../../extensions/exportFormats.js';
+import { formatCount } from '../../i18n/format.js';
+import { translateNow } from '../../i18n/i18n.js';
+import { readSettings } from '../../settings/settings.js';
 import { currentColoring } from '../../viewer/modelColoring.js';
 import type { ViewerAdapter } from '../../viewer/ViewerAdapter.js';
 import {
@@ -74,8 +77,12 @@ export async function excelJob(
       task.progress(
         progress.total ? progress.loaded / progress.total : null,
         progress.total
-          ? `${progress.loaded.toLocaleString('en-US')} of ${progress.total.toLocaleString('en-US')} elements`
-          : 'Reading element properties',
+          ? translateNow('export.progress', {
+              count: progress.total,
+              loaded: formatCount(progress.loaded, readSettings().language),
+              total: formatCount(progress.total, readSettings().language),
+            })
+          : translateNow('export.phase.readingProperties'),
       ),
     ...overrides,
   };
@@ -96,7 +103,7 @@ export function startExcelExport(
   runOnce(
     adapter,
     'excel',
-    'Exporting Excel',
+    translateNow('tools.excel.task'),
     (job) => excelJob(adapter, EXCEL_SETTINGS.read(), fileName, job),
     true,
   );

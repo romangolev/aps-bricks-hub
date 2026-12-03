@@ -19,7 +19,6 @@ import {
 } from '../extensions/chartExport.js';
 import { writeClipboard } from '../extensions/clipboard.js';
 import {
-  AGGREGATE_LABELS,
   type ChartData,
   formatMeasure,
   mixColors,
@@ -27,6 +26,7 @@ import {
   readChartTheme,
   seriesColors,
 } from '../extensions/dashboardData.js';
+import { useT } from '../i18n/i18n.js';
 import { usePersisted } from '../storage.js';
 import { useTheme } from '../theme/ThemeContext.js';
 import {
@@ -38,7 +38,7 @@ import {
   TableRow,
 } from '../ui/Table.js';
 import { patternFill } from './chartPatterns.js';
-import { CHART_SETTINGS } from './chartSettings.js';
+import { AGGREGATE_KEYS, CHART_SETTINGS } from './chartSettings.js';
 
 Chart.register(
   ArcElement,
@@ -155,6 +155,7 @@ export function ChartCanvas({
   onSelectLabel,
   onColorModel,
 }: ChartCanvasProps) {
+  const t = useT();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const selectRef = useRef(onSelectLabel);
   selectRef.current = onSelectLabel;
@@ -387,13 +388,13 @@ export function ChartCanvas({
         font: theme.fontFamily,
       },
     );
-    setNotice(done ? '' : 'Could not draw the image');
+    setNotice(done ? '' : t('chart.imageFailed'));
   };
   const copyChart = async () => {
     setNotice(
       (await writeClipboard(chartDelimited(chart, '\t')))
-        ? 'Copied'
-        : 'Could not copy to the clipboard',
+        ? t('chart.copied')
+        : t('chart.copyFailed'),
     );
   };
 
@@ -408,25 +409,25 @@ export function ChartCanvas({
           {notice}
         </span>
         <PaneActionsMenu
-          label={`Options for ${label}`}
-          title="Chart options"
+          label={t('chart.optionsFor', { name: label })}
+          title={t('chart.options')}
           actions={() => [
             ...menuItems,
             ...(menuItems.length > 0
               ? [{ kind: 'separator' as const, id: 'export-sep' }]
               : []),
-            { id: 'png', label: 'Download PNG', onSelect: exportPng },
+            { id: 'png', label: t('chart.downloadPng'), onSelect: exportPng },
             {
               id: 'csv',
-              label: 'Download CSV',
+              label: t('chart.downloadCsv'),
               onSelect: () => saveChartCsv(chart, exportName),
             },
-            { id: 'copy', label: 'Copy data', onSelect: copyChart },
+            { id: 'copy', label: t('chart.copyData'), onSelect: copyChart },
             ...(onColorModel
               ? [
                   {
                     id: 'color-model',
-                    label: 'Color the model by this chart',
+                    label: t('chart.colorModel'),
                     onSelect: () => onColorModel(colors),
                   },
                 ]
@@ -441,7 +442,7 @@ export function ChartCanvas({
         {kind === 'doughnut' ? (
           <ul
             className="bsh-legend"
-            aria-label={`Legend for ${chart.property}`}
+            aria-label={t('chart.legendFor', { name: chart.property })}
           >
             {legend.map((d, index) => (
               <li key={d.label} className="bsh-legend__item">
@@ -457,7 +458,7 @@ export function ChartCanvas({
             ))}
             {hidden > 0 ? (
               <li className="bsh-legend__item bsh-legend__more">
-                {hidden} more in the data table
+                {t('chart.moreInTable', { count: hidden })}
               </li>
             ) : null}
           </ul>
@@ -486,6 +487,7 @@ export function ChartTable({
   onSelectLabel,
   onColorModel,
 }: ChartTableProps) {
+  const t = useT();
   const { theme: pageTheme } = useTheme();
   const [chartSettings] = usePersisted(CHART_SETTINGS);
   const palette = chartSettings.palette;
@@ -499,7 +501,7 @@ export function ChartTable({
     [chart.data, palette, pageTheme],
   );
   const numeric = chart.aggregate !== undefined && chart.aggregate !== 'count';
-  const valueLabel = `${AGGREGATE_LABELS[chart.aggregate ?? 'count']}${
+  const valueLabel = `${t(AGGREGATE_KEYS[chart.aggregate ?? 'count'])}${
     chart.unit ? ` (${chart.unit})` : ''
   }`;
 
@@ -508,8 +510,8 @@ export function ChartTable({
       <div className="bsh-chart__tools">
         {title}
         <PaneActionsMenu
-          label={`Options for ${label}`}
-          title="Chart options"
+          label={t('chart.optionsFor', { name: label })}
+          title={t('chart.options')}
           actions={() => [
             ...menuItems,
             ...(onColorModel
@@ -519,7 +521,7 @@ export function ChartTable({
                     : []),
                   {
                     id: 'color-model',
-                    label: 'Color the model by this chart',
+                    label: t('chart.colorModel'),
                     onSelect: () => onColorModel(colors),
                   },
                 ]
@@ -534,7 +536,9 @@ export function ChartTable({
             <TableRow>
               <TableHead>{chart.property}</TableHead>
               {numeric ? <TableHead numeric>{valueLabel}</TableHead> : null}
-              <TableHead numeric>{numeric ? 'Elements' : 'Count'}</TableHead>
+              <TableHead numeric>
+                {numeric ? t('chart.elements') : t('chart.count')}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

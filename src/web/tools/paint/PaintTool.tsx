@@ -16,10 +16,13 @@ import {
   PAINT_PALETTES,
   PALETTE_ICON,
   paletteToPresets,
-  RESET_PAINT_LABEL,
   resetPaint,
+  resetPaintLabel,
   resolvePaintPalette,
 } from '../../extensions/paintBrushes.js';
+import { formatCount, localeOf } from '../../i18n/format.js';
+import { translateNow, useT } from '../../i18n/i18n.js';
+import { useSettings } from '../../settings/SettingsContext.js';
 import { usePersisted } from '../../storage.js';
 import { Button } from '../../ui/Button.js';
 import { Kbd } from '../../ui/Kbd.js';
@@ -48,69 +51,103 @@ import {
 } from './paintHistory.js';
 import { PAINT_SETTINGS, type PaintSettings } from './paintSettings.js';
 
-export const PAINT_TOOLTIP = 'Paint selection';
-export const PAINT_SELECT_HINT = 'Select elements to paint';
-export const PAINT_RESET_HINT = 'Nothing painted yet';
-
 export const PAINT_FORM: FormDefinition<PaintSettings> = {
-  title: 'Paint palette',
-  intro: 'The swatches in the viewer toolbar paint menu follow this palette.',
+  get title() {
+    return translateNow('tools.paint.formTitle');
+  },
+  get intro() {
+    return translateNow('tools.paint.intro');
+  },
   fields: [
     {
       key: 'paletteId',
       kind: 'select',
-      label: 'Palette',
+      get label() {
+        return translateNow('tools.paint.palette');
+      },
       options: PAINT_PALETTES.map((palette) => ({
         value: palette.id,
-        label: palette.label,
+        get label() {
+          return palette.label;
+        },
       })),
-      hint: 'Okabe–Ito and Viridis stay distinguishable with common colour-vision deficiencies. High contrast favours strong light and dark pairs.',
+      get hint() {
+        return translateNow('tools.paint.paletteHint');
+      },
     },
     {
       key: 'palette',
       kind: 'list',
-      label: 'Custom swatches',
+      get label() {
+        return translateNow('tools.paint.customSwatches');
+      },
       itemType: 'color',
       newItem: NEW_SWATCH_COLOR,
       min: 1,
       max: MAX_PAINT_SWATCHES,
-      addLabel: 'Add swatch',
-      itemLabel: (index) => `Swatch ${index + 1}`,
-      removeLabel: (index) => `Remove swatch ${index + 1}`,
-      hint: 'These swatches are used when the palette is Custom swatches.',
+      get addLabel() {
+        return translateNow('tools.paint.addSwatch');
+      },
+      itemLabel: (index) =>
+        translateNow('tools.paint.swatchN', { n: index + 1 }),
+      removeLabel: (index) =>
+        translateNow('tools.paint.removeSwatchN', { n: index + 1 }),
+      get hint() {
+        return translateNow('tools.paint.customSwatchesHint');
+      },
     },
     {
       key: 'intensity',
       kind: 'number',
-      label: 'Intensity',
+      get label() {
+        return translateNow('tools.paint.intensity');
+      },
       min: 0.1,
       max: 1,
       slider: { step: 0.05, format: (value) => `${Math.round(value * 100)}%` },
-      hint: "How strongly the colour replaces the model's own colour. This is theming intensity, not transparency.",
+      get hint() {
+        return translateNow('tools.paint.intensityHint');
+      },
     },
     {
       key: 'ghostRest',
       kind: 'toggle',
-      label: 'Ghost the rest when isolating',
-      hint: 'Non-isolated elements stay visible but faded. Off hides non-isolated elements instead of fading them.',
+      get label() {
+        return translateNow('tools.paint.ghostRest');
+      },
+      get hint() {
+        return translateNow('tools.paint.ghostRestHint');
+      },
     },
     {
       key: 'restoreOnOpen',
       kind: 'toggle',
-      label: 'Restore paint on open',
-      hint: 'Repaint a model with its saved colours when it finishes loading. Off keeps the saved history but does not apply it.',
+      get label() {
+        return translateNow('tools.paint.restoreOnOpen');
+      },
+      get hint() {
+        return translateNow('tools.paint.restoreOnOpenHint');
+      },
     },
     {
       key: 'historyDepth',
       kind: 'number',
-      label: 'History depth',
+      get label() {
+        return translateNow('tools.paint.historyDepth');
+      },
       min: 1,
       max: MAX_HISTORY_DEPTH,
-      hint: `How many paint actions each model remembers for undo. Default ${DEFAULT_HISTORY_DEPTH}.`,
+      get hint() {
+        return translateNow('tools.paint.historyDepthHint', {
+          depth: DEFAULT_HISTORY_DEPTH,
+        });
+      },
     },
   ],
   reset: {
-    label: 'Reset palette',
+    get label() {
+      return translateNow('tools.paint.reset');
+    },
     patch: {
       paletteId: DEFAULT_PAINT_PALETTE_ID,
       palette: [...DEFAULT_PAINT_PALETTE],
@@ -124,18 +161,23 @@ export const PAINT_FORM: FormDefinition<PaintSettings> = {
 
 export class PaintTool extends ViewerTool<PaintSettings> {
   readonly id = 'paint';
-  readonly title = 'Paint brushes';
-  readonly description =
-    'Colour the selected elements from the viewer toolbar.';
   readonly settings = PAINT_SETTINGS;
   readonly form = PAINT_FORM;
+
+  get title(): string {
+    return translateNow('tools.paint.title');
+  }
+
+  get description(): string {
+    return translateNow('tools.paint.description');
+  }
 
   contribute(ctx: ToolContext, settings: PaintSettings): ToolContribution {
     const { adapter } = ctx;
     return {
       paint: {
         id: ctx.id('paint'),
-        tooltip: PAINT_TOOLTIP,
+        tooltip: translateNow('paint.tooltip'),
         swatches: paletteToPresets(
           resolvePaintPalette(settings.paletteId, settings.palette),
           settings.intensity,
@@ -146,9 +188,9 @@ export class PaintTool extends ViewerTool<PaintSettings> {
           swatch: preset.swatch,
           color: preset.color,
         })),
-        reset: { id: ctx.id('paint-reset'), label: RESET_PAINT_LABEL },
-        selectHint: PAINT_SELECT_HINT,
-        resetHint: PAINT_RESET_HINT,
+        reset: { id: ctx.id('paint-reset'), label: resetPaintLabel() },
+        selectHint: translateNow('paint.selectHint'),
+        resetHint: translateNow('paint.resetHint'),
         onPaint: (color: Rgba) =>
           recordPaint(adapter, color, settings.historyDepth),
         onReset: () => clearPaintState(adapter),
@@ -201,6 +243,8 @@ export class PaintTool extends ViewerTool<PaintSettings> {
 }
 
 function PaintFields() {
+  const t = useT();
+  const { language } = useSettings().settings;
   const [settings, setSettings] = usePersisted(PAINT_SETTINGS);
   const [shortcutOverrides] = usePersisted(VIEWER_SHORTCUT_KEYS);
   const shortcuts = viewerShortcuts(shortcutOverrides);
@@ -236,8 +280,11 @@ function PaintFields() {
           setSettings((current) => ({ ...current, ...patch }))
         }
       />
-      <section className="settings__section" aria-label="Active palette">
-        <h3 className="settings__heading">Active palette</h3>
+      <section
+        className="settings__section"
+        aria-label={t('tools.paint.activePalette')}
+      >
+        <h3 className="settings__heading">{t('tools.paint.activePalette')}</h3>
         <ul className="settings__palette">
           {presets.map((preset) => (
             <li key={preset.id} className="settings__palette-item">
@@ -256,21 +303,21 @@ function PaintFields() {
             </li>
           ))}
         </ul>
-        <p className="settings__hint">
-          Swatches are numbered in the settings and in the viewer toolbar
-          tooltip, so colour is not the only cue.
-        </p>
+        <p className="settings__hint">{t('tools.paint.activePaletteHint')}</p>
       </section>
-      <section className="settings__section" aria-label="Paint history">
-        <h3 className="settings__heading">Paint history</h3>
+      <section
+        className="settings__section"
+        aria-label={t('tools.paint.history')}
+      >
+        <h3 className="settings__heading">{t('tools.paint.history')}</h3>
         {adapter ? (
           <>
             <div className="settings__actions">
               <Button disabled={!undoable} onClick={() => apply(undoPaint)}>
-                Undo paint
+                {t('tools.paint.undo')}
               </Button>
               <Button disabled={!redoable} onClick={() => apply(redoPaint)}>
-                Redo paint
+                {t('tools.paint.redo')}
               </Button>
             </div>
             {history.length > 0 ? (
@@ -288,33 +335,40 @@ function PaintFields() {
                       }}
                     />
                     <span>
-                      {entry.count === 1
-                        ? '1 element'
-                        : `${entry.count} elements`}
+                      {t('tools.paint.historyElements', {
+                        count: entry.count,
+                        n: formatCount(entry.count, language),
+                      })}
                     </span>
                     <span className="settings__entry-state">
-                      {entry.models === 1
-                        ? '1 model'
-                        : `${entry.models} models`}
+                      {t('tools.paint.historyModels', {
+                        count: entry.models,
+                        n: formatCount(entry.models, language),
+                      })}
                     </span>
                     <span className="settings__entry-state">
-                      {new Date(entry.at).toLocaleTimeString()}
+                      {new Date(entry.at).toLocaleTimeString(
+                        localeOf(language),
+                      )}
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="settings__hint">No paint actions yet.</p>
+              <p className="settings__hint">{t('tools.paint.noHistory')}</p>
             )}
           </>
         ) : (
           <p className="settings__hint">
-            Open a model to see and undo its paint history.
+            {t('tools.paint.openModelForHistory')}
           </p>
         )}
       </section>
-      <section className="settings__section" aria-label="Viewer shortcuts">
-        <h3 className="settings__heading">Viewer shortcuts</h3>
+      <section
+        className="settings__section"
+        aria-label={t('tools.paint.shortcuts')}
+      >
+        <h3 className="settings__heading">{t('tools.paint.shortcuts')}</h3>
         <ul className="settings__readout">
           {shortcuts.map((shortcut) => (
             <li key={shortcut.command} className="settings__readout-row">
@@ -327,13 +381,10 @@ function PaintFields() {
         </ul>
         <div className="settings__actions">
           <Button onClick={() => resetViewerShortcuts()}>
-            Reset shortcuts
+            {t('tools.paint.resetShortcuts')}
           </Button>
         </div>
-        <p className="settings__hint">
-          Isolate, hide, show all and invert use plain keys only while the
-          viewer has focus. Change keys in Settings &gt; Shortcuts.
-        </p>
+        <p className="settings__hint">{t('tools.paint.shortcutsHint')}</p>
       </section>
     </>
   );

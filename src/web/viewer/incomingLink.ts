@@ -6,6 +6,7 @@ import {
   type ViewPanes,
 } from '../api/viewLink.js';
 import { sanitizeDashboardView } from '../extensions/dashboardPresets.js';
+import { translateNow } from '../i18n/i18n.js';
 import { chartSetting } from '../layout/instanceSettings.js';
 import type { LayoutApi } from '../layout/layoutContext.js';
 import { isPaneId, type PaneId, paneById } from '../layout/paneRegistry.js';
@@ -14,8 +15,9 @@ import type { ModelInfo } from './modelSet.js';
 import { COLLAPSED_PANES } from './shareLink.js';
 import type { ViewerAdapter, ViewerState } from './ViewerAdapter.js';
 
-export const LINK_RESTORED_TEXT =
-  'Restored the panes and charts from the link; the summary columns stay local';
+export function linkRestoredText(): string {
+  return translateNow('share.linkRestored');
+}
 
 export type IncomingAdapter = Pick<
   ViewerAdapter,
@@ -139,7 +141,7 @@ export function createIncomingLink(): IncomingLink {
       const report = applyViewLink(link, layout);
       pending = { link, modelIds, state: linkViewerState(link, modelIds) };
       if (report.panes || report.charts > 0)
-        onResult(LINK_RESTORED_TEXT, false);
+        onResult(linkRestoredText(), false);
     },
     settle: (adapter, loaded) => {
       if (!pending) return;

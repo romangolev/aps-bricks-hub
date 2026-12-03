@@ -1,3 +1,4 @@
+import { translateNow } from '../i18n/i18n.js';
 import { instancePanelId } from './panelIds.js';
 import {
   isUserFamily,
@@ -60,7 +61,10 @@ export function addUserInstance(
   let n = 1;
   while (used.has(instancePanelId(kind, String(n)))) n += 1;
   const id = instancePanelId(kind, String(n));
-  const title = `${paneById(kind).title} ${n}`;
+  const title = translateNow('pane.instanceTitle', {
+    title: paneById(kind).title,
+    number: n,
+  });
   return { state: { ...state, [kind]: [...list, { id, title }] }, id };
 }
 

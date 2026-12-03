@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { translateNow } from '../i18n/i18n.js';
 import { readySignature } from '../viewer/modelSet.js';
 import type { PropertyInfo, ReadProgress } from '../viewer/propertyReads.js';
 import {
@@ -72,7 +73,9 @@ export function usePropertyCatalog(
           status: 'error',
           catalog: [],
           message:
-            err instanceof Error ? err.message : 'Could not read properties',
+            err instanceof Error
+              ? err.message
+              : translateNow('rows.readFailed'),
         });
       },
     );

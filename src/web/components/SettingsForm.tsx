@@ -1,4 +1,5 @@
 import { type ReactNode, useId } from 'react';
+import { useT } from '../i18n/i18n.js';
 import { Button } from '../ui/Button.js';
 import { Checkbox } from '../ui/Checkbox.js';
 import { Field, FieldHint, FieldLabel, FieldTitle } from '../ui/Field.js';
@@ -114,13 +115,17 @@ function ToggleRow({ field, value, set }: RowProps<ToggleField>) {
 }
 
 function NumberRow({ field, value, set }: RowProps<NumberFieldDef>) {
+  const t = useT();
   const parsed = Number(value ?? Number.NaN);
   const current = Number.isFinite(parsed) ? parsed : field.min;
   if (field.slider) {
     const { step, format } = field.slider;
     return (
       <SettingsField
-        label={`${field.label} ${format(current)}`}
+        label={t('form.labelValue', {
+          label: field.label,
+          value: format(current),
+        })}
         hint={field.hint}
       >
         {(id) => (
@@ -216,6 +221,7 @@ function MultiRow({ field, value, set }: RowProps<MultiField>) {
 }
 
 function ListRow({ field, value, set }: RowProps<ListField>) {
+  const t = useT();
   const items = strings(value);
   const min = field.min ?? 0;
   const Item = field.itemType === 'color' ? 'input' : Input;
@@ -247,7 +253,7 @@ function ListRow({ field, value, set }: RowProps<ListField>) {
               disabled={items.length <= min}
               onClick={() => set(items.filter((_, at) => at !== index))}
             >
-              Remove
+              {t('ui.remove')}
             </Button>
           </li>
         ))}

@@ -1,5 +1,6 @@
 import { isRecord } from '../../shared/guards.js';
 import type { PropertyRow } from '../../shared/types.js';
+import { translateNow } from '../i18n/i18n.js';
 import type { Color } from '../viewer/colorLayers.js';
 import type { ModelDbId } from '../viewer/modelSet.js';
 import {
@@ -195,7 +196,9 @@ function rangeColoring(
   if (units.mixed) {
     return {
       ...buildColoring('property', spec.property, [], () => null, [], []),
-      note: `Values mix units (${units.units.join(', ')}), so they cannot be ranged`,
+      note: translateNow('colors.rangesMixedUnits', {
+        units: units.units.join(', '),
+      }),
     };
   }
   const edges = quantileEdges([...parsed.values()], RANGE_BINS);
@@ -302,7 +305,11 @@ export function entryOf(
 
 export function legendCsv(coloring: Coloring): string {
   return toDelimited(
-    ['Value', 'Color', 'Count'],
+    [
+      translateNow('export.excel.header.value'),
+      translateNow('export.excel.header.color'),
+      translateNow('export.excel.header.count'),
+    ],
     coloring.legend.map((entry) => [entry.label, entry.color, entry.count]),
     ',',
   );

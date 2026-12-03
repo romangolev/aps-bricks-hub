@@ -1,3 +1,4 @@
+import { translateNow } from '../i18n/i18n.js';
 import { buildIfc } from '../ifc/buildIfc.js';
 import { mapToIfc } from '../ifc/mapToIfc.js';
 import { DEFAULT_IFC_SETTINGS } from '../ifc/settings.js';
@@ -5,7 +6,9 @@ import type { IfcSettings } from '../ifc/types.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { saveBlob } from './download.js';
 import {
+  exportFailed,
   formatCount,
+  joinNotes,
   missingModels,
   tick,
   tooLargeReason,
@@ -43,26 +46,51 @@ export interface IfcExportOptions {
 export function describeIfcStatus(status: IfcExportStatus): string {
   switch (status.phase) {
     case 'reading':
-      return 'Reading model';
+      return translateNow('export.phase.readingModel');
     case 'building':
-      return 'Building IFC';
+      return translateNow('export.phase.buildingIfc');
     case 'done': {
-      const base = `Exported ${formatCount(status.elementCount)} elements, ${formatCount(status.triangleCount)} triangles`;
+      const base = translateNow('export.ifc.done', {
+        count: status.elementCount,
+        n: formatCount(status.elementCount),
+        triangles: formatCount(status.triangleCount),
+      });
       const notes: string[] = [];
       if (status.missing?.length) {
-        notes.push(`missing ${status.missing.join(', ')}`);
+        notes.push(
+          translateNow('export.note.missing', {
+            names: status.missing.join(', '),
+          }),
+        );
       }
       if (status.skipped) {
-        notes.push(`${formatCount(status.skipped)} fragments skipped`);
+        notes.push(
+          translateNow('export.note.fragmentsSkipped', {
+            count: status.skipped,
+            n: formatCount(status.skipped),
+          }),
+        );
       }
-      if (status.levelsUnavailable) notes.push('levels unavailable');
+      if (status.levelsUnavailable) {
+        notes.push(translateNow('export.note.levelsUnavailable'));
+      }
       if (status.generatedIds) {
-        notes.push(`${formatCount(status.generatedIds)} ids generated`);
+        notes.push(
+          translateNow('export.note.idsGenerated', {
+            count: status.generatedIds,
+            n: formatCount(status.generatedIds),
+          }),
+        );
       }
-      return notes.length ? `${base}, ${notes.join(', ')}` : base;
+      return notes.length
+        ? translateNow('export.doneWithNotes', {
+            base,
+            notes: joinNotes(notes),
+          })
+        : base;
     }
     case 'empty':
-      return 'No elements to export';
+      return translateNow('export.noElements');
     case 'error':
       return status.message;
   }
@@ -117,7 +145,7 @@ export async function exportToIfc(
       if (size > maxBytes) {
         return emit({
           phase: 'error',
-          message: `Export failed: ${tooLargeReason(maxBytes)}`,
+          message: exportFailed(tooLargeReason(maxBytes)),
         });
       }
       parts.push(part);
@@ -145,8 +173,8 @@ export async function exportToIfc(
       phase: 'error',
       message:
         err instanceof Error && err.message
-          ? `Export failed: ${err.message}`
-          : 'Export failed',
+          ? exportFailed(err.message)
+          : exportFailed(),
     });
   }
 }

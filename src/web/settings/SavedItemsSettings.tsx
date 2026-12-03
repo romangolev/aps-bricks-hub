@@ -1,5 +1,6 @@
 import { type ChangeEvent, useRef, useState } from 'react';
 import { saveBlob } from '../extensions/download.js';
+import { formatCount, formatFixed } from '../i18n/format.js';
 import { useT } from '../i18n/i18n.js';
 import { usePersisted } from '../storage.js';
 import {
@@ -14,6 +15,8 @@ import {
 } from '../store/savedStore.js';
 import { notify } from '../tasks/notifications.js';
 import { Button } from '../ui/Button.js';
+import { useSettings } from './SettingsContext.js';
+import type { Language } from './settings.js';
 
 export const SAVED_EXPORT_FILE = 'bsh-saved.json';
 
@@ -22,27 +25,26 @@ interface Notice {
   error: boolean;
 }
 
-function counts(items: readonly SavedItem[]): string {
+function counts(items: readonly SavedItem[], empty: string): string {
   const byKind = new Map<string, number>();
   for (const item of items) {
     byKind.set(item.kind, (byKind.get(item.kind) ?? 0) + 1);
   }
-  if (!byKind.size) return 'Nothing saved yet.';
+  if (!byKind.size) return empty;
   return [...byKind].map(([kind, n]) => `${kind}: ${n}`).join(', ');
 }
 
-function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? '' : 's'}`;
-}
-
-function bytesLabel(value: number): string {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)} MB`;
-  if (value >= 1000) return `${Math.round(value / 1000)} KB`;
-  return `${value} B`;
+function bytesLabel(value: number, language: Language): string {
+  if (value >= 1_000_000)
+    return `${formatFixed(value / 1_000_000, 1, language)} MB`;
+  if (value >= 1000)
+    return `${formatCount(Math.round(value / 1000), language)} KB`;
+  return `${formatCount(value, language)} B`;
 }
 
 export function SavedItemsSettings() {
   const t = useT();
+  const { language } = useSettings().settings;
   const input = useRef<HTMLInputElement>(null);
   const [items] = usePersisted(SAVED);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -58,14 +60,14 @@ export function SavedItemsSettings() {
     target.value = '';
     if (!file) return;
     if (file.size > MAX_IMPORT_BYTES) {
-      report({ text: 'File is too large.', error: true });
+      report({ text: t('savedItems.tooLarge'), error: true });
       return;
     }
     let text: string;
     try {
       text = await file.text();
     } catch {
-      report({ text: 'Could not read the file.', error: true });
+      report({ text: t('savedItems.unreadable'), error: true });
       return;
     }
     const result = importSaved(text);
@@ -73,19 +75,19 @@ export function SavedItemsSettings() {
       report({ text: result.error, error: true });
       return;
     }
-    const skipped = result.rejected
-      ? `, skipped ${plural(result.rejected, 'invalid item')}`
-      : '';
-    const older = result.older
-      ? `, kept ${plural(result.older, 'newer stored item')}`
-      : '';
-    const dropped = result.dropped
-      ? `, dropped ${plural(result.dropped, 'item')} over the limit of ${MAX_ITEMS}`
-      : '';
-    report({
-      text: `Imported ${plural(result.accepted, 'item')}${skipped}${older}${dropped}.`,
-      error: false,
-    });
+    const parts = [t('savedItems.imported', { count: result.accepted })];
+    if (result.rejected) {
+      parts.push(t('savedItems.skipped', { count: result.rejected }));
+    }
+    if (result.older) {
+      parts.push(t('savedItems.older', { count: result.older }));
+    }
+    if (result.dropped) {
+      parts.push(
+        t('savedItems.dropped', { count: result.dropped, max: MAX_ITEMS }),
+      );
+    }
+    report({ text: parts.join(' '), error: false });
   };
 
   return (
@@ -94,8 +96,11 @@ export function SavedItemsSettings() {
         {t('settings.savedItems')}
       </h3>
       <p className="settings__hint">
-        Presets and other saved configurations. {counts(items)}{' '}
-        {bytesLabel(savedBytes())} of {bytesLabel(MAX_TOTAL_BYTES)} used.
+        {t('savedItems.hint', {
+          counts: counts(items, t('savedItems.none')),
+          used: bytesLabel(savedBytes(), language),
+          max: bytesLabel(MAX_TOTAL_BYTES, language),
+        })}
       </p>
       <div className="settings__actions">
         <Button
@@ -106,15 +111,15 @@ export function SavedItemsSettings() {
             )
           }
         >
-          Export saved items
+          {t('savedItems.export')}
         </Button>
         <Button onClick={() => input.current?.click()}>
-          Import saved items
+          {t('savedItems.import')}
         </Button>
         <input
           ref={input}
           type="file"
-          aria-label="Saved items file"
+          aria-label={t('savedItems.fileLabel')}
           accept="application/json,.json"
           className="visually-hidden"
           onChange={onFile}

@@ -16,6 +16,7 @@ import {
   saveSummaryPreset,
   summaryPresetKey,
 } from '../extensions/summaryPresets.js';
+import { useT } from '../i18n/i18n.js';
 import { useSavedKindItems } from '../store/savedKinds.js';
 import {
   exportSaved,
@@ -30,19 +31,12 @@ import { usePropertyCatalog } from './usePropertyCatalog.js';
 
 export const SUMMARY_PRESET_EXPORT_FILE = 'bsh-summary-presets.json';
 
-const SAVE_FAILED =
-  'Could not save the preset. Delete some saved items and try again.';
-
 const NO_GAPS = (): string[] => [];
 
 const STARTERS = BUILT_IN_SUMMARY_PRESETS.flatMap((starter) => {
   const spec = presetToSpec(starter.data);
   return spec ? [{ starter, spec }] : [];
 });
-
-function notInModel(missing: readonly string[]): string {
-  return `Not in this model: ${missing.join(', ')}`;
-}
 
 interface SummaryPresetMenuProps {
   properties: readonly string[];
@@ -51,16 +45,13 @@ interface SummaryPresetMenuProps {
   gaps?: (names: readonly string[]) => string[];
 }
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? '' : 's'}`;
-}
-
 export function SummaryPresetMenu({
   properties,
   view,
   apply,
   gaps = NO_GAPS,
 }: SummaryPresetMenuProps) {
+  const t = useT();
   const saved = useSavedKindItems(SUMMARY_PRESETS);
   const [lastId, setLastId] = useState<string | null>(null);
   const current = summaryPresetKey(properties, view);
@@ -77,14 +68,21 @@ export function SummaryPresetMenu({
   const builtin = STARTERS.find(({ spec }) => keyOf(spec) === current);
   const ownMatch = own.find(({ spec }) => keyOf(spec) === current);
   const target = ownMatch?.item ?? saved.find((item) => item.id === lastId);
-  const label = builtin?.starter.name ?? ownMatch?.item.name ?? 'Custom';
+  const label =
+    builtin?.starter.name ?? ownMatch?.item.name ?? t('summaryPreset.custom');
 
   const missingIn = (spec: SummarySpecPart) =>
     gaps(viewPropertyNames(spec.properties, spec.view.columns));
 
   const note = (spec: SummarySpecPart) => {
     const missing = missingIn(spec);
-    return missing.length > 0 ? { description: notInModel(missing) } : {};
+    return missing.length > 0
+      ? {
+          description: t('summaryPreset.notInModel', {
+            names: missing.join(', '),
+          }),
+        }
+      : {};
   };
 
   const choose = (name: string, spec: SummarySpecPart, id: string | null) => {
@@ -93,20 +91,23 @@ export function SummaryPresetMenu({
     apply(spec, missing);
     notify(
       missing.length > 0
-        ? `Applied the summary preset "${name}". ${notInModel(missing)}.`
-        : `Applied the summary preset "${name}"`,
+        ? t('summaryPreset.appliedMissing', {
+            name,
+            names: missing.join(', '),
+          })
+        : t('summaryPreset.applied', { name }),
       { tone: 'success' },
     );
   };
 
   const saveAs = () =>
     promptPresetName({
-      title: 'Save current as preset',
-      confirm: 'Save preset',
+      title: t('summaryPreset.saveAsTitle'),
+      confirm: t('summaryPreset.saveConfirm'),
       onSubmit: (name) => {
         const item = saveSummaryPreset(name, properties, view);
         if (item) setLastId(item.id);
-        else notify(SAVE_FAILED, { tone: 'error' });
+        else notify(t('summaryPreset.saveFailed'), { tone: 'error' });
       },
     });
 
@@ -133,7 +134,7 @@ export function SummaryPresetMenu({
     { kind: 'separator' as const, id: 'actions-sep' },
     {
       id: 'save-as',
-      label: 'Save current as preset...',
+      label: t('summaryPreset.saveAs'),
       icon: 'plus' as const,
       onSelect: saveAs,
     },
@@ -141,38 +142,38 @@ export function SummaryPresetMenu({
       ? [
           {
             id: 'update',
-            label: `Update "${target.name}" with the current summary`,
+            label: t('summaryPreset.update', { name: target.name }),
             onSelect: () => {
               if (
                 !saveSummaryPreset(target.name, properties, view, target.id)
               ) {
-                notify(SAVE_FAILED, { tone: 'error' });
+                notify(t('summaryPreset.saveFailed'), { tone: 'error' });
               }
             },
           },
           {
             id: 'rename',
-            label: 'Rename...',
+            label: t('summaryPreset.rename'),
             onSelect: () =>
               promptPresetName({
-                title: 'Rename preset',
-                confirm: 'Rename',
+                title: t('summaryPreset.renameTitle'),
+                confirm: t('common.rename'),
                 initial: target.name,
                 onSubmit: (name) => {
                   if (!SUMMARY_PRESETS.rename(target.id, name)) {
-                    notify('Could not rename the preset.', { tone: 'error' });
+                    notify(t('summaryPreset.renameFailed'), { tone: 'error' });
                   }
                 },
               }),
           },
           {
             id: 'delete',
-            label: 'Delete',
+            label: t('common.delete'),
             onSelect: () => {
               if (SUMMARY_PRESETS.remove(target.id)) {
                 setLastId(null);
               } else {
-                notify('Could not delete the preset.', { tone: 'error' });
+                notify(t('summaryPreset.deleteFailed'), { tone: 'error' });
               }
             },
           },
@@ -182,14 +183,14 @@ export function SummaryPresetMenu({
 
   return (
     <Menu
-      label="Summary presets"
+      label={t('summaryPreset.menu')}
       triggerVariant="button"
       triggerClassName="bsh-presets-trigger"
       align="start"
       trigger={
         <>
           <Icon name="layers" size={13} />
-          <span>Presets</span>
+          <span>{t('summaryPreset.presets')}</span>
           <span className="bsh-presets-trigger__value" title={label}>
             {label}
           </span>
@@ -207,6 +208,7 @@ export function SummaryPresetSection({
   view,
   apply,
 }: Omit<SummaryPresetMenuProps, 'gaps'> & { adapter: ViewerAdapter | null }) {
+  const t = useT();
   const catalog = usePropertyCatalog(adapter);
   const fileInput = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState('');
@@ -221,38 +223,44 @@ export function SummaryPresetSection({
     input.value = '';
     if (!file) return;
     if (file.size > MAX_IMPORT_BYTES) {
-      notify('File is too large.', { tone: 'error' });
+      notify(t('savedItems.tooLarge'), { tone: 'error' });
       return;
     }
     let text: string;
     try {
       text = await file.text();
     } catch {
-      notify('Could not read the file.', { tone: 'error' });
+      notify(t('savedItems.unreadable'), { tone: 'error' });
       return;
     }
     const result = importSaved(text);
-    notify(result.error ?? `Imported ${plural(result.accepted, 'item')}.`, {
-      tone: result.error ? 'error' : 'success',
-    });
+    notify(
+      result.error ?? t('savedItems.imported', { count: result.accepted }),
+      {
+        tone: result.error ? 'error' : 'success',
+      },
+    );
   };
 
   return (
     <fieldset className="settings__section">
-      <legend className="settings__heading">Preset</legend>
+      <legend className="settings__heading">{t('summaryPreset.legend')}</legend>
       <SummaryPresetMenu
         properties={properties}
         view={view}
         gaps={gaps}
         apply={(spec, missing) => {
           apply(spec, missing);
-          setNote(missing.length > 0 ? `${notInModel(missing)}.` : '');
+          setNote(
+            missing.length > 0
+              ? t('summaryPreset.missingNote', {
+                  names: missing.join(', '),
+                })
+              : '',
+          );
         }}
       />
-      <p className="settings__hint">
-        Pick a preset, or save the current summary as your own, then update,
-        rename or delete it from the same menu.
-      </p>
+      <p className="settings__hint">{t('summaryPreset.hint')}</p>
       {note ? (
         <p className="settings__hint" role="status">
           {note}
@@ -269,15 +277,15 @@ export function SummaryPresetSection({
             )
           }
         >
-          Export presets
+          {t('summaryPreset.export')}
         </Button>
         <Button onClick={() => fileInput.current?.click()}>
-          Import presets
+          {t('summaryPreset.import')}
         </Button>
         <input
           ref={fileInput}
           type="file"
-          aria-label="Summary presets file"
+          aria-label={t('summaryPreset.fileAria')}
           accept="application/json,.json"
           className="visually-hidden"
           onChange={onFile}

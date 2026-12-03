@@ -7,6 +7,7 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAX_COMBINED_MODELS } from '../../../shared/combined.js';
 import {
   listRecentModels,
   PINNED_KEY,
@@ -384,7 +385,10 @@ describe('RecentStrip row menu', () => {
     renderCollapsed(target({ canAdd: () => false }));
     const item = within(openMenu()).getByText('Add to open model');
     expect(item).toHaveAttribute('aria-disabled', 'true');
-    expect(item).toHaveAttribute('title', 'Combined viewer holds 6 models');
+    expect(item).toHaveAttribute(
+      'title',
+      `Combined viewer holds ${MAX_COMBINED_MODELS} models`,
+    );
   });
 
   it('hides the add item without an open viewer', () => {

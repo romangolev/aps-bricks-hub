@@ -1,8 +1,15 @@
 import { triangleVertexCount } from '../../shared/mesh.js';
+import { translateNow } from '../i18n/i18n.js';
 import type { GeometryPart } from '../viewer/geometryTypes.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { saveBlob } from './download.js';
-import { formatCount, missingModels, tooLargeReason } from './exportCommon.js';
+import {
+  exportFailed,
+  formatCount,
+  joinNotes,
+  missingModels,
+  tooLargeReason,
+} from './exportCommon.js';
 
 export interface GlbBuildOptions {
   generator?: string;
@@ -310,27 +317,40 @@ export function buildGlb(
 export function describeGlbStatus(status: GlbExportStatus): string {
   switch (status.phase) {
     case 'reading':
-      return 'Reading geometry';
+      return translateNow('export.phase.readingGeometry');
     case 'building':
-      return 'Building GLB';
+      return translateNow('export.phase.buildingGlb');
     case 'done':
       return doneText(status);
     case 'empty':
-      return 'No geometry to export';
+      return translateNow('export.noGeometry');
     case 'error':
       return status.message;
   }
 }
 
 function doneText(status: Extract<GlbExportStatus, { phase: 'done' }>): string {
-  const base = `Exported ${formatCount(status.triangleCount)} triangles in ${formatCount(status.meshCount)} meshes`;
+  const base = translateNow('export.glb.done', {
+    triangles: formatCount(status.triangleCount),
+    meshes: formatCount(status.meshCount),
+  });
   const notes: string[] = [];
-  if (status.missing?.length)
-    notes.push(`missing ${status.missing.join(', ')}`);
-  if (status.skipped) {
-    notes.push(`${formatCount(status.skipped)} fragments skipped`);
+  if (status.missing?.length) {
+    notes.push(
+      translateNow('export.note.missing', { names: status.missing.join(', ') }),
+    );
   }
-  return notes.length ? `${base}, ${notes.join(', ')}` : base;
+  if (status.skipped) {
+    notes.push(
+      translateNow('export.note.fragmentsSkipped', {
+        count: status.skipped,
+        n: formatCount(status.skipped),
+      }),
+    );
+  }
+  return notes.length
+    ? translateNow('export.doneWithNotes', { base, notes: joinNotes(notes) })
+    : base;
 }
 
 export async function exportGeometryToGlb(
@@ -374,8 +394,8 @@ export async function exportGeometryToGlb(
       phase: 'error',
       message:
         err instanceof Error && err.message
-          ? `Export failed: ${err.message}`
-          : 'Export failed',
+          ? exportFailed(err.message)
+          : exportFailed(),
     });
   }
 }

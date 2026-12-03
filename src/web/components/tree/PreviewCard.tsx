@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { TreeNode } from '../../../shared/types.js';
 import { thumbnailPath } from '../../api/client.js';
+import { useT } from '../../i18n/i18n.js';
 import { Popover, PopoverPopup } from '../../ui/Popover.js';
 import { versionParts } from './TreeRowView.js';
 import { formatSize } from './treeView.js';
@@ -29,6 +30,7 @@ export function PreviewCard({
   showImage,
   onClose,
 }: PreviewCardProps) {
+  const t = useT();
   const [failed, setFailed] = useState(false);
   const parts = node.kind === 'version' ? versionParts(node.name) : null;
   const urn = node.tipUrn ?? node.urn;
@@ -59,7 +61,7 @@ export function PreviewCard({
     >
       <PopoverPopup
         className="tree-preview"
-        aria-label={`Preview of ${node.name}`}
+        aria-label={t('preview.of', { name: node.name })}
         anchor={point}
         initialFocus={false}
         finalFocus={false}
@@ -69,13 +71,13 @@ export function PreviewCard({
             <img
               className="tree-preview__image"
               src={thumbnailPath(urn, 200)}
-              alt={`Thumbnail of ${node.name}`}
+              alt={t('preview.thumbnailOf', { name: node.name })}
               loading="lazy"
               onError={() => setFailed(true)}
             />
           ) : (
             <span className="tree-preview__image tree-preview__image--empty">
-              No thumbnail
+              {t('preview.noThumbnail')}
             </span>
           )
         ) : null}
@@ -90,9 +92,9 @@ export function PreviewCard({
             <span
               className="tree-row__latest"
               role="note"
-              aria-label="Latest version"
+              aria-label={t('tree.latestVersion')}
             >
-              Latest
+              {t('tree.latest')}
             </span>
           ) : null}
           {meta.length > 0 ? (

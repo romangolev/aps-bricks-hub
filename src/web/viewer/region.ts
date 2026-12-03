@@ -1,4 +1,5 @@
 import { detectRegion, type ViewerRegion } from '../../shared/region.js';
+import { translateNow } from '../i18n/i18n.js';
 
 export { detectRegion, type ViewerRegion };
 
@@ -39,7 +40,7 @@ export function resetRegion(): void {
 }
 
 export function regionConflictMessage(region: ViewerRegion): string {
-  return `This model is in the ${region} region. The viewer supports one region per page.`;
+  return translateNow('viewer.regionConflict', { region });
 }
 
 export class RegionConflictError extends Error {

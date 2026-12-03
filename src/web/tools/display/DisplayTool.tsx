@@ -1,4 +1,5 @@
 import type { FormDefinition } from '../../components/SettingsForm.js';
+import { translateNow } from '../../i18n/i18n.js';
 import type { ViewerAdapter } from '../../viewer/ViewerAdapter.js';
 import { type ToolContribution, ViewerTool } from '../kernel/ViewerTool.js';
 import {
@@ -10,62 +11,100 @@ import {
 } from './displaySettings.js';
 
 export const DISPLAY_FORM: FormDefinition<DisplayToolSettings> = {
-  title: 'Rendering',
-  intro:
-    'Lighting, shadows, edges and rendering quality of the active viewer. Options this viewer build does not offer stay unchanged.',
+  get title() {
+    return translateNow('tools.display.rendering');
+  },
+  get intro() {
+    return translateNow('tools.display.intro');
+  },
   fields: [
     {
       key: 'lightPreset',
       kind: 'select',
-      label: 'Light preset',
+      get label() {
+        return translateNow('tools.display.lightPreset');
+      },
       options: [
-        { value: '', label: 'Model default' },
+        {
+          value: '',
+          get label() {
+            return translateNow('tools.display.modelDefault');
+          },
+        },
         ...LIGHT_PRESETS.map((preset) => ({
           value: String(preset.value),
           label: preset.label,
         })),
       ],
-      hint: 'A light preset carries its own background, so the app theme still owns the page around the viewer.',
+      get hint() {
+        return translateNow('tools.display.lightPresetHint');
+      },
     },
     {
       key: 'groundShadow',
       kind: 'toggle',
-      label: 'Ground shadow',
-      hint: 'Not available on 2D sheets.',
+      get label() {
+        return translateNow('tools.display.groundShadow');
+      },
+      get hint() {
+        return translateNow('tools.display.not2d');
+      },
     },
     {
       key: 'groundReflection',
       kind: 'toggle',
-      label: 'Ground reflection',
-      hint: 'Not available on 2D sheets.',
+      get label() {
+        return translateNow('tools.display.groundReflection');
+      },
+      get hint() {
+        return translateNow('tools.display.not2d');
+      },
     },
     {
       key: 'edges',
       kind: 'toggle',
-      label: 'Edges',
-      hint: 'Draws edge topology where the model has it.',
+      get label() {
+        return translateNow('tools.display.edges');
+      },
+      get hint() {
+        return translateNow('tools.display.edgesHint');
+      },
     },
     {
       key: 'ambientOcclusion',
       kind: 'toggle',
-      label: 'Ambient occlusion',
-      hint: 'Darker creases and corners. Costs frame time on large models.',
+      get label() {
+        return translateNow('tools.display.ao');
+      },
+      get hint() {
+        return translateNow('tools.display.aoHint');
+      },
     },
     {
       key: 'antialiasing',
       kind: 'toggle',
-      label: 'Antialiasing',
-      hint: 'Smoother diagonals. Costs frame time on large models.',
+      get label() {
+        return translateNow('tools.display.aa');
+      },
+      get hint() {
+        return translateNow('tools.display.aaHint');
+      },
     },
     {
       key: 'performance',
       kind: 'toggle',
-      label: 'Optimise navigation',
-      hint: 'Turns antialiasing and ambient occlusion off while the camera moves, and stops progressive rendering. Smooth on large models, softer while moving.',
+      get label() {
+        return translateNow('tools.display.performance');
+      },
+      get hint() {
+        return translateNow('tools.display.performanceHint');
+      },
     },
   ],
   reset: {
-    label: 'Reset display',
+    get label() {
+      return translateNow('tools.display.reset');
+    },
     patch: {
       lightPreset: DEFAULT_DISPLAY_SETTINGS.lightPreset,
       groundShadow: DEFAULT_DISPLAY_SETTINGS.groundShadow,
@@ -84,10 +123,16 @@ function apply(adapter: ViewerAdapter, settings: DisplayToolSettings): void {
 
 export class DisplayTool extends ViewerTool<DisplayToolSettings> {
   readonly id = 'display';
-  readonly title = 'Viewer display';
-  readonly description = 'Lighting, shadows, edges and rendering quality.';
   readonly settings = DISPLAY_SETTINGS;
   readonly form = DISPLAY_FORM;
+
+  get title(): string {
+    return translateNow('tools.display.title');
+  }
+
+  get description(): string {
+    return translateNow('tools.display.description');
+  }
 
   contribute(): ToolContribution {
     return {};

@@ -1,4 +1,5 @@
 import { recallModel } from '../api/modelStore.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import type { ModalBodyProps, ModalDefinition } from '../modal/types.js';
 import { Button } from '../ui/Button.js';
 import { usePublishedAdapter } from '../viewer/activeAdapterStore.js';
@@ -8,6 +9,7 @@ import { saveModelSetPrompt } from './ModelSets.js';
 export const MODELS_SETTINGS_ID = 'models-settings';
 
 export function ModelsSettingsBody({ close }: ModalBodyProps) {
+  const t = useT();
   const urns = useModels(usePublishedAdapter()).map((model) => model.id);
   return (
     <div className="settings">
@@ -16,12 +18,10 @@ export function ModelsSettingsBody({ close }: ModalBodyProps) {
         aria-labelledby="models-settings-sets"
       >
         <h3 id="models-settings-sets" className="settings__heading">
-          Model sets
+          {t('modelSets.title')}
         </h3>
         <p className="settings__hint">
-          {urns.length > 0
-            ? 'Save the models of the active viewer as a model set. Documents home lists it and opens them together again.'
-            : 'Open a model to save it as a model set.'}
+          {urns.length > 0 ? t('models.saveHint') : t('models.saveEmptyHint')}
         </p>
         <div className="settings__actions">
           <Button
@@ -33,7 +33,7 @@ export function ModelsSettingsBody({ close }: ModalBodyProps) {
               );
             }}
           >
-            Save as model set
+            {t('models.saveAsSet')}
           </Button>
         </div>
       </section>
@@ -43,7 +43,9 @@ export function ModelsSettingsBody({ close }: ModalBodyProps) {
 
 export const MODELS_SETTINGS_MODAL: ModalDefinition = {
   id: MODELS_SETTINGS_ID,
-  title: 'Models settings',
+  get title() {
+    return translateNow('models.settings');
+  },
   size: 'sm',
   Body: ModelsSettingsBody,
 };

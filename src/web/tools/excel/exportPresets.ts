@@ -7,6 +7,7 @@ import {
   readExcelSettings,
 } from '../../extensions/exportFormats.js';
 import { sanitizePropertyNames } from '../../extensions/propertyNames.js';
+import { translateNow } from '../../i18n/i18n.js';
 import { defineSavedKind } from '../../store/savedKinds.js';
 
 type ExportPresetData = {
@@ -35,7 +36,9 @@ interface BuiltInExportPreset {
 export const BUILT_IN_EXPORT_PRESETS: readonly BuiltInExportPreset[] = [
   {
     id: 'classification-audit',
-    name: 'Classification audit',
+    get name() {
+      return translateNow('tools.excel.preset.classificationAudit');
+    },
     data: {
       properties: ['Category', 'Name', 'Assembly Code', 'Classification Code'],
       format: 'xlsx',
@@ -47,7 +50,9 @@ export const BUILT_IN_EXPORT_PRESETS: readonly BuiltInExportPreset[] = [
   },
   {
     id: 'levels-and-categories',
-    name: 'Levels and categories',
+    get name() {
+      return translateNow('tools.excel.preset.levelsAndCategories');
+    },
     data: {
       properties: ['Level', 'Category', 'Name'],
       format: 'xlsx',
@@ -59,7 +64,9 @@ export const BUILT_IN_EXPORT_PRESETS: readonly BuiltInExportPreset[] = [
   },
   {
     id: 'everything',
-    name: 'Everything',
+    get name() {
+      return translateNow('tools.excel.preset.everything');
+    },
     everyColumn: true,
     data: {
       properties: DEFAULT_EXPORT_PROPERTIES,

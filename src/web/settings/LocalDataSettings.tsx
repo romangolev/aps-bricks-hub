@@ -46,13 +46,14 @@ export function LocalDataSettings() {
   const clear = () => {
     const result = clearLocalData({ preferences });
     setConfirming(false);
-    setNotice(
-      `Cleared ${result.keys} ${result.keys === 1 ? 'key' : 'keys'} (${formatStorageBytes(result.bytes)}). ${
-        preferences
-          ? 'Preferences are back to their defaults.'
-          : 'Preferences were kept.'
-      }`,
-    );
+    const cleared = t('localData.cleared', {
+      count: result.keys,
+      size: formatStorageBytes(result.bytes),
+    });
+    const prefs = preferences
+      ? t('localData.prefsReset')
+      : t('localData.prefsKept');
+    setNotice(`${cleared} ${prefs}`);
   };
 
   return (
@@ -64,36 +65,43 @@ export function LocalDataSettings() {
         {t('settings.localData')}
       </h3>
       <p className="settings__hint">
-        This app stores about {formatStorageBytes(report.total.bytes)} across{' '}
-        {report.total.keys} {report.total.keys === 1 ? 'key' : 'keys'}.{' '}
-        {formatStorageBytes(report.personal.bytes)} is personal data and{' '}
-        {formatStorageBytes(report.preference.bytes)} is preferences. The viewer
-        keeps its own model cache, which is not counted or cleared here.
+        {t('localData.summary', {
+          count: report.total.keys,
+          total: formatStorageBytes(report.total.bytes),
+          personal: formatStorageBytes(report.personal.bytes),
+          preference: formatStorageBytes(report.preference.bytes),
+        })}
       </p>
       {families.length > 0 ? (
-        <ul className="settings__readout" aria-label="Storage use by data type">
+        <ul
+          className="settings__readout"
+          aria-label={t('localData.usageLabel')}
+        >
           {families.map((family) => (
             <li key={family.id} className="settings__readout-row">
               <span className="settings__readout-name">
-                {family.label}
-                {family.kind === 'other' ? ' (not cleared)' : ''}
+                {family.kind === 'other'
+                  ? t('localData.familyNotCleared', { name: family.label })
+                  : family.label}
               </span>
               <span>
-                {family.keys} {family.keys === 1 ? 'key' : 'keys'} ·{' '}
-                {formatStorageBytes(family.bytes)}
+                {t('storage.familyUsage', {
+                  count: family.keys,
+                  size: formatStorageBytes(family.bytes),
+                })}
               </span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="settings__hint">Nothing is stored in this browser yet.</p>
+        <p className="settings__hint">{t('localData.empty')}</p>
       )}
       {confirming ? (
         <fieldset
           ref={confirmRef}
           tabIndex={-1}
           className="settings__confirm"
-          aria-label="Confirm clearing local data"
+          aria-label={t('localData.confirmLabel')}
           onKeyDown={(event) => {
             if (event.key !== 'Escape') return;
             event.preventDefault();
@@ -102,12 +110,10 @@ export function LocalDataSettings() {
           }}
         >
           <p className="settings__total">
-            Clear {report.personal.keys} personal{' '}
-            {report.personal.keys === 1 ? 'key' : 'keys'} (
-            {formatStorageBytes(report.personal.bytes)}) from this browser?
-            Saved items, workspaces, pane setup, paint marks and the stored
-            open-model list are removed. Open tabs stay open until a reload. You
-            stay signed in.
+            {t('localData.confirmClear', {
+              count: report.personal.keys,
+              size: formatStorageBytes(report.personal.bytes),
+            })}
           </p>
           <FieldLabel layout="inline">
             <Checkbox
@@ -115,15 +121,18 @@ export function LocalDataSettings() {
               disabled={report.preference.keys === 0}
               onChange={(event) => setPreferences(event.target.checked)}
             />
-            Also reset preferences ({report.preference.keys}{' '}
-            {report.preference.keys === 1 ? 'key' : 'keys'},{' '}
-            {formatStorageBytes(report.preference.bytes)})
+            {t('localData.alsoResetPrefs', {
+              count: report.preference.keys,
+              size: formatStorageBytes(report.preference.bytes),
+            })}
           </FieldLabel>
           <div className="settings__actions">
             <Button variant="primary" disabled={!canClear} onClick={clear}>
-              Clear all local data
+              {t('localData.clearConfirm')}
             </Button>
-            <Button onClick={() => setConfirming(false)}>Cancel</Button>
+            <Button onClick={() => setConfirming(false)}>
+              {t('ui.cancel')}
+            </Button>
           </div>
         </fieldset>
       ) : (
@@ -133,7 +142,7 @@ export function LocalDataSettings() {
             disabled={report.total.keys === 0}
             onClick={() => setConfirming(true)}
           >
-            Clear all local data…
+            {t('localData.clear')}
           </Button>
         </div>
       )}

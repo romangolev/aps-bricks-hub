@@ -2,6 +2,8 @@ import { type ComponentType, lazy } from 'react';
 import type { Command } from '../commands/types.js';
 import type { IconName } from '../components/icons.js';
 import { requestDeepSearch } from '../components/tree/deepSearchSignal.js';
+import type { MessageId } from '../i18n/en.js';
+import { translateNow } from '../i18n/i18n.js';
 import { currentAdapter } from '../viewer/activeAdapterStore.js';
 import { clearColoring } from '../viewer/modelColoring.js';
 import { PANEL_SEPARATOR, type PanelId } from './panelIds.js';
@@ -69,6 +71,12 @@ export interface PaneDefinition {
   commands?: (ctx: PaneCommandContext) => readonly Command[];
 }
 
+type PaneSource = Omit<PaneDefinition, 'title' | 'description' | 'category'> & {
+  title: MessageId;
+  description: MessageId;
+  category: MessageId;
+};
+
 function lazyPane<P extends object>(
   load: () => Promise<ComponentType<P>>,
 ): ComponentType<P> {
@@ -79,12 +87,12 @@ const loadPanes = () => import('./panes.js');
 
 export const TREE_WIDTH_DEFAULT = 320;
 
-export const PANES: readonly PaneDefinition[] = [
+const PANE_SOURCES: readonly PaneSource[] = [
   {
     id: 'tree',
-    title: 'Documents',
-    description: 'Browse hubs, projects, folders and model versions.',
-    category: 'Workspace',
+    title: 'pane.tree.title',
+    description: 'pane.tree.description',
+    category: 'pane.category.workspace',
     keywords: 'tree files hubs projects folders versions browse',
     icon: 'folder',
     component: lazyPane(() => loadPanes().then((m) => m.TreePane)),
@@ -99,16 +107,16 @@ export const PANES: readonly PaneDefinition[] = [
     commands: (ctx) => [
       {
         id: 'pane.focus.tree',
-        title: 'Go to Documents',
-        group: 'Panes',
+        title: translateNow('pane.goToDocuments'),
+        group: translateNow('command.group.panes'),
         icon: 'folder',
         menu: 'hook',
         run: () => ctx.focus('tree'),
       },
       {
         id: 'docs.search.deep',
-        title: 'Search project files',
-        group: 'Documents',
+        title: translateNow('docs.searchProject'),
+        group: translateNow('command.group.documents'),
         icon: 'search',
         keywords: 'deep search whole project files filters',
         menu: 'hook',
@@ -121,9 +129,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'viewer',
-    title: 'Viewer',
-    description: 'Show models in the Autodesk Viewer.',
-    category: 'Viewer',
+    title: 'pane.viewer.title',
+    description: 'pane.viewer.description',
+    category: 'pane.category.viewer',
     keywords: 'model 3d view scene autodesk',
     icon: 'model',
     component: null,
@@ -139,9 +147,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'summary',
-    title: 'Model summary',
-    description: 'Key properties of the active model at a glance.',
-    category: 'Viewer',
+    title: 'pane.summary.title',
+    description: 'pane.summary.description',
+    category: 'pane.category.viewer',
     keywords: 'properties overview totals key values model',
     icon: 'table',
     component: lazyPane(() => loadPanes().then((m) => m.SummaryPane)),
@@ -158,9 +166,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'dashboard',
-    title: 'Dashboard',
-    description: 'Chart the properties of the active model.',
-    category: 'Analysis',
+    title: 'pane.dashboard.title',
+    description: 'pane.dashboard.description',
+    category: 'pane.category.analysis',
     keywords: 'chart charts graph properties analysis',
     icon: 'chart',
     component: lazyPane(() => loadPanes().then((m) => m.DashboardPane)),
@@ -177,9 +185,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'models',
-    title: 'Models',
-    description: 'Models open in the active viewer.',
-    category: 'Viewer',
+    title: 'pane.models.title',
+    description: 'pane.models.description',
+    category: 'pane.category.viewer',
     keywords: 'layers loaded combined scene list',
     icon: 'layers',
     component: lazyPane(() => loadPanes().then((m) => m.ModelsPane)),
@@ -190,9 +198,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'measurements',
-    title: 'Measurements',
-    description: 'Distances, angles and areas measured in the active viewer.',
-    category: 'Viewer',
+    title: 'pane.measurements.title',
+    description: 'pane.measurements.description',
+    category: 'pane.category.viewer',
     keywords: 'measure distance angle area length dimension',
     icon: 'table',
     component: lazyPane(() => loadPanes().then((m) => m.MeasurementsPane)),
@@ -203,10 +211,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'views',
-    title: 'Sheets and views',
-    description:
-      'Sheets and 3D views of the active model, with favorites and a start view.',
-    category: 'Viewer',
+    title: 'pane.views.title',
+    description: 'pane.views.description',
+    category: 'pane.category.viewer',
     keywords: 'sheets views plans levels 3d 2d start favorite',
     icon: 'model',
     component: lazyPane(() => loadPanes().then((m) => m.ViewsPane)),
@@ -217,10 +224,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'colors',
-    title: 'Colors',
-    description:
-      'Color the model by a property, a chart or rules, with a legend.',
-    category: 'Analysis',
+    title: 'pane.colors.title',
+    description: 'pane.colors.description',
+    category: 'pane.category.analysis',
     keywords: 'color colour legend theme paint property rules',
     icon: 'layers',
     component: lazyPane(() => loadPanes().then((m) => m.ColorsPane)),
@@ -232,8 +238,8 @@ export const PANES: readonly PaneDefinition[] = [
     commands: (_ctx) => [
       {
         id: 'colors.clear',
-        title: 'Clear model colours',
-        group: 'Viewer',
+        title: translateNow('colors.clearModel'),
+        group: translateNow('command.group.viewer'),
         icon: 'layers',
         menu: 'hook',
         run: () => {
@@ -245,10 +251,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'export',
-    title: 'Export',
-    description:
-      'Choose the properties, scope and format, then export the model data.',
-    category: 'Data',
+    title: 'pane.export.title',
+    description: 'pane.export.description',
+    category: 'pane.category.data',
     keywords: 'export excel csv json table properties download',
     icon: 'table',
     component: lazyPane(() => loadPanes().then((m) => m.ExportPane)),
@@ -265,10 +270,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'search',
-    title: 'Search elements',
-    description:
-      'Find elements by name or property value and save them as a set.',
-    category: 'Data',
+    title: 'pane.search.title',
+    description: 'pane.search.description',
+    category: 'pane.category.data',
     keywords: 'find search elements query selection set filter',
     icon: 'search',
     component: lazyPane(() => loadPanes().then((m) => m.SearchPane)),
@@ -285,8 +289,8 @@ export const PANES: readonly PaneDefinition[] = [
     commands: (ctx) => [
       {
         id: 'pane.focus.search',
-        title: 'Search elements',
-        group: 'Panes',
+        title: translateNow('pane.search.title'),
+        group: translateNow('command.group.panes'),
         icon: 'search',
         keywords: 'find element',
         menu: 'hook',
@@ -297,9 +301,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'chart',
-    title: 'Chart',
-    description: 'A chart of chosen model properties.',
-    category: 'Analysis',
+    title: 'pane.chart.title',
+    description: 'pane.chart.description',
+    category: 'pane.category.analysis',
     keywords: 'graph dashboard properties analysis add',
     icon: 'chart',
     component: null,
@@ -319,9 +323,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'modelSummary',
-    title: 'Model summary',
-    description: 'A second summary with its own scope and properties.',
-    category: 'Data',
+    title: 'pane.modelSummary.title',
+    description: 'pane.modelSummary.description',
+    category: 'pane.category.data',
     keywords: 'properties overview totals key values add',
     icon: 'table',
     component: null,
@@ -341,9 +345,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'properties',
-    title: 'Properties',
-    description: 'Properties of the current selection.',
-    category: 'Data',
+    title: 'pane.properties.title',
+    description: 'pane.properties.description',
+    category: 'pane.category.data',
     keywords: 'selection elements attributes metadata add',
     icon: 'item',
     component: null,
@@ -365,9 +369,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'help',
-    title: 'Help',
-    description: 'Keyboard shortcuts and links to the documentation.',
-    category: 'Workspace',
+    title: 'pane.help.title',
+    description: 'pane.help.description',
+    category: 'pane.category.workspace',
     keywords: 'help shortcuts keys documentation about',
     icon: 'help',
     component: lazyPane(() =>
@@ -381,9 +385,9 @@ export const PANES: readonly PaneDefinition[] = [
   },
   {
     id: 'activity',
-    title: 'Activity log',
-    description: 'Everything that happened in this session, newest first.',
-    category: 'Workspace',
+    title: 'pane.activity.title',
+    description: 'pane.activity.description',
+    category: 'pane.category.workspace',
     keywords: 'errors log history notifications export',
     icon: 'alert',
     component: lazyPane(() =>
@@ -396,6 +400,19 @@ export const PANES: readonly PaneDefinition[] = [
     startsClosed: true,
   },
 ];
+
+export const PANES: readonly PaneDefinition[] = PANE_SOURCES.map((source) => ({
+  ...source,
+  get title() {
+    return translateNow(source.title);
+  },
+  get description() {
+    return translateNow(source.description);
+  },
+  get category() {
+    return translateNow(source.category);
+  },
+}));
 
 const BY_ID = new Map(PANES.map((pane) => [pane.id, pane]));
 
@@ -488,8 +505,11 @@ function toggleCommand(
   if (!pane.closable || pane.instances) return null;
   return {
     id: `pane.toggle.${pane.id}`,
-    title: `${ctx.isOpen(pane.id) ? 'Close' : 'Open'} ${pane.title} pane`,
-    group: 'Panes',
+    title: translateNow(
+      ctx.isOpen(pane.id) ? 'paneCmd.close' : 'paneCmd.open',
+      { title: pane.title },
+    ),
+    group: translateNow('command.group.panes'),
     icon: pane.icon,
     keywords: 'show hide toggle',
     menu: 'toggle',
@@ -506,8 +526,8 @@ function createCommand(
   if (pane.instances?.source !== 'user') return null;
   return {
     id: `pane.new.${pane.id}`,
-    title: `New ${pane.title.toLowerCase()}`,
-    group: 'Panes',
+    title: translateNow(`paneCmd.new.${pane.id}` as MessageId),
+    group: translateNow('command.group.panes'),
     icon: pane.icon,
     menu: 'create',
     pane: pane.id,

@@ -1,10 +1,12 @@
 import { flag, isRecord, required } from '../../shared/guards.js';
+import { translateNow } from '../i18n/i18n.js';
+import { lazyLabels } from '../i18n/lazyLabels.js';
 import {
   type BaseElementScope,
   type ElementScope,
   sanitizeElementScope,
 } from '../viewer/propertyScope.js';
-import { DELETED_SET_LABEL, getSet, setIdOf } from '../viewer/selectionSets.js';
+import { deletedSetLabel, getSet, setIdOf } from '../viewer/selectionSets.js';
 import type { ExportCell } from './excelExport.js';
 
 export type ExportFormat = 'xlsx' | 'csv' | 'json' | 'copy';
@@ -132,51 +134,53 @@ export function readExcelSettings(value: unknown): ExcelSettings {
   };
 }
 
-export const DELIMITER_LABELS: Record<CsvDelimiter, string> = {
-  ',': 'Comma (,)',
-  ';': 'Semicolon (;)',
-  '\t': 'Tab',
-};
+export const DELIMITER_LABELS = lazyLabels<CsvDelimiter>({
+  ',': 'export.delimiter.comma',
+  ';': 'export.delimiter.semicolon',
+  '\t': 'export.delimiter.tab',
+});
 
-export const DECIMAL_LABELS: Record<DecimalMark, string> = {
-  '.': 'Point (1.5)',
-  ',': 'Comma (1,5)',
-};
+export const DECIMAL_LABELS = lazyLabels<DecimalMark>({
+  '.': 'export.decimal.point',
+  ',': 'export.decimal.comma',
+});
 
-export const EMPTY_LABELS: Record<EmptyLabel, string> = {
-  blank: 'Blank cells',
-  '(empty)': '(empty) text',
-};
+export const EMPTY_LABELS = lazyLabels<EmptyLabel>({
+  blank: 'export.empty.blank',
+  '(empty)': 'export.empty.text',
+});
 
-export const COLUMN_FORMAT_LABELS: Record<ColumnFormat, string> = {
-  auto: 'Auto',
-  text: 'Text',
-  number: 'Number',
-  measure: 'Number with unit column',
-};
+export const COLUMN_FORMAT_LABELS = lazyLabels<ColumnFormat>({
+  auto: 'export.columnFormat.auto',
+  text: 'export.columnFormat.text',
+  number: 'export.columnFormat.number',
+  measure: 'export.columnFormat.measure',
+});
 
 export const EXPORTER_NAME = 'BIM Showcase Hub';
 
-export const FORMAT_LABELS: Record<ExportFormat, string> = {
-  xlsx: 'Excel (.xlsx)',
-  csv: 'CSV (.csv)',
-  json: 'JSON (.json)',
-  copy: 'Copy as table (TSV)',
-};
+export const FORMAT_LABELS = lazyLabels<ExportFormat>({
+  xlsx: 'export.format.xlsx',
+  csv: 'export.format.csv',
+  json: 'export.format.json',
+  copy: 'export.format.copy',
+});
 
 export function scopeLabel(scope: ExportScope): string {
   const id = setIdOf(scope);
   if (id === undefined) return SCOPE_LABELS[scope as BaseElementScope];
   const set = getSet(id);
-  return set ? `Saved set: ${set.name}` : DELETED_SET_LABEL;
+  return set
+    ? translateNow('export.scope.savedSet', { name: set.name })
+    : deletedSetLabel();
 }
 
-export const SCOPE_LABELS: Record<BaseElementScope, string> = {
-  all: 'All elements',
-  selected: 'Selected elements',
-  isolated: 'Isolated elements',
-  visible: 'Visible elements',
-};
+export const SCOPE_LABELS = lazyLabels<BaseElementScope>({
+  all: 'export.scope.all',
+  selected: 'export.scope.selected',
+  isolated: 'export.scope.isolated',
+  visible: 'export.scope.visible',
+});
 
 const FORMULA_START = /^[=+\-@\t\r]/;
 const PLAIN_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
@@ -275,21 +279,30 @@ function optionalRow(
 
 export function aboutRows(info: AboutInfo): [string, ExportCell][] {
   const rows: [string, ExportCell][] = [
-    ['Model', info.models.map((model) => model.name).join(', ')],
-    ['Source URN', info.models.map((model) => model.urn).join(', ')],
+    [
+      translateNow('export.about.model'),
+      info.models.map((model) => model.name).join(', '),
+    ],
+    [
+      translateNow('export.about.sourceUrn'),
+      info.models.map((model) => model.urn).join(', '),
+    ],
     ...optionalRow(
-      'Version (from link)',
+      translateNow('export.about.version'),
       info.models.map((model) => model.version),
     ),
     ...optionalRow(
-      'Path (from link)',
+      translateNow('export.about.path'),
       info.models.map((model) => model.path),
     ),
-    ['Exported', (info.date ?? new Date()).toISOString()],
-    ['Scope', scopeLabel(info.scope)],
-    ['Rows', info.rowCount],
+    [
+      translateNow('export.about.exported'),
+      (info.date ?? new Date()).toISOString(),
+    ],
+    [translateNow('export.about.scope'), scopeLabel(info.scope)],
+    [translateNow('export.about.rows'), info.rowCount],
   ];
   return info.exporter === false
     ? rows
-    : [...rows, ['Exporter', EXPORTER_NAME]];
+    : [...rows, [translateNow('export.about.exporter'), EXPORTER_NAME]];
 }

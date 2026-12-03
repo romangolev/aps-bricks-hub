@@ -2,8 +2,12 @@ import { useState } from 'react';
 import { useSignIn } from '../api/hooks.js';
 import type { SummaryEntry } from '../extensions/modelSummary.js';
 import { PAINT_PRESETS } from '../extensions/paintBrushes.js';
+import type { MessageId } from '../i18n/en.js';
+import { formatCount } from '../i18n/format.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import { StaticPaintChip } from '../panels/PaintChip.js';
 import { SummaryTable } from '../panels/SummaryTable.js';
+import { useSettings } from '../settings/SettingsContext.js';
 import { Badge } from '../ui/Badge.js';
 import { Button, buttonClasses } from '../ui/Button.js';
 import { cn } from '../ui/cn.js';
@@ -36,49 +40,48 @@ const BAR_ROWS = [
 interface FeatureTab {
   id: 'browse' | 'inspect' | 'export';
   icon: IconName;
-  title: string;
-  copy: string;
+  title: MessageId;
+  copy: MessageId;
 }
 
 const TABS: FeatureTab[] = [
   {
     id: 'browse',
     icon: 'folder',
-    title: 'Browse',
-    copy: 'Walk hubs, projects, folders and versions in a tree that loads as you open it.',
+    title: 'landing.browseTitle',
+    copy: 'landing.browseCopy',
   },
   {
     id: 'inspect',
     icon: 'chart',
-    title: 'Inspect',
-    copy: 'See element counts by category, level or code as a table, a bar chart and a donut.',
+    title: 'landing.inspectTitle',
+    copy: 'landing.inspectCopy',
   },
   {
     id: 'export',
     icon: 'table',
-    title: 'Export',
-    copy: 'Send the property table to an Excel file, or paint selected elements to mark them.',
+    title: 'landing.exportTitle',
+    copy: 'landing.exportCopy',
   },
 ];
 
-const AUTH_ERROR_MESSAGES: Record<string, string> = {
-  access_denied: 'Sign-in was cancelled. You can try again when you are ready.',
-  invalid_state: 'The sign-in session expired. Start the sign-in again.',
-  missing_code: 'Autodesk did not return a sign-in code. Try again.',
-  upstream_error: 'Autodesk could not complete the sign-in. Try again.',
+const AUTH_ERROR_MESSAGES: Record<string, MessageId> = {
+  access_denied: 'landing.authCancelled',
+  invalid_state: 'landing.authExpired',
+  missing_code: 'landing.authNoCode',
+  upstream_error: 'landing.authUpstream',
 };
-
-const GENERIC_AUTH_ERROR = 'Sign-in did not complete. Try again.';
 
 function readAuthError(): string | null {
   const code = new URLSearchParams(window.location.search).get('auth_error');
   if (!code) {
     return null;
   }
-  return AUTH_ERROR_MESSAGES[code] ?? GENERIC_AUTH_ERROR;
+  return translateNow(AUTH_ERROR_MESSAGES[code] ?? 'landing.authGeneric');
 }
 
 function AuthErrorBanner() {
+  const t = useT();
   const [message, setMessage] = useState(readAuthError);
   if (!message) {
     return null;
@@ -93,9 +96,9 @@ function AuthErrorBanner() {
     <div className="landing__auth-error">
       <StateBlock
         variant="error"
-        title="Could not sign in"
+        title={t('landing.signInFailed')}
         message={message}
-        action={{ label: 'Dismiss', onClick: dismiss }}
+        action={{ label: t('ui.dismiss'), onClick: dismiss }}
       />
     </div>
   );
@@ -231,11 +234,12 @@ function BrowsePanel() {
 }
 
 function InspectPanel() {
+  const t = useT();
   return (
     <div className="preview__split">
       <SummaryTable entries={SAMPLE_ENTRIES} />
       <figure className="preview__bars">
-        <figcaption>Elements by category</figcaption>
+        <figcaption>{t('landing.elementsByCategory')}</figcaption>
         <ul>
           {BAR_ROWS.map((row, index) => (
             <li key={row.label}>
@@ -259,29 +263,35 @@ function InspectPanel() {
 }
 
 function ExportPanel() {
+  const t = useT();
+  const { language } = useSettings().settings;
   return (
     <div className="preview__export">
       <div className="preview__toolbar">
-        <span className="preview__toolbar-label">Paint selection</span>
+        <span className="preview__toolbar-label">
+          {t('landing.paintSelection')}
+        </span>
         {PAINT_PRESETS.map((preset) => (
           <StaticPaintChip key={preset.id} preset={preset} />
         ))}
         <span
           className={cn(iconButtonClasses, 'bsh-paint__reset')}
           role="img"
-          aria-label="Reset appearance"
-          title="Reset appearance"
+          aria-label={t('landing.resetAppearance')}
+          title={t('landing.resetAppearance')}
         >
           <Icon name="refresh" size={16} />
         </span>
         <span className={cn(buttonClasses({}), 'preview__export-button')}>
           <Icon name="table" size={16} />
-          Export to Excel
+          {t('landing.exportExcel')}
         </span>
       </div>
       <Badge tone="success">
         <span className="badge__dot" />
-        Exported 1,284 elements
+        {t('landing.exportedElements', {
+          amount: formatCount(1284, language),
+        })}
       </Badge>
       <SummaryTable entries={SAMPLE_ENTRIES.slice(0, 5)} />
     </div>
@@ -289,6 +299,7 @@ function ExportPanel() {
 }
 
 function FeatureTabs() {
+  const t = useT();
   const [active, setActive] = useState<FeatureTab['id']>('browse');
 
   return (
@@ -299,7 +310,7 @@ function FeatureTabs() {
       onValueChange={(id) => setActive(id as FeatureTab['id'])}
     >
       <TabsList
-        aria-label="Product features"
+        aria-label={t('landing.featuresLabel')}
         className="tabs__list"
         activateOnFocus
       >
@@ -307,9 +318,9 @@ function FeatureTabs() {
           <Tab key={tab.id} value={tab.id} className="tabs__tab">
             <span className="tabs__tab-title">
               <Icon name={tab.icon} size={16} />
-              {tab.title}
+              {t(tab.title)}
             </span>
-            <span className="tabs__tab-copy">{tab.copy}</span>
+            <span className="tabs__tab-copy">{t(tab.copy)}</span>
           </Tab>
         ))}
       </TabsList>
@@ -328,6 +339,7 @@ function FeatureTabs() {
 
 export function Landing() {
   const signIn = useSignIn();
+  const t = useT();
 
   return (
     <div className="landing-page">
@@ -335,34 +347,33 @@ export function Landing() {
         <AuthErrorBanner />
         <section className="hero" aria-labelledby="hero-title">
           <h1 id="hero-title" className="hero__title">
-            Explore your Autodesk models in the browser
+            {t('landing.heroTitle')}
           </h1>
           <div className="hero__aside">
-            <p className="hero__copy">
-              Sign in with your Autodesk account to browse hubs and projects,
-              open a model in the viewer, and see its properties as charts and a
-              summary.
-            </p>
+            <p className="hero__copy">{t('landing.heroCopy')}</p>
             <Button
               variant="primary"
               onClick={() => signIn.mutate()}
               disabled={signIn.isPending}
             >
-              Sign in with Autodesk
+              {t('landing.signIn')}
             </Button>
             {signIn.isError ? (
               <p className="hero__error" role="alert">
-                Could not start sign-in. Try again.
+                {t('landing.signInStartFailed')}
               </p>
             ) : null}
           </div>
         </section>
-        <section aria-label="Product preview" className="landing__mockup">
+        <section
+          aria-label={t('landing.previewLabel')}
+          className="landing__mockup"
+        >
           <ProductPreview />
         </section>
         <section aria-labelledby="features-title" className="features">
           <h2 id="features-title" className="features__title">
-            From file tree to spreadsheet
+            {t('landing.featuresTitle')}
           </h2>
           <FeatureTabs />
         </section>
@@ -371,16 +382,17 @@ export function Landing() {
         <div className="landing-footer__inner">
           <div className="landing-footer__about">
             <p className="landing-footer__name">BIM Showcase Hub</p>
-            <p className="landing-footer__copy">
-              A browser workspace for Autodesk Platform Services models.
-            </p>
+            <p className="landing-footer__copy">{t('landing.footerCopy')}</p>
           </div>
-          <nav aria-label="Project links" className="landing-footer__links">
+          <nav
+            aria-label={t('landing.linksLabel')}
+            className="landing-footer__links"
+          >
             <a href={APS_URL} target="_blank" rel="noreferrer">
-              Autodesk Platform Services
+              {t('landing.apsLink')}
             </a>
             <a href={REPO_URL} target="_blank" rel="noreferrer">
-              GitHub repository
+              {t('landing.repoLink')}
             </a>
           </nav>
         </div>

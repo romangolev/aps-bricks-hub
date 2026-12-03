@@ -186,7 +186,7 @@ To add a theme:
 
 1. `src/web/styles/themes/<id>.css` with one block `:root[data-theme="<id>"] { color-scheme: dark; ... }`. `main.tsx` loads every file in that folder eagerly.
 2. One entry in `THEMES` in `theme/theme.ts` (`id`, `scheme`, `color` for the browser chrome) and the same entry in the `themes` literal of the prepaint script in `index.html`; `theme/prepaint.test.ts` compares the two.
-3. A label for the settings option in `i18n/en.ts` and `i18n/ru.ts`, wired in `THEME_LABELS` in `settings/sections.tsx` (the type makes it required).
+3. A label for the settings option in `i18n/en.ts` (`en.shell.ts`) and every other catalog, wired in `THEME_LABELS` in `settings/sections.tsx` (the type makes it required).
 
 `scheme` is what the Autodesk Viewer, the charts and the top bar toggle follow (`useTheme().scheme`); `theme` is the pack id. `styles/themes.test.tsx` builds a throwaway third theme and asserts that every role resolves, that the contrast pairs pass (`styles/roleContrast.ts`), and that primitives render the same DOM under it. It also checks every shipped pack against `THEMES`.
 

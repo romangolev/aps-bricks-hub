@@ -4,6 +4,7 @@ import {
   type PaintBatch,
   resetPaint,
 } from '../../extensions/paintBrushes.js';
+import { translateNow } from '../../i18n/i18n.js';
 import { BSH_PREFIXES, defineRecordFamily } from '../../storage.js';
 import type { ModelDbId, ModelInfo } from '../../viewer/modelSet.js';
 import type { Rgba, ViewerAdapter } from '../../viewer/ViewerAdapter.js';
@@ -20,10 +21,10 @@ export const ID_BYTES = 7;
 export const MAX_HISTORY_ENTRIES = 5;
 export const REPLAY_TREE_TIMEOUT_MS = 2000;
 
-export const UNDO_PAINT_MESSAGE = 'Undid the last paint';
-export const REDO_PAINT_MESSAGE = 'Redid the paint';
-export const NOTHING_TO_UNDO_MESSAGE = 'Nothing to undo';
-export const NOTHING_TO_REDO_MESSAGE = 'Nothing to redo';
+export const undoPaintMessage = () => translateNow('paint.undone');
+export const redoPaintMessage = () => translateNow('paint.redone');
+export const nothingToUndoMessage = () => translateNow('paint.nothingToUndo');
+export const nothingToRedoMessage = () => translateNow('paint.nothingToRedo');
 
 export interface PaintTarget {
   urn: string;

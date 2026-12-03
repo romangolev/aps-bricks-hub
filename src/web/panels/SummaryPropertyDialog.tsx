@@ -34,6 +34,7 @@ import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { usePropertyCatalog } from './usePropertyCatalog.js';
 import './panels.css';
 import { DetachedUIStrings } from '../i18n/CatalogUIStrings.js';
+import { translateNow } from '../i18n/i18n.js';
 import { Button, buttonClasses } from '../ui/Button.js';
 import {
   Dialog,
@@ -70,6 +71,7 @@ function SummaryPropertyDialog({
   onSubmit,
   onDone,
 }: SummaryPropertyOptions & { onDone: () => void }) {
+  const t = translateNow;
   const searchRef = useRef<HTMLInputElement>(null);
   const uid = useId();
   const problemId = `${uid}-problem`;
@@ -128,7 +130,7 @@ function SummaryPropertyDialog({
   const problem = additionProblem(addition, rows, columns, editing);
   const generated = property.trim()
     ? columnTitle(summaryColumn(property, aggregate))
-    : 'Column title';
+    : t('summaryProperty.columnTitle');
 
   useEffect(() => {
     searchRef.current?.focus();
@@ -154,7 +156,7 @@ function SummaryPropertyDialog({
       <form className="bsh-add-property__form" noValidate onSubmit={submit}>
         <DialogHeader>
           <DialogTitle>
-            {editing ? 'Edit property' : 'Add property'}
+            {editing ? t('summaryProperty.edit') : t('summaryProperty.add')}
           </DialogTitle>
           <DialogClose>
             <Icon name="close" size={16} />
@@ -162,11 +164,11 @@ function SummaryPropertyDialog({
         </DialogHeader>
         <DialogBody className="bsh-add-property__body">
           <FieldLabel layout="inline" variant="quiet">
-            <span>Search properties</span>
+            <span>{t('summaryProperty.search')}</span>
             <Input
               ref={searchRef}
               type="search"
-              placeholder="Property name"
+              placeholder={t('summaryProperty.namePlaceholder')}
               maxLength={MAX_PROPERTY_NAME}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -176,8 +178,8 @@ function SummaryPropertyDialog({
             <StateBlock
               variant="empty"
               compact
-              title="No model loaded"
-              message="Type a property name to use it."
+              title={t('summaryProperty.noModelTitle')}
+              message={t('summaryProperty.noModelMessage')}
             />
           ) : null}
           {adapter && catalog.status === 'loading' ? (
@@ -187,25 +189,31 @@ function SummaryPropertyDialog({
                 compact
                 message={
                   catalog.progress
-                    ? `Discovering properties, ${catalog.progress.loaded} of ${catalog.progress.total} elements`
-                    : 'Discovering properties'
+                    ? t('summaryProperty.discoveringProgress', {
+                        loaded: catalog.progress.loaded,
+                        total: catalog.progress.total,
+                      })
+                    : t('summaryProperty.discovering')
                 }
                 rows={2}
               />
-              <Button onClick={catalog.cancel}>Cancel</Button>
+              <Button onClick={catalog.cancel}>{t('common.cancel')}</Button>
             </>
           ) : null}
           {catalog.status === 'cancelled' || catalog.status === 'error' ? (
             <StateBlock
               variant={catalog.status === 'error' ? 'error' : 'empty'}
               compact
-              message="The property list is not available. Type a name instead."
-              action={{ label: 'Retry', onClick: catalog.reload }}
+              message={t('summaryProperty.unavailable')}
+              action={{
+                label: t('summaryProperty.retry'),
+                onClick: catalog.reload,
+              }}
             />
           ) : null}
           {catalog.status === 'ready' ? (
             <p role="status" className="bsh-picker__none">
-              {`${matches} ${matches === 1 ? 'property matches' : 'properties match'}`}
+              {t('summaryProperty.matches', { count: matches })}
             </p>
           ) : null}
           {typed && !known?.has(typed) ? (
@@ -215,7 +223,7 @@ function SummaryPropertyDialog({
                 setCategory(null);
               }}
             >
-              {`Use "${typed}"`}
+              {t('summaryProperty.use', { name: typed })}
             </Button>
           ) : null}
           <div className="bsh-picker__groups bsh-add-property__results">
@@ -243,8 +251,9 @@ function SummaryPropertyDialog({
                 ))}
                 {group.properties.length > GROUP_CAP ? (
                   <p className="bsh-picker__none">
-                    {group.properties.length - GROUP_CAP} more, refine the
-                    search
+                    {t('summaryProperty.more', {
+                      count: group.properties.length - GROUP_CAP,
+                    })}
                   </p>
                 ) : null}
               </fieldset>
@@ -252,11 +261,11 @@ function SummaryPropertyDialog({
           </div>
           {property.trim() ? (
             <p className="settings__hint">
-              Chosen: <strong>{property.trim()}</strong>
+              {t('summaryProperty.chosen')} <strong>{property.trim()}</strong>
               {known && !known.has(property.trim()) ? (
                 <span className="bsh-add-property__missing">
                   <Icon name="alert" size={12} />
-                  <span>Not in this model</span>
+                  <span>{t('summaryProperty.notInModel')}</span>
                 </span>
               ) : null}
             </p>
@@ -270,22 +279,22 @@ function SummaryPropertyDialog({
               setRole(next === 'column' ? 'column' : 'rows')
             }
           >
-            <legend>Show as</legend>
+            <legend>{t('summaryProperty.showAs')}</legend>
             <div className="bsh-kinds">
               <label className={buttonClasses({})}>
                 <Radio value="rows" />
-                Rows
+                {t('summaryProperty.rows')}
               </label>
               <label className={buttonClasses({})}>
                 <Radio value="column" />
-                Column
+                {t('summaryProperty.column')}
               </label>
             </div>
           </RadioGroup>
           {role === 'column' ? (
             <>
               <FieldLabel layout="row">
-                Aggregate
+                {t('summaryProperty.aggregate')}
                 <Select
                   value={aggregate}
                   onValueChange={(next) =>
@@ -301,12 +310,11 @@ function SummaryPropertyDialog({
               </FieldLabel>
               {numeric ? (
                 <p className="settings__hint">
-                  Reads the trailing unit; different unit families are reported,
-                  not summed.
+                  {t('summaryProperty.unitHint')}
                 </p>
               ) : null}
               <FieldLabel layout="row">
-                Title
+                {t('summaryProperty.title')}
                 <Input
                   type="text"
                   maxLength={MAX_TITLE_LENGTH}
@@ -318,7 +326,7 @@ function SummaryPropertyDialog({
               {numeric ? (
                 <>
                   <FieldLabel layout="row">
-                    Decimal places
+                    {t('summaryProperty.decimals')}
                     <NumberField
                       min={0}
                       max={MAX_PRECISION}
@@ -334,11 +342,11 @@ function SummaryPropertyDialog({
                     />
                   </FieldLabel>
                   <FieldLabel layout="row">
-                    Unit label
+                    {t('summaryProperty.unitLabel')}
                     <Input
                       type="text"
                       maxLength={MAX_UNIT_LABEL}
-                      placeholder="Unit read from the values"
+                      placeholder={t('summaryProperty.unitPlaceholder')}
                       value={unitLabel}
                       onChange={(event) => setUnitLabel(event.target.value)}
                     />
@@ -353,13 +361,13 @@ function SummaryPropertyDialog({
             </p>
           ) : null}
           <div className="bsh-presets">
-            <Button onClick={onDone}>Cancel</Button>
+            <Button onClick={onDone}>{t('common.cancel')}</Button>
             <Button
               type="submit"
               disabled={problem !== null}
               aria-describedby={problem ? problemId : undefined}
             >
-              {editing ? 'Save' : 'Add property'}
+              {editing ? t('summaryProperty.save') : t('summaryProperty.add')}
             </Button>
           </div>
         </DialogBody>

@@ -11,6 +11,7 @@ import {
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { StateBlock } from '../components/StateBlock.js';
 import { writeClipboard } from '../extensions/clipboard.js';
+import { useT } from '../i18n/i18n.js';
 import type { ModelDbId } from '../viewer/modelSet.js';
 import type {
   ElementProperties,
@@ -97,20 +98,24 @@ function PropertyGrid({
   label: string;
   onCopy: (value: string) => void;
 }) {
+  const t = useT();
   const columns = useMemo<ColumnDef<typeof features, PropertyLine>[]>(
     () => [
       {
         id: 'property',
-        header: 'Property',
+        header: t('properties.property'),
         cell: ({ row }) => {
           const name = row.original.property.name;
           return <span>{name}</span>;
         },
-        meta: { label: 'Property', className: 'bsh-props__key-cell' },
+        meta: {
+          label: t('properties.property'),
+          className: 'bsh-props__key-cell',
+        },
       },
       {
         id: 'value',
-        header: 'Value',
+        header: t('properties.value'),
         cell: ({ row }) => {
           const text = valueText(row.original.property.value);
           return (
@@ -119,18 +124,23 @@ function PropertyGrid({
               <button
                 type="button"
                 className="bsh-props__copy"
-                aria-label={`Copy ${row.original.property.name}`}
+                aria-label={t('properties.copyAria', {
+                  name: row.original.property.name,
+                })}
                 onClick={() => onCopy(text)}
               >
-                Copy
+                {t('properties.copy')}
               </button>
             </span>
           );
         },
-        meta: { label: 'Value', className: 'bsh-props__value-cell' },
+        meta: {
+          label: t('properties.value'),
+          className: 'bsh-props__value-cell',
+        },
       },
     ],
-    [onCopy],
+    [onCopy, t],
   );
   const lines = useMemo(
     () =>
@@ -173,7 +183,10 @@ function PropertyGrid({
                 >
                   <table.FlexRender header={header} />
                   <TableResizeHandle
-                    {...resizeProps(header, `Resize ${meta?.label} column`)}
+                    {...resizeProps(
+                      header,
+                      t('properties.resizeColumn', { name: meta?.label ?? '' }),
+                    )}
                   />
                 </TableHead>
               );
@@ -192,9 +205,11 @@ function PropertyGrid({
 
 export function PropertiesPanel({
   adapter: override,
-  title = 'Properties',
+  title,
   scope,
 }: PropertiesPanelProps) {
+  const t = useT();
+  const shownTitle = title ?? t('properties.title');
   const adapter = useResolvedAdapter(override);
   const models = useModels(adapter);
   const ready = models.filter((model) => model.status === 'ready');
@@ -254,23 +269,25 @@ export function PropertiesPanel({
           setRead({
             key,
             status: 'error',
-            message:
-              err instanceof Error ? err.message : 'Could not read properties',
+            message: err instanceof Error ? err.message : t('rows.readFailed'),
           });
         },
       );
     return () => {
       live = false;
     };
-  }, [adapter, modelId, ids, key]);
+  }, [adapter, modelId, ids, key, t]);
 
-  const copy = useCallback(async (value: string) => {
-    setNotice(
-      (await writeClipboard(value))
-        ? 'Copied'
-        : 'Could not copy to the clipboard',
-    );
-  }, []);
+  const copy = useCallback(
+    async (value: string) => {
+      setNotice(
+        (await writeClipboard(value))
+          ? t('properties.copied')
+          : t('modelSummary.copyFailed'),
+      );
+    },
+    [t],
+  );
 
   const current = read?.key === key ? read : null;
   const elements = current?.status === 'ready' ? current.elements : NO_ELEMENTS;
@@ -285,15 +302,15 @@ export function PropertiesPanel({
   const matches = sections.some((section) => section.groups.length > 0);
 
   return (
-    <Card className="bsh-props" aria-label={title}>
+    <Card className="bsh-props" aria-label={shownTitle}>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle>{shownTitle}</CardTitle>
       </CardHeader>
       {!model ? (
         <StateBlock
           variant="empty"
-          title="No model loaded"
-          message="Open a model to inspect its elements."
+          title={t('properties.noModelTitle')}
+          message={t('properties.noModelMessage')}
           compact
         />
       ) : (
@@ -302,7 +319,7 @@ export function PropertiesPanel({
             {ready.length > 1 && (
               <Select
                 className="bsh-select"
-                aria-label="Model"
+                aria-label={t('properties.model')}
                 value={model.id}
                 onValueChange={(value) => scope?.onChange(value)}
               >
@@ -315,8 +332,8 @@ export function PropertiesPanel({
             )}
             <Input
               type="search"
-              aria-label="Filter properties"
-              placeholder="Filter"
+              aria-label={t('properties.filter')}
+              placeholder={t('common.filter')}
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
             />
@@ -327,18 +344,18 @@ export function PropertiesPanel({
           {ids.length === 0 && (
             <StateBlock
               variant="empty"
-              title="Select an element"
-              message="Pick an element in the viewer to see its properties."
+              title={t('properties.selectTitle')}
+              message={t('properties.selectMessage')}
               compact
             />
           )}
           {current?.status === 'loading' && (
-            <StateBlock variant="loading" message="Reading properties" />
+            <StateBlock variant="loading" message={t('properties.reading')} />
           )}
           {current?.status === 'error' && (
             <StateBlock
               variant="error"
-              message="We could not read this element's properties."
+              message={t('properties.error')}
               detail={current.message}
               compact
             />
@@ -346,11 +363,15 @@ export function PropertiesPanel({
           {current?.status === 'ready' && !matches && (
             <StateBlock
               variant="empty"
-              title={filter ? 'No matching properties' : 'No properties'}
+              title={
+                filter
+                  ? t('properties.noMatchTitle')
+                  : t('properties.noPropertiesTitle')
+              }
               message={
                 filter
-                  ? 'Change the filter to see more.'
-                  : 'This element has no readable properties.'
+                  ? t('properties.noMatchMessage')
+                  : t('properties.noPropertiesMessage')
               }
               compact
             />
@@ -371,8 +392,13 @@ export function PropertiesPanel({
                         group={group}
                         label={
                           elements.length > 1
-                            ? `${group.category} properties for ${element.name}`
-                            : `${group.category} properties`
+                            ? t('properties.groupFor', {
+                                category: group.category,
+                                name: element.name,
+                              })
+                            : t('properties.group', {
+                                category: group.category,
+                              })
                         }
                         onCopy={copy}
                       />
@@ -383,7 +409,9 @@ export function PropertiesPanel({
             )}
             {ids.length > MAX_SELECTED && (
               <p className="bsh-muted">
-                {`${ids.length - MAX_SELECTED} more selected elements not shown`}
+                {t('properties.moreSelected', {
+                  count: ids.length - MAX_SELECTED,
+                })}
               </p>
             )}
           </div>

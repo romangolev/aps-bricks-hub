@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import type { ModelContext } from '../api/modelContext.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import { useModal } from '../modal/index.js';
 import { notify } from '../tasks/notifications.js';
 import { startTask } from '../tasks/taskStore.js';
@@ -31,12 +32,9 @@ import {
 } from './shortcuts.js';
 import type { Command } from './types.js';
 
-export const RECENT_GROUP = 'Recent';
-
 interface CommandPaletteProps {
   openModel?: (urn: string, context: ModelContext) => void;
 }
-const PINNED_GROUP = 'Pinned';
 
 export function arrange(
   commands: readonly Command[],
@@ -64,8 +62,14 @@ export function arrange(
     .filter((command): command is Command => command !== undefined);
   const recentIds = new Set(recent.map((command) => command.id));
   return [
-    ...pinned.map((command) => ({ command, group: PINNED_GROUP })),
-    ...recent.map((command) => ({ command, group: RECENT_GROUP })),
+    ...pinned.map((command) => ({
+      command,
+      group: translateNow('command.group.pinned'),
+    })),
+    ...recent.map((command) => ({
+      command,
+      group: translateNow('command.group.recent'),
+    })),
     ...visible
       .filter(
         (command) => !pinnedIds.has(command.id) && !recentIds.has(command.id),
@@ -81,6 +85,7 @@ interface DialogProps {
 }
 
 function PaletteDialog({ error, onClose, onRun }: DialogProps) {
+  const t = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
@@ -133,7 +138,11 @@ function PaletteDialog({ error, onClose, onRun }: DialogProps) {
             (command) => command.id === change.evicted,
           );
           notify(
-            `Pinned ${entry.command.title}. ${evicted?.title ?? change.evicted} was unpinned to keep ${PIN_LIMIT}.`,
+            t('palette.pinnedEvicted', {
+              title: entry.command.title,
+              evicted: evicted?.title ?? change.evicted,
+              limit: PIN_LIMIT,
+            }),
             { tone: 'info' },
           );
         }
@@ -149,19 +158,19 @@ function PaletteDialog({ error, onClose, onRun }: DialogProps) {
       ref={dialogRef}
       className="cmdk"
       size="command"
-      aria-label="Command palette"
+      aria-label={t('palette.title')}
       onClose={onClose}
     >
       <Input
         className="cmdk__input"
         type="text"
         role="combobox"
-        aria-label="Search commands"
+        aria-label={t('palette.search')}
         aria-expanded="true"
         aria-controls={`${baseId}-list`}
         aria-autocomplete="list"
         aria-activedescendant={items.length ? optionId(current) : undefined}
-        placeholder="Type a command"
+        placeholder={t('palette.placeholder')}
         autoComplete="off"
         spellCheck={false}
         value={query}
@@ -176,7 +185,7 @@ function PaletteDialog({ error, onClose, onRun }: DialogProps) {
         id={`${baseId}-list`}
         className="cmdk__list"
         role="listbox"
-        aria-label="Commands"
+        aria-label={t('palette.commands')}
       >
         {items.map(({ command, group }, index) => {
           const heading = !query.trim() && group !== previous;
@@ -222,14 +231,12 @@ function PaletteDialog({ error, onClose, onRun }: DialogProps) {
         </p>
       ) : null}
       {items.length === 0 ? (
-        <p className="cmdk__empty">No matching commands</p>
+        <p className="cmdk__empty">{t('palette.empty')}</p>
       ) : (
-        <p className="cmdk__empty">
-          Enter runs · Shift+Enter pins · Esc closes
-        </p>
+        <p className="cmdk__empty">{t('palette.hint')}</p>
       )}
       <div className="visually-hidden" role="status">
-        {items.length === 1 ? '1 command' : `${items.length} commands`}
+        {t('palette.count', { count: items.length })}
       </div>
     </Dialog>
   );
@@ -255,6 +262,7 @@ export function CommandPalette({ openModel }: CommandPaletteProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const modal = useModal();
+  const t = useT();
 
   useEffect(() => {
     if (!openModel) return;
@@ -287,9 +295,13 @@ export function CommandPalette({ openModel }: CommandPaletteProps) {
         const reason =
           failure instanceof Error && failure.message
             ? failure.message
-            : 'Something went wrong';
-        setError(`${command.title} failed: ${reason}`);
-        notify(`${command.title} failed: ${reason}`, { tone: 'error' });
+            : t('palette.failedGeneric');
+        const message = t('palette.commandFailed', {
+          title: command.title,
+          reason,
+        });
+        setError(message);
+        notify(message, { tone: 'error' });
         setOpen(true);
       };
       try {
@@ -298,7 +310,7 @@ export function CommandPalette({ openModel }: CommandPaletteProps) {
         report(error);
       }
     },
-    [modal.open],
+    [modal.open, t],
   );
 
   useEffect(() => {

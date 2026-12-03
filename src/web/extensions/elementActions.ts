@@ -1,4 +1,5 @@
 import type { PropertyRow } from '../../shared/types.js';
+import { lazyLabels } from '../i18n/lazyLabels.js';
 import type { ModelDbId } from '../viewer/modelSet.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { formatValue } from './modelSummary.js';
@@ -12,12 +13,12 @@ export const ELEMENT_ACTIONS: readonly ElementAction[] = [
   'zoom',
 ];
 
-export const ACTION_LABELS: Record<ElementAction, string> = {
-  select: 'Select',
-  isolate: 'Isolate',
-  hide: 'Hide',
-  zoom: 'Select and zoom',
-};
+export const ACTION_LABELS = lazyLabels<ElementAction>({
+  select: 'elements.action.select',
+  isolate: 'elements.action.isolate',
+  hide: 'elements.action.hide',
+  zoom: 'elements.action.zoom',
+});
 
 export function sanitizeAction(raw: unknown): ElementAction {
   return ELEMENT_ACTIONS.find((action) => action === raw) ?? 'select';

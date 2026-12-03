@@ -8,6 +8,8 @@ import {
   useState,
 } from 'react';
 import { StateBlock } from '../components/StateBlock.js';
+import { translateNow, useT } from '../i18n/i18n.js';
+import { lazyLabels } from '../i18n/lazyLabels.js';
 import { LayoutContext } from '../layout/layoutContext.js';
 import { notify } from '../tasks/notifications.js';
 import { startTask } from '../tasks/taskStore.js';
@@ -89,14 +91,13 @@ type PaneState =
   | { status: 'region'; region: ViewerRegion };
 
 export const NOTICE_DISMISS_MS = 8000;
-export const ADD_FAILED_MESSAGE = 'Could not add the model';
 export const SETTLE_MS = 250;
 
-export const STAGE_TEXT: Record<LoadStage, string> = {
-  starting: 'Starting the viewer',
-  manifest: 'Reading the model manifest',
-  geometry: 'Loading geometry',
-};
+export const STAGE_TEXT = lazyLabels<LoadStage>({
+  starting: 'viewer.stage.starting',
+  manifest: 'viewer.stage.manifest',
+  geometry: 'viewer.stage.geometry',
+});
 
 function detailOf(err: unknown): string {
   return err instanceof Error ? err.message : '';
@@ -144,6 +145,7 @@ export function ViewerPane({
   onPresent,
   children,
 }: ViewerPaneProps) {
+  const t = useT();
   const membersRef = useRef(members);
   membersRef.current = members;
   const nameRef = useRef(name);
@@ -224,7 +226,9 @@ export function ViewerPane({
     setStage('starting');
     let stopStage: (() => void) | undefined;
     const task = startTask({
-      label: `Loading ${nameRef.current ?? 'model'}`,
+      label: translateNow('viewer.loadingNamed', {
+        name: nameRef.current ?? translateNow('viewer.modelFallback'),
+      }),
       retry: () => setAttempt((n) => n + 1),
     });
 
@@ -343,7 +347,7 @@ export function ViewerPane({
         () => setSetNotice(null),
         (err: unknown) => {
           if (!(err instanceof ModelSetError)) {
-            setSetNotice(ADD_FAILED_MESSAGE);
+            setSetNotice(translateNow('viewer.addFailed'));
           } else if (err.code !== 'closed' && err.code !== 'cancelled') {
             setSetNotice(err.message);
           }
@@ -462,7 +466,7 @@ export function ViewerPane({
           <div className="bsh-viewer-overlay">
             <StateBlock
               variant="loading"
-              message="Loading model"
+              message={t('viewer.loadingModel')}
               rows={3}
               className="bsh-viewer-skeleton"
             />
@@ -475,12 +479,12 @@ export function ViewerPane({
           <div className="bsh-viewer-overlay">
             <StateBlock
               variant="error"
-              title="Model in another region"
+              title={t('viewer.otherRegionTitle')}
               message={regionConflictMessage(state.region)}
               action={
                 onKeepOnly
                   ? {
-                      label: 'Close other models and reload',
+                      label: t('viewer.closeOthersReload'),
                       onClick: onKeepOnly,
                     }
                   : undefined
@@ -499,7 +503,7 @@ export function ViewerPane({
               action={
                 explainFailure(state.reason).retry
                   ? {
-                      label: 'Try again',
+                      label: t('viewer.tryAgain'),
                       onClick: () => setAttempt((n) => n + 1),
                     }
                   : undefined
@@ -525,8 +529,13 @@ export function ViewerPane({
             }}
             caption={{
               name: combined
-                ? `${name ?? 'Model'} and ${models.length - 1} more`
-                : (name ?? exportName?.replace(/\.xlsx$/, '') ?? 'Model'),
+                ? t('viewer.nameAndMore', {
+                    name: name ?? t('viewer.modelTitleFallback'),
+                    count: models.length - 1,
+                  })
+                : (name ??
+                  exportName?.replace(/\.xlsx$/, '') ??
+                  t('viewer.modelTitleFallback')),
               ...(meta?.version ? { version: meta.version } : {}),
             }}
             onResult={(text, error) =>
@@ -559,7 +568,7 @@ export function ViewerPane({
               className="bsh-viewer-models__notice-dismiss"
               onClick={() => setSetNotice(null)}
             >
-              Dismiss
+              {t('ui.dismiss')}
             </button>
           </div>
         ) : null}

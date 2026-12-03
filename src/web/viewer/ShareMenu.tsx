@@ -4,6 +4,8 @@ import { Icon } from '../components/icons.js';
 import { Menu, type MenuEntry } from '../components/Menu.js';
 import { writeClipboard } from '../extensions/clipboard.js';
 import { saveBlob } from '../extensions/download.js';
+import type { MessageId } from '../i18n/en.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import { type LayoutApi, LayoutContext } from '../layout/layoutContext.js';
 import { PANE_SETTINGS } from '../settings/paneSettings.js';
 import { usePersisted } from '../storage.js';
@@ -38,8 +40,8 @@ import {
 import { REPORT_TEMPLATES } from './reportTemplates.js';
 import { SHARE_INCLUDE } from './shareInclude.js';
 import {
-  LINK_DEGRADED_TEXT,
-  LINK_TRIMMED_TEXT,
+  linkDegradedText,
+  linkTrimmedText,
   SHARE_INCLUDE_ALL,
   type ShareInclude,
   sharedView,
@@ -61,28 +63,13 @@ import {
   VIEWPOINT_MESSAGES,
 } from './viewpoints.js';
 
-export const COPIED_LINK_TEXT = 'Link copied';
-export const COPY_FAILED_TEXT = 'Could not copy the link';
-export const SHARE_ACCESS_HINT =
-  'The link opens only for people who already have Autodesk access to these files.';
-
-export const COPIED_IMAGE_TEXT = 'Image copied';
-export const SAVED_IMAGE_TEXT = 'Image saved';
-export const SAVED_VIEWPOINT_TEXT = 'Viewpoint saved';
 export const MAX_LISTED_VIEWPOINTS = 10;
-export const IMAGE_FAILED_TEXT = 'Could not take the snapshot';
-export const REPORT_READY_TEXT = 'Report opened for printing';
-export const REPORT_BLOCKED_TEXT = 'Allow pop-ups to print the report';
-const REPORT_FAILED_TEXT = 'Could not build the report';
-const SAVED_VIEW_FILE_TEXT = 'View data saved';
-const FRAME_UNKNOWN_TEXT =
-  'Could not read the size of the viewer. Choose 1x in Settings or try again.';
 
-const REPORT_SECTION_LABELS: readonly [keyof ReportSections, string][] = [
-  ['snapshot', 'Snapshot'],
-  ['summary', 'Summary'],
-  ['dashboard', 'Dashboard'],
-];
+const REPORT_SECTION_LABELS = [
+  ['snapshot', 'share.section.snapshot'],
+  ['summary', 'share.section.summary'],
+  ['dashboard', 'share.section.dashboard'],
+] as const satisfies readonly (readonly [keyof ReportSections, MessageId])[];
 
 export function snapshotName(exportName?: string): string {
   const base = (exportName ?? '').replace(/(-properties)?\.xlsx$/, '');
@@ -120,6 +107,7 @@ interface ReportDialogProps {
 }
 
 function ReportDialog({ initial, onPrint, onClose }: ReportDialogProps) {
+  const t = useT();
   const [options, setOptions] = useState(initial);
   const [templateId, setTemplateId] = useState('');
   const [templateName, setTemplateName] = useState('');
@@ -149,24 +137,26 @@ function ReportDialog({ initial, onPrint, onClose }: ReportDialogProps) {
     setTemplateName('');
   };
   return (
-    <Dialog size="sm" aria-label="Report options" onClose={onClose}>
+    <Dialog size="sm" aria-label={t('share.report.options')} onClose={onClose}>
       <DialogHeader>
-        <DialogTitle>Print report</DialogTitle>
+        <DialogTitle>{t('share.report.print')}</DialogTitle>
         <DialogClose>
           <Icon name="close" size={16} />
         </DialogClose>
       </DialogHeader>
       <DialogBody className="settings">
         <div className="settings__section">
-          <h3 className="settings__heading">Template</h3>
+          <h3 className="settings__heading">{t('share.report.template')}</h3>
           <FieldLabel layout="row">
-            <span>Template</span>
+            <span>{t('share.report.template')}</span>
             <Select
               value={templateId}
-              aria-label="Template"
+              aria-label={t('share.report.template')}
               onValueChange={(next) => applyTemplate(next)}
             >
-              <SelectOption value="">None</SelectOption>
+              <SelectOption value="">
+                {t('share.report.templateNone')}
+              </SelectOption>
               {templates.map((item) => (
                 <SelectOption key={item.id} value={item.id}>
                   {item.name}
@@ -175,7 +165,7 @@ function ReportDialog({ initial, onPrint, onClose }: ReportDialogProps) {
             </Select>
           </FieldLabel>
           <FieldLabel layout="row">
-            <span>Template name</span>
+            <span>{t('share.report.templateName')}</span>
             <Input
               type="text"
               value={templateName}
@@ -187,12 +177,12 @@ function ReportDialog({ initial, onPrint, onClose }: ReportDialogProps) {
               disabled={templateName.trim() === ''}
               onClick={saveTemplate}
             >
-              Save template
+              {t('share.report.saveTemplate')}
             </Button>
           </div>
         </div>
         <FieldLabel layout="row">
-          <span>Title</span>
+          <span>{t('share.report.title')}</span>
           <Input
             ref={titleRef}
             type="text"
@@ -202,7 +192,7 @@ function ReportDialog({ initial, onPrint, onClose }: ReportDialogProps) {
           />
         </FieldLabel>
         <FieldLabel layout="row">
-          <span>Notes</span>
+          <span>{t('share.report.notes')}</span>
           <Textarea
             rows={3}
             value={options.notes}
@@ -211,36 +201,42 @@ function ReportDialog({ initial, onPrint, onClose }: ReportDialogProps) {
           />
         </FieldLabel>
         <div className="settings__section">
-          <h3 className="settings__heading">Sections</h3>
+          <h3 className="settings__heading">{t('share.report.sections')}</h3>
           {REPORT_SECTION_LABELS.map(([key, label]) => (
             <FieldLabel layout="row" key={key}>
-              <span>{label}</span>
+              <span>{t(label)}</span>
               <Checkbox
                 checked={options.sections[key]}
-                aria-label={label}
+                aria-label={t(label)}
                 onChange={(event) => patchSection(key, event.target.checked)}
               />
             </FieldLabel>
           ))}
         </div>
         <FieldLabel layout="row">
-          <span>Orientation</span>
+          <span>{t('share.report.orientation')}</span>
           <Select
             value={options.orientation}
-            aria-label="Orientation"
+            aria-label={t('share.report.orientation')}
             onValueChange={(next) =>
               patch({
                 orientation: next === 'landscape' ? 'landscape' : 'portrait',
               })
             }
           >
-            <SelectOption value="portrait">Portrait</SelectOption>
-            <SelectOption value="landscape">Landscape</SelectOption>
+            <SelectOption value="portrait">
+              {t('share.report.portrait')}
+            </SelectOption>
+            <SelectOption value="landscape">
+              {t('share.report.landscape')}
+            </SelectOption>
           </Select>
         </FieldLabel>
         <div className="settings__actions">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button onClick={() => onPrint(options)}>Print</Button>
+          <Button onClick={onClose}>{t('share.report.cancel')}</Button>
+          <Button onClick={() => onPrint(options)}>
+            {t('share.report.printAction')}
+          </Button>
         </div>
       </DialogBody>
     </Dialog>
@@ -280,10 +276,12 @@ export function ShareMenu({
   onResult,
   fileName,
   frameSize,
-  caption = { name: 'Model' },
+  caption: captionProp,
   onManageViewpoints,
   onPresent,
 }: ShareMenuProps) {
+  const t = useT();
+  const caption = captionProp ?? { name: t('share.modelFallback') };
   const viewpoints = useViewpoints();
   const layout = useContext(LayoutContext);
   const [include, setInclude] = usePersisted(SHARE_INCLUDE);
@@ -293,7 +291,7 @@ export function ShareMenu({
     const settings = SNAPSHOT.read();
     if (settings.resolution !== '1x') {
       if (!frame || frame.width <= 0 || frame.height <= 0) {
-        throw new SnapshotError(FRAME_UNKNOWN_TEXT);
+        throw new SnapshotError(translateNow('share.frameUnknown'));
       }
       snapshotSize(frame, settings);
     }
@@ -306,14 +304,14 @@ export function ShareMenu({
         await navigator.clipboard.write([
           new ClipboardItem({ 'image/png': image }),
         ]);
-        onResult(COPIED_IMAGE_TEXT, false);
+        onResult(t('share.imageCopied'), false);
       } else {
         saveBlob(image, snapshotName(fileName));
-        onResult(SAVED_IMAGE_TEXT, false);
+        onResult(t('share.imageSaved'), false);
       }
     } catch (err) {
       onResult(
-        err instanceof SnapshotError ? err.message : IMAGE_FAILED_TEXT,
+        err instanceof SnapshotError ? err.message : t('share.imageFailed'),
         true,
       );
     }
@@ -321,7 +319,7 @@ export function ShareMenu({
   const printModelReport = async (options: ReportOptions) => {
     const win = openReportWindow();
     if (!win) {
-      onResult(REPORT_BLOCKED_TEXT, true);
+      onResult(t('share.reportBlocked'), true);
       return;
     }
     setReport(null);
@@ -343,11 +341,11 @@ export function ShareMenu({
         orientation: options.orientation,
       });
       printReport(reportHtml(content), () => win);
-      onResult(REPORT_READY_TEXT, false);
+      onResult(t('share.reportReady'), false);
     } catch (err) {
       win.close();
       onResult(
-        err instanceof SnapshotError ? err.message : REPORT_FAILED_TEXT,
+        err instanceof SnapshotError ? err.message : t('share.reportFailed'),
         true,
       );
     }
@@ -365,7 +363,7 @@ export function ShareMenu({
       new Blob([text], { type: 'application/json' }),
       viewFileName(fileName),
     );
-    onResult(SAVED_VIEW_FILE_TEXT, false);
+    onResult(t('share.viewSaved'), false);
   };
   const copy = async (withView: boolean) => {
     const { href, degraded, trimmed } = shareHref(
@@ -379,19 +377,19 @@ export function ShareMenu({
     if (await writeClipboard(href)) {
       onResult(
         degraded
-          ? LINK_DEGRADED_TEXT
+          ? linkDegradedText()
           : trimmed
-            ? LINK_TRIMMED_TEXT
-            : COPIED_LINK_TEXT,
+            ? linkTrimmedText()
+            : t('share.linkCopied'),
         false,
       );
     } else {
-      onResult(COPY_FAILED_TEXT, true);
+      onResult(t('share.copyFailed'), true);
     }
   };
   const saveView = () => {
     const result = saveViewpoint(nextViewpointName(), adapter.getState());
-    if (result === 'ok') onResult(SAVED_VIEWPOINT_TEXT, false);
+    if (result === 'ok') onResult(t('share.viewpointSaved'), false);
     else onResult(VIEWPOINT_MESSAGES[result], true);
   };
   const goTo = async (id: string) => {
@@ -403,14 +401,14 @@ export function ShareMenu({
     return [
       {
         id: 'copy-view',
-        label: 'Copy link to this view',
+        label: t('share.menu.copyViewLink'),
         onSelect: () => void copy(true),
       },
       ...(shared?.degraded
         ? [
             {
               id: 'save-view-json',
-              label: 'Save view data (JSON)',
+              label: t('share.menu.saveViewData'),
               onSelect: () => saveViewFile(shared.link),
             },
           ]
@@ -418,51 +416,55 @@ export function ShareMenu({
       {
         id: 'copy-models',
         label: combined
-          ? 'Copy link to these models'
-          : 'Copy link to this model',
+          ? t('share.menu.copyModelsLink')
+          : t('share.menu.copyModelLink'),
         onSelect: () => void copy(false),
       },
       { kind: 'separator', id: 'include-separator' },
       ...(
         [
-          ['selection', 'Include selection'],
-          ['panes', 'Include panes and charts'],
-          ['nodes', 'Include hidden and isolated'],
+          ['selection', 'share.menu.includeSelection'],
+          ['panes', 'share.menu.includePanes'],
+          ['nodes', 'share.menu.includeNodes'],
         ] as const
       ).map(([key, label]) => ({
         id: `include-${key}`,
-        label,
+        label: t(label),
         checked: include[key],
         onSelect: () => setInclude({ ...include, [key]: !include[key] }),
       })),
       { kind: 'separator', id: 'image-separator' },
       {
         id: 'copy-image',
-        label: 'Copy image',
+        label: t('share.menu.copyImage'),
         onSelect: () => void snapshot('copy'),
       },
       {
         id: 'save-image',
-        label: 'Save image (PNG)',
+        label: t('share.menu.saveImage'),
         onSelect: () => void snapshot('save'),
       },
       {
         id: 'print-report',
-        label: 'Print report...',
+        label: t('share.menu.printReport'),
         onSelect: openReportOptions,
       },
       { kind: 'separator', id: 'viewpoint-separator' },
-      { id: 'save-viewpoint', label: 'Save viewpoint', onSelect: saveView },
+      {
+        id: 'save-viewpoint',
+        label: t('share.menu.saveViewpoint'),
+        onSelect: saveView,
+      },
       ...viewpoints.slice(0, MAX_LISTED_VIEWPOINTS).map((point) => ({
         id: `go-${point.id}`,
-        label: `Go to ${point.name}`,
+        label: t('share.menu.goTo', { name: point.name }),
         onSelect: () => void goTo(point.id),
       })),
       ...(onManageViewpoints
         ? [
             {
               id: 'manage-viewpoints',
-              label: 'Manage viewpoints...',
+              label: t('share.menu.manageViewpoints'),
               onSelect: onManageViewpoints,
             },
           ]
@@ -470,7 +472,11 @@ export function ShareMenu({
       ...(onPresent
         ? [
             { kind: 'separator' as const, id: 'present-separator' },
-            { id: 'present', label: 'Present', onSelect: onPresent },
+            {
+              id: 'present',
+              label: t('share.menu.present'),
+              onSelect: onPresent,
+            },
           ]
         : []),
     ];
@@ -478,11 +484,11 @@ export function ShareMenu({
   return (
     <div className="bsh-viewer-share">
       <Menu
-        label="Share"
-        title="Share a link, an image or a print report"
-        hint={SHARE_ACCESS_HINT}
+        label={t('share.menu.label')}
+        title={t('share.menu.title')}
+        hint={t('share.accessHint')}
         triggerClassName="bsh-viewer-models__trigger"
-        trigger={<span>Share</span>}
+        trigger={<span>{t('share.menu.label')}</span>}
         items={items}
       />
       {report ? (

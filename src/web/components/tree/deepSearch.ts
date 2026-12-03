@@ -1,5 +1,6 @@
 import { ApiError } from '../../api/client.js';
 import { friendlyError } from '../../api/friendlyError.js';
+import { translateNow } from '../../i18n/i18n.js';
 import { startTask, type TaskHandle } from '../../tasks/taskStore.js';
 import { CRAWL_LIMITS, type CrawlProgress, type CrawlResult } from './crawl.js';
 
@@ -36,19 +37,23 @@ export function warningText(result: CrawlResult): string | null {
   const parts: string[] = [];
   if (result.stop === 'folders') {
     parts.push(
-      `Stopped at the ${CRAWL_LIMITS.maxFolders} folder limit. Narrow the search to a folder.`,
+      translateNow('deepSearch.folderLimit', {
+        count: CRAWL_LIMITS.maxFolders,
+      }),
     );
   } else if (result.stop === 'time' || result.stop === 'nodes') {
-    parts.push(
-      'Stopped before every folder was read. Narrow the search to a folder.',
-    );
+    parts.push(translateNow('deepSearch.stoppedEarly'));
   }
   if (result.failed > 0) {
     parts.push(
-      `${result.failed} folder${result.failed === 1 ? '' : 's'} could not be read`,
+      translateNow('deepSearch.foldersFailed', { count: result.failed }),
     );
   }
-  return parts.length > 0 ? parts.join('. ') : null;
+  const [first, second] = parts;
+  if (first === undefined) return null;
+  return second === undefined
+    ? first
+    : translateNow('deepSearch.warningBoth', { first, second });
 }
 
 export function createDeepSearch({
@@ -93,7 +98,9 @@ export function createDeepSearch({
       return;
     }
     set({ status: 'done', ...base, detail: null });
-    handle.finish(`Searched ${result.folders} folders`);
+    handle.finish(
+      translateNow('deepSearch.searched', { count: result.folders }),
+    );
   };
 
   const cancel = () => {
@@ -117,7 +124,10 @@ export function createDeepSearch({
     run = id;
     set({ status: 'running', folders: 0, nodes: 0, failed: 0, detail: null });
     let lastProgress = 0;
-    const handle = startTask({ label: 'Searching project files', cancel });
+    const handle = startTask({
+      label: translateNow('deepSearch.taskLabel'),
+      cancel,
+    });
     task = handle;
     void crawl(mine.signal, (progress) => {
       if (id !== run) return;
@@ -133,7 +143,10 @@ export function createDeepSearch({
       });
       handle.progress(
         null,
-        `Searched ${progress.folders} folders, ${progress.nodes} files and folders found`,
+        translateNow('deepSearch.progress', {
+          folders: progress.folders,
+          nodes: progress.nodes,
+        }),
       );
     })
       .then((result) => {
@@ -151,7 +164,7 @@ export function createDeepSearch({
             ? {
                 ...view,
                 status: 'warning',
-                detail: 'The search stopped before it finished.',
+                detail: translateNow('deepSearch.interrupted'),
               }
             : null,
         );

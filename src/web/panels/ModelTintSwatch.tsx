@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useT } from '../i18n/i18n.js';
 import { Button } from '../ui/Button.js';
 import {
   Popover,
@@ -39,6 +40,7 @@ export function ModelTintSwatch({
   onPaletteColor,
   onResetPalette,
 }: ModelTintSwatchProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const popupRef = useRef<HTMLDivElement>(null);
   const value = tint?.strength ?? strength;
@@ -48,11 +50,14 @@ export function ModelTintSwatch({
         <PopoverTrigger
           className="bsh-models__swatch"
           style={tint ? { backgroundColor: tint.color } : undefined}
-          aria-label={`Tint ${modelName}`}
+          aria-label={t('tint.aria', { name: modelName })}
           title={
             tint
-              ? `${tintName(tint.color)}, ${Math.round(tint.strength * 100)}%`
-              : 'Add a colour'
+              ? t('tint.current', {
+                  color: tintName(tint.color),
+                  percent: Math.round(tint.strength * 100),
+                })
+              : t('tint.add')
           }
         />
         <PopoverPopup
@@ -75,7 +80,10 @@ export function ModelTintSwatch({
                 type="button"
                 className="bsh-tint__swatch"
                 style={{ backgroundColor: hex }}
-                aria-label={`Tint ${modelName} in ${tintName(hex)}`}
+                aria-label={t('tint.ariaColor', {
+                  name: modelName,
+                  color: tintName(hex),
+                })}
                 aria-pressed={tint?.color === hex}
                 onClick={() => {
                   onPick(hex);
@@ -85,13 +93,13 @@ export function ModelTintSwatch({
             ))}
           </div>
           <div className="bsh-tint__strength">
-            <span>Tint strength</span>
+            <span>{t('tint.strength')}</span>
             <Slider
               min={MIN_TINT_STRENGTH}
               max={MAX_TINT_STRENGTH}
               step={TINT_STRENGTH_STEP}
               value={value}
-              aria-label={`Tint strength for ${modelName}`}
+              aria-label={t('tint.strengthAria', { name: modelName })}
               onValueChange={(next) => onStrength(clampTintStrength(next))}
             />
             <span>{Math.round(value * 100)}%</span>
@@ -104,25 +112,25 @@ export function ModelTintSwatch({
                 setOpen(false);
               }}
             >
-              Clear colour
+              {t('tint.clear')}
             </Button>
           </div>
           <details className="bsh-tint__palette">
-            <summary>Edit palette</summary>
+            <summary>{t('tint.editPalette')}</summary>
             <div className="bsh-tint__inputs">
               {palette.map((hex, index) => (
                 <input
                   key={index}
                   type="color"
                   value={hex}
-                  aria-label={`Palette colour ${index + 1}`}
+                  aria-label={t('tint.paletteColor', { index: index + 1 })}
                   onChange={(event) =>
                     onPaletteColor(index, event.target.value.toLowerCase())
                   }
                 />
               ))}
             </div>
-            <Button onClick={onResetPalette}>Use default palette</Button>
+            <Button onClick={onResetPalette}>{t('tint.defaultPalette')}</Button>
           </details>
         </PopoverPopup>
       </Popover>

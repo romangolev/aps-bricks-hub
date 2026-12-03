@@ -3,6 +3,7 @@ import {
   describeGlbStatus,
   exportGeometryToGlb,
 } from '../../extensions/glbExport.js';
+import { translateNow } from '../../i18n/i18n.js';
 import { defineRecord } from '../../storage.js';
 import {
   exportEntry,
@@ -17,7 +18,6 @@ import {
   ViewerTool,
 } from '../kernel/ViewerTool.js';
 
-export const GEOMETRY_TOOLTIP = 'Export geometry (GLB)';
 export const GLB_SETTINGS_KEY = 'bsh.tool.glb.v1';
 
 export type GlbToolSettings = ToolSettings;
@@ -34,11 +34,19 @@ export function glbFileNameFrom(fileName?: string): string {
 
 export class GlbExportTool extends ViewerTool<GlbToolSettings> {
   readonly id = 'glb';
-  readonly title = 'Geometry export';
-  readonly description =
-    'Export the model geometry to a .glb file from the viewer toolbar.';
   readonly settings = GLB_SETTINGS;
-  readonly exportTitle = GEOMETRY_TOOLTIP;
+
+  get title(): string {
+    return translateNow('tools.glb.title');
+  }
+
+  get description(): string {
+    return translateNow('tools.glb.description');
+  }
+
+  override get exportTitle(): string {
+    return translateNow('tools.glb.tooltip');
+  }
 
   contribute(ctx: ToolContext): ToolContribution {
     return {
@@ -49,8 +57,8 @@ export class GlbExportTool extends ViewerTool<GlbToolSettings> {
           {
             id: 'export-glb',
             icon: 'bsh-ico-glb',
-            tooltip: GEOMETRY_TOOLTIP,
-            label: 'Exporting geometry (GLB)',
+            tooltip: this.exportTitle,
+            label: translateNow('tools.glb.task'),
           },
           ({ task }) =>
             exportGeometryToGlb(ctx.adapter, {

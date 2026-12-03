@@ -1,5 +1,6 @@
 import type { PropertyRow } from '../../shared/types.js';
 import { notifyUnauthorized } from '../api/client.js';
+import { translateNow } from '../i18n/i18n.js';
 import type { IfcSourceRead } from '../ifc/types.js';
 import type { ThemeScheme } from '../theme/theme.js';
 import {
@@ -1051,13 +1052,15 @@ export class RealViewerAdapter implements ViewerAdapter {
     const viewer = this.viewer;
     const frame = viewer?.container;
     if (!viewer?.getScreenShot || !frame) {
-      return Promise.reject(new Error('The viewer cannot take a snapshot'));
+      return Promise.reject(
+        new Error(translateNow('viewer.snapshotUnsupported')),
+      );
     }
     return new Promise<Blob>((resolve, reject) => {
       let timedOut = false;
       const timer = setTimeout(() => {
         timedOut = true;
-        reject(new Error('The snapshot timed out'));
+        reject(new Error(translateNow('viewer.snapshotTimedOut')));
       }, SCREENSHOT_TIMEOUT_MS);
       viewer.getScreenShot?.(
         width ?? frame.clientWidth,

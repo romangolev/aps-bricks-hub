@@ -8,6 +8,7 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { setActiveLanguage } from '../i18n/activeLanguage.js';
 import { FORGET_EVENT } from '../storage.js';
 import {
   applyAppSettings,
@@ -33,6 +34,7 @@ const SettingsContext = createContext<SettingsApi>(FALLBACK);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(readSettings);
+  setActiveLanguage(settings.language);
   useLayoutEffect(() => {
     applyAppSettings(settings, document.documentElement);
   }, [settings]);

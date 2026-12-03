@@ -1,4 +1,6 @@
 import { isRecord } from '../../shared/guards.js';
+import type { MessageId } from '../i18n/en.js';
+import { translateNow } from '../i18n/i18n.js';
 import { BSH_KEYS, defineRecord } from '../storage.js';
 import { parseShortcut } from './shortcuts.js';
 
@@ -8,35 +10,29 @@ export interface ViewerShortcut {
   label: string;
 }
 
+function shortcut(
+  command: string,
+  keys: string,
+  label: MessageId,
+): ViewerShortcut {
+  return {
+    command,
+    keys,
+    get label() {
+      return translateNow(label);
+    },
+  };
+}
+
 export const DEFAULT_VIEWER_SHORTCUTS: readonly ViewerShortcut[] = [
-  { command: 'viewer.isolate', keys: 'i', label: 'Isolate selection' },
-  { command: 'viewer.hide', keys: 'h', label: 'Hide selection' },
-  {
-    command: 'viewer.showAll',
-    keys: 'shift+h',
-    label: 'Show all elements',
-  },
-  {
-    command: 'viewer.invertSelection',
-    keys: 'mod+i',
-    label: 'Invert selection',
-  },
-  { command: 'viewer.undoPaint', keys: 'mod+z', label: 'Undo paint' },
-  {
-    command: 'viewer.redoPaint',
-    keys: 'mod+shift+z',
-    label: 'Redo paint',
-  },
-  {
-    command: 'viewer.paint',
-    keys: 'mod+alt+b',
-    label: 'Paint selection with the first swatch',
-  },
-  {
-    command: 'viewer.resetPaint',
-    keys: 'mod+alt+shift+r',
-    label: 'Reset appearance',
-  },
+  shortcut('viewer.isolate', 'i', 'command.viewer.isolate'),
+  shortcut('viewer.hide', 'h', 'command.viewer.hide'),
+  shortcut('viewer.showAll', 'shift+h', 'command.viewer.showAll'),
+  shortcut('viewer.invertSelection', 'mod+i', 'command.viewer.invertSelection'),
+  shortcut('viewer.undoPaint', 'mod+z', 'command.viewer.undoPaint'),
+  shortcut('viewer.redoPaint', 'mod+shift+z', 'command.viewer.redoPaint'),
+  shortcut('viewer.paint', 'mod+alt+b', 'command.viewer.paint'),
+  shortcut('viewer.resetPaint', 'mod+alt+shift+r', 'command.viewer.resetPaint'),
 ];
 
 export const RESERVED_SHORTCUTS: readonly string[] = [
@@ -107,7 +103,8 @@ export function viewerShortcuts(
   overrides: Record<string, string> = VIEWER_SHORTCUT_KEYS.read(),
 ): ViewerShortcut[] {
   return DEFAULT_VIEWER_SHORTCUTS.map((shortcut) => ({
-    ...shortcut,
+    command: shortcut.command,
+    label: shortcut.label,
     keys: overrides[shortcut.command] ?? shortcut.keys,
   }));
 }

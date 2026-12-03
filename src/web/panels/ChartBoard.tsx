@@ -7,6 +7,7 @@ import {
   useRef,
 } from 'react';
 import type { DashboardOrientation } from '../extensions/dashboardPresets.js';
+import { useT } from '../i18n/i18n.js';
 
 export const KEY_STEP = 0.05;
 export const MIN_FRACTION = 0.1;
@@ -55,6 +56,7 @@ export function ChartBoard({
   labels,
   children,
 }: ChartBoardProps) {
+  const t = useT();
   const tiles = Children.toArray(children);
   const boardRef = useRef<HTMLDivElement>(null);
   const drag = useRef<DragState | null>(null);
@@ -116,7 +118,10 @@ export function ChartBoard({
                 tabIndex={0}
                 className="bsh-board__handle"
                 aria-orientation={horizontal ? 'vertical' : 'horizontal'}
-                aria-label={`Resize ${labels[index - 1] ?? 'chart'} and ${labels[index] ?? 'chart'}`}
+                aria-label={t('chart.resizeBetween', {
+                  first: labels[index - 1] ?? t('chart.fallbackName'),
+                  second: labels[index] ?? t('chart.fallbackName'),
+                })}
                 aria-valuemin={Math.round(MIN_FRACTION * 100)}
                 aria-valuemax={Math.round(
                   (before + share - MIN_FRACTION) * 100,

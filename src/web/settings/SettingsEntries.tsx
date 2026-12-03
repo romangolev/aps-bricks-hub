@@ -57,7 +57,7 @@ function EntryRow({
       )}
       {modalId ? (
         <Button aria-label={windowTitle} onClick={() => openWithBack(modalId)}>
-          Settings
+          {t('settings.title')}
         </Button>
       ) : null}
     </div>
@@ -65,6 +65,7 @@ function EntryRow({
 }
 
 function ToolEntry({ tool }: { tool: AnyViewerTool }) {
+  const t = useT();
   const [settings, setSettings] = usePersisted(tool.settings);
   return (
     <EntryRow
@@ -76,7 +77,7 @@ function ToolEntry({ tool }: { tool: AnyViewerTool }) {
           setSettings((current) => ({ ...current, enabled: !current.enabled })),
       }}
       modalId={tool.hasSettings ? tool.modalId : undefined}
-      windowTitle={`${tool.title} settings`}
+      windowTitle={t('settings.windowTitle', { title: tool.title })}
     />
   );
 }

@@ -76,7 +76,7 @@ describe('SavedItemsSettings', () => {
     );
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toBe(
-        'Imported 1 item, skipped 1 invalid item.',
+        'Imported 1 item. Skipped 1 invalid item.',
       ),
     );
     expect(readSaved()).toHaveLength(1);
@@ -120,7 +120,7 @@ describe('SavedItemsSettings', () => {
     );
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toBe(
-        `Imported 0 items, kept 1 newer stored item, dropped 2 items over the limit of ${MAX_ITEMS}.`,
+        `Imported 0 items. Kept 1 newer stored item. Dropped 2 items over the limit of ${MAX_ITEMS}.`,
       ),
     );
   });

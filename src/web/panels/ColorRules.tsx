@@ -12,6 +12,8 @@ import {
   sanitizeRuleSet,
 } from '../extensions/colorRules.js';
 import { OTHER_COLOR } from '../extensions/dashboardData.js';
+import type { MessageId } from '../i18n/en.js';
+import { useT } from '../i18n/i18n.js';
 import { useSavedKindItems } from '../store/savedKinds.js';
 import { MAX_NAME_LENGTH } from '../store/savedStore.js';
 import { Button } from '../ui/Button.js';
@@ -27,12 +29,12 @@ export interface ColorRulesProps {
   properties: readonly string[];
 }
 
-const OPS: readonly { id: RuleOp; label: string }[] = [
-  { id: 'equals', label: 'Equals' },
-  { id: 'contains', label: 'Contains' },
-  { id: 'range', label: 'Range' },
-  { id: 'empty', label: 'Is empty' },
-];
+const OPS = [
+  { id: 'equals', label: 'colors.opEquals' },
+  { id: 'contains', label: 'colors.opContains' },
+  { id: 'range', label: 'colors.opRange' },
+  { id: 'empty', label: 'colors.opEmpty' },
+] as const satisfies readonly { id: RuleOp; label: MessageId }[];
 
 const NEW_RULE_COLOR = '#ff0000';
 let ruleSeq = 0;
@@ -43,6 +45,7 @@ function newRuleId(): string {
 }
 
 export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
+  const t = useT();
   const presets = useSavedKindItems(COLOR_RULE_PRESETS);
   const [presetName, setPresetName] = useState('');
 
@@ -77,7 +80,9 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
           min: null,
           max: null,
           color: NEW_RULE_COLOR,
-          label: `Rule ${value.rules.length + 1}`,
+          label: t('colors.ruleDefaultLabel', {
+            number: value.rules.length + 1,
+          }),
         },
       ],
     });
@@ -96,7 +101,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
           <li key={rule.id} className="bsh-color-rules__row">
             <div className="bsh-color-rules__fields">
               <Select
-                aria-label={`Property for ${rule.label}`}
+                aria-label={t('colors.ruleProperty', { name: rule.label })}
                 value={rule.property}
                 onValueChange={(next) => update(rule.id, { property: next })}
               >
@@ -112,7 +117,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
                 ))}
               </Select>
               <Select
-                aria-label={`Operator for ${rule.label}`}
+                aria-label={t('colors.ruleOperator', { name: rule.label })}
                 value={rule.op}
                 onValueChange={(next) =>
                   update(rule.id, { op: next as RuleOp })
@@ -120,14 +125,14 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
               >
                 {OPS.map((op) => (
                   <SelectOption key={op.id} value={op.id}>
-                    {op.label}
+                    {t(op.label)}
                   </SelectOption>
                 ))}
               </Select>
               {rule.op === 'range' ? (
                 <>
                   <FieldLabel layout="inline" variant="quiet">
-                    Min
+                    {t('colors.min')}
                     <NumberField
                       value={rule.min ?? 0}
                       min={Number.MIN_SAFE_INTEGER}
@@ -137,7 +142,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
                     />
                   </FieldLabel>
                   <FieldLabel layout="inline" variant="quiet">
-                    Max
+                    {t('colors.max')}
                     <NumberField
                       value={rule.max ?? 0}
                       min={Number.MIN_SAFE_INTEGER}
@@ -150,7 +155,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
               ) : rule.op === 'empty' ? null : (
                 <Input
                   type="text"
-                  aria-label={`Value for ${rule.label}`}
+                  aria-label={t('colors.ruleValue', { name: rule.label })}
                   value={rule.value}
                   onChange={(event) =>
                     update(rule.id, { value: event.target.value })
@@ -159,7 +164,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
               )}
               <input
                 type="color"
-                aria-label={`Colour for ${rule.label}`}
+                aria-label={t('colors.colorFor', { name: rule.label })}
                 value={rule.color}
                 onChange={(event) =>
                   update(rule.id, { color: event.target.value })
@@ -167,7 +172,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
               />
               <Input
                 type="text"
-                aria-label={`Label for ${rule.label}`}
+                aria-label={t('colors.ruleLabel', { name: rule.label })}
                 maxLength={80}
                 value={rule.label}
                 onChange={(event) =>
@@ -177,21 +182,21 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
             </div>
             <div className="bsh-color-rules__actions">
               <Button
-                aria-label={`Move ${rule.label} up`}
+                aria-label={t('colors.moveRuleUp', { name: rule.label })}
                 disabled={index === 0}
                 onClick={() => move(index, -1)}
               >
-                Move up
+                {t('common.moveUp')}
               </Button>
               <Button
-                aria-label={`Move ${rule.label} down`}
+                aria-label={t('colors.moveRuleDown', { name: rule.label })}
                 disabled={index === value.rules.length - 1}
                 onClick={() => move(index, 1)}
               >
-                Move down
+                {t('common.moveDown')}
               </Button>
               <Button
-                aria-label={`Remove ${rule.label}`}
+                aria-label={t('colors.removeRule', { name: rule.label })}
                 onClick={() =>
                   onChange({
                     ...value,
@@ -199,7 +204,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
                   })
                 }
               >
-                Remove
+                {t('ui.remove')}
               </Button>
             </div>
           </li>
@@ -207,7 +212,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
       </ul>
       <div className="bsh-color-rules__actions">
         <Button disabled={value.rules.length >= MAX_RULES} onClick={add}>
-          Add rule
+          {t('colors.addRule')}
         </Button>
       </div>
       <div className="bsh-color-rules__fields">
@@ -226,7 +231,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
         {value.fallback !== null ? (
           <input
             type="color"
-            aria-label={`${FALLBACK_LABEL} colour`}
+            aria-label={t('colors.fallbackColor', { name: FALLBACK_LABEL })}
             value={value.fallback}
             onChange={(event) =>
               onChange({ ...value, fallback: event.target.value })
@@ -240,13 +245,13 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
               onChange({ ...value, ghostRest: event.target.checked })
             }
           />
-          Ghost the rest
+          {t('colors.ghostRest')}
         </FieldLabel>
       </div>
       <div className="bsh-color-rules__presets">
         <Select
           className="bsh-select"
-          aria-label="Preset"
+          aria-label={t('colors.preset')}
           value=""
           onChange={(event) => {
             const item = presets.find(
@@ -257,7 +262,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
             if (next) onChange(next);
           }}
         >
-          <SelectOption value="">Load a preset…</SelectOption>
+          <SelectOption value="">{t('colors.loadPreset')}</SelectOption>
           {presets.map((item) => (
             <SelectOption key={item.id} value={item.id}>
               {item.name}
@@ -266,14 +271,14 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
         </Select>
         <Input
           type="text"
-          aria-label="Preset name"
-          placeholder="Name these rules"
+          aria-label={t('colors.presetName')}
+          placeholder={t('colors.presetNamePlaceholder')}
           maxLength={MAX_NAME_LENGTH}
           value={presetName}
           onChange={(event) => setPresetName(event.target.value)}
         />
         <Button disabled={!presetName.trim()} onClick={savePreset}>
-          Save preset
+          {t('colors.savePreset')}
         </Button>
       </div>
       {presets.length > 0 ? (
@@ -282,22 +287,22 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
             <li key={item.id} className="bsh-color-rules__presets">
               <span>{item.name}</span>
               <Button
-                aria-label={`Duplicate ${item.name}`}
+                aria-label={t('colors.duplicatePreset', { name: item.name })}
                 onClick={() => duplicateRulePreset(item.id)}
               >
-                Duplicate
+                {t('colors.duplicate')}
               </Button>
               <Button
-                aria-label={`Delete ${item.name}`}
+                aria-label={t('colors.deletePreset', { name: item.name })}
                 onClick={() => COLOR_RULE_PRESETS.remove(item.id)}
               >
-                Delete
+                {t('common.delete')}
               </Button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="settings__hint">No saved rule presets yet.</p>
+        <p className="settings__hint">{t('colors.noPresets')}</p>
       )}
     </div>
   );

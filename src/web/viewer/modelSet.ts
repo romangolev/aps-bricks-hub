@@ -1,12 +1,19 @@
 import { MAX_COMBINED_MODELS, type Vec3 } from '../../shared/combined.js';
 import { formatCount, formatFixed } from '../i18n/format.js';
+import { translateNow } from '../i18n/i18n.js';
 import type { Language } from '../settings/settings.js';
 
 export type { Vec3 };
 
-export const MODEL_LIMIT_MESSAGE = `A combined view holds up to ${MAX_COMBINED_MODELS} models. Remove one to add another.`;
-export const DUPLICATE_MODEL_MESSAGE =
-  'This version is already open in this viewer.';
+export function modelLimitMessage(): string {
+  return translateNow('viewerModels.limitMessage', {
+    max: MAX_COMBINED_MODELS,
+  });
+}
+
+export function duplicateModelMessage(): string {
+  return translateNow('viewerModels.duplicateMessage');
+}
 export const EMPTY_SOURCE_MESSAGE = 'A model URN is required';
 
 export type ModelStatus = 'loading' | 'ready' | 'error';
@@ -111,7 +118,7 @@ export function checkCapacity(
   cap = MAX_COMBINED_MODELS,
 ): void {
   if (current + adding > cap) {
-    throw new ModelSetError('limit', MODEL_LIMIT_MESSAGE);
+    throw new ModelSetError('limit', modelLimitMessage());
   }
 }
 
@@ -128,9 +135,14 @@ export function loadFailure(models: readonly ModelInfo[]): ModelLoadError {
 }
 
 export function loadFailureMessage(models: readonly ModelInfo[]): string {
-  const first = models.find((model) => model.error)?.error ?? 'Load failed';
+  const first =
+    models.find((model) => model.error)?.error ??
+    translateNow('viewerModels.loadFailed');
   if (models.length <= 1) return first;
-  return `None of the ${models.length} models could be loaded. ${first}`;
+  return translateNow('viewerModels.noneLoaded', {
+    count: models.length,
+    error: first,
+  });
 }
 
 interface Entry<H> {
@@ -206,7 +218,7 @@ export class ModelSet<H> {
     const id = modelIdFor(source.urn);
     const existing = this.entries.get(id);
     if (existing && existing.info.status !== 'error') {
-      throw new ModelSetError('duplicate', DUPLICATE_MODEL_MESSAGE);
+      throw new ModelSetError('duplicate', duplicateModelMessage());
     }
     checkCapacity(this.activeCount(), 1, this.cap);
     if (!existing) this.serial += 1;
@@ -418,5 +430,7 @@ export function farApartMessage(
   spread: Pick<ModelSpread, 'distanceMeters'>,
   language: Language,
 ): string {
-  return `Some models are far apart in model space (about ${formatKm(spread.distanceMeters, language)} km). They are shown at their real positions.`;
+  return translateNow('viewerModels.farApart', {
+    km: formatKm(spread.distanceMeters, language),
+  });
 }

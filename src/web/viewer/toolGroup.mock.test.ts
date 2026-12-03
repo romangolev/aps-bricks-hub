@@ -219,7 +219,7 @@ describe('mock toolbar tool group', () => {
   it('runs the IFC export through the toolbar button and reports to the task center', async () => {
     expect(
       await runExport('export-ifc', 'blob:ifc', 'Exporting IFC'),
-    ).toContain('elements');
+    ).toContain('element');
   });
 });
 

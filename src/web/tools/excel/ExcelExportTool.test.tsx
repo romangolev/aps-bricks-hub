@@ -221,7 +221,7 @@ describe('ExcelExportTool', () => {
       missing: ['Annex.rvt'],
     });
     expect(last()).toMatchObject({ state: 'warning' });
-    expect(last()?.detail).toContain('Exported 1234 elements to a.xlsx');
+    expect(last()?.detail).toContain('Exported 1,234 elements to a.xlsx');
     expect(last()?.detail).toContain('Missing Annex.rvt');
   });
 

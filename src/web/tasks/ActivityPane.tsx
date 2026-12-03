@@ -1,6 +1,7 @@
 import { StateBlock } from '../components/StateBlock.js';
 import { saveBlob } from '../extensions/download.js';
 import { formatDateTime } from '../i18n/format.js';
+import { useT } from '../i18n/i18n.js';
 import { useSettings } from '../settings/SettingsContext.js';
 import { Button } from '../ui/Button.js';
 import { activityFile } from './activityExport.js';
@@ -11,18 +12,19 @@ import {
 } from './notifications.js';
 import { useNotifications } from './useNotifications.js';
 
-const TONE_LABEL: Record<Notification['tone'], string> = {
-  info: 'Info',
-  success: 'Success',
-  warning: 'Warning',
-  error: 'Error',
-};
+const TONE_LABEL = {
+  info: 'activity.tone.info',
+  success: 'activity.tone.success',
+  warning: 'activity.tone.warning',
+  error: 'activity.tone.error',
+} as const satisfies Record<Notification['tone'], string>;
 
 export function ActivityPane({
   store = notifications,
 }: {
   store?: NotificationStore;
 }) {
+  const t = useT();
   const { log } = useNotifications(store);
   const { language } = useSettings().settings;
   const empty = log.length === 0;
@@ -57,17 +59,17 @@ export function ActivityPane({
             );
           }}
         >
-          Download log
+          {t('activity.downloadLog')}
         </Button>
         <Button size="small" disabled={empty} onClick={() => store.clearLog()}>
-          Clear log
+          {t('activity.clearLog')}
         </Button>
       </div>
       {empty ? (
         <StateBlock
           variant="empty"
-          title="No activity yet"
-          message="Outcomes, exports and errors appear here."
+          title={t('activity.emptyTitle')}
+          message={t('activity.emptyMessage')}
           icon="alert"
           compact
         />
@@ -111,7 +113,7 @@ export function ActivityPane({
                 className="activity-log__tone"
                 style={{ flex: '0 0 auto', color: 'var(--color-fog)' }}
               >
-                {TONE_LABEL[entry.tone]}
+                {t(TONE_LABEL[entry.tone])}
               </span>
               <span className="activity-log__message" style={{ minWidth: 0 }}>
                 {entry.message}

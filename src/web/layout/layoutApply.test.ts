@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createOpenModelsStore } from '../api/openModels.js';
 import {
   createLayoutApply,
-  DOCK_ONLY_REASON,
-  LOCKED_REASON,
+  dockOnlyReason,
+  lockedReason,
 } from './layoutApply.js';
 import type { DockController, LayoutMode } from './layoutContext.js';
 import { encodeShare } from './layoutShare.js';
@@ -113,8 +113,8 @@ describe('layoutApply when the layout cannot change', () => {
     const t = setup({ locked: true });
     t.apply.applyPreset(review);
     t.apply.applySaved(t.saved(titled('Theirs')));
-    expect(t.notify).toHaveBeenNthCalledWith(1, LOCKED_REASON);
-    expect(t.notify).toHaveBeenNthCalledWith(2, LOCKED_REASON);
+    expect(t.notify).toHaveBeenNthCalledWith(1, lockedReason());
+    expect(t.notify).toHaveBeenNthCalledWith(2, lockedReason());
     expect(t.replace).not.toHaveBeenCalled();
     expect(t.apply.active()).toBeNull();
     expect(t.lifecycle.getState().canRevert).toBe(false);
@@ -124,8 +124,8 @@ describe('layoutApply when the layout cannot change', () => {
     const t = setup({ mode: 'stacked' });
     t.apply.applyPreset(review);
     t.apply.applySaved(t.saved(titled('Theirs')));
-    expect(t.notify).toHaveBeenNthCalledWith(1, DOCK_ONLY_REASON);
-    expect(t.notify).toHaveBeenNthCalledWith(2, DOCK_ONLY_REASON);
+    expect(t.notify).toHaveBeenNthCalledWith(1, dockOnlyReason());
+    expect(t.notify).toHaveBeenNthCalledWith(2, dockOnlyReason());
     expect(t.replace).not.toHaveBeenCalled();
     expect(t.apply.active()).toBeNull();
   });
@@ -137,11 +137,11 @@ describe('layoutApply when the layout cannot change', () => {
       layout: layoutWithDock(),
       appearances: titled('Theirs'),
     });
-    expect(locked.apply.applyImported(text)).toBe(LOCKED_REASON);
+    expect(locked.apply.applyImported(text)).toBe(lockedReason());
     expect(locked.replace).not.toHaveBeenCalled();
     expect(locked.notify).not.toHaveBeenCalled();
     const stacked = setup({ mode: 'stacked' });
-    expect(stacked.apply.applyImported(text)).toBe(DOCK_ONLY_REASON);
+    expect(stacked.apply.applyImported(text)).toBe(dockOnlyReason());
     expect(stacked.apply.active()).toBeNull();
   });
 });
@@ -252,7 +252,7 @@ describe('layoutApply shared link', () => {
   it('names the lock and keeps appearances', async () => {
     const t = setup({ locked: true });
     await t.apply.applyShared(await payload(titled('Theirs')));
-    expect(t.notify).toHaveBeenCalledWith(LOCKED_REASON);
+    expect(t.notify).toHaveBeenCalledWith(lockedReason());
     expect(t.replace).not.toHaveBeenCalled();
   });
 

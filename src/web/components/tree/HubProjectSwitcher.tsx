@@ -4,6 +4,7 @@ import { APP_NOT_PROVISIONED } from '../../../shared/types.js';
 import { ApiError } from '../../api/client.js';
 import { childrenQueryOptions } from '../../api/hooks.js';
 import { ROOT_SCOPE } from '../../api/scope.js';
+import { useT } from '../../i18n/i18n.js';
 import { usePersisted } from '../../storage.js';
 import { Icon } from '../icons.js';
 import { Menu, type MenuEntry } from '../Menu.js';
@@ -22,6 +23,7 @@ interface HubProjectSwitcherProps {
 }
 
 export function HubProjectSwitcher({ onChange }: HubProjectSwitcherProps) {
+  const t = useT();
   const [stored, setStored] = usePersisted(DOC_ROOT);
   const hubs = useQuery(childrenQueryOptions(ROOT_SCOPE));
   const unprovisioned =
@@ -52,17 +54,18 @@ export function HubProjectSwitcher({ onChange }: HubProjectSwitcherProps) {
   const choose = (next: DocRoot) => setStored(next);
 
   const hubLabel = root.hubId
-    ? (hubs.data?.find((hub) => hub.id === root.hubId)?.name ?? 'Hub')
-    : 'All hubs';
+    ? (hubs.data?.find((hub) => hub.id === root.hubId)?.name ??
+      t('docTree.hubFallback'))
+    : t('hubSwitcher.allHubs');
   const projectLabel = root.projectId
     ? (projects.data?.find((project) => project.id === root.projectId)?.name ??
-      'Project')
-    : 'All projects';
+      t('docTree.projectFallback'))
+    : t('hubSwitcher.allProjects');
 
   const hubEntries = (): MenuEntry[] => [
     {
       id: 'all-hubs',
-      label: 'All hubs',
+      label: t('hubSwitcher.allHubs'),
       checked: root.hubId === '',
       onSelect: () => choose(ALL_HUBS),
     },
@@ -78,7 +81,7 @@ export function HubProjectSwitcher({ onChange }: HubProjectSwitcherProps) {
     const entries: MenuEntry[] = [
       {
         id: 'all-projects',
-        label: 'All projects',
+        label: t('hubSwitcher.allProjects'),
         checked: root.projectId === null,
         onSelect: () => choose({ hubId: root.hubId, projectId: null }),
       },
@@ -90,7 +93,7 @@ export function HubProjectSwitcher({ onChange }: HubProjectSwitcherProps) {
       });
       entries.push({
         id: 'loading',
-        label: 'Loading projects…',
+        label: t('hubSwitcher.loadingProjects'),
         disabled: true,
         onSelect: () => undefined,
       });
@@ -99,7 +102,7 @@ export function HubProjectSwitcher({ onChange }: HubProjectSwitcherProps) {
     if (projects.isError) {
       entries.push({
         id: 'projects-error',
-        label: 'Could not load projects',
+        label: t('hubSwitcher.projectsFailed'),
         disabled: true,
         onSelect: () => undefined,
       });
@@ -119,8 +122,8 @@ export function HubProjectSwitcher({ onChange }: HubProjectSwitcherProps) {
   return (
     <div className="docs-root">
       <Menu
-        label="Documents hub"
-        title="Root the tree at a hub"
+        label={t('hubSwitcher.hubLabel')}
+        title={t('hubSwitcher.hubTitle')}
         triggerClassName="docs-root__trigger"
         trigger={
           <>
@@ -133,8 +136,8 @@ export function HubProjectSwitcher({ onChange }: HubProjectSwitcherProps) {
       />
       {root.hubId ? (
         <Menu
-          label="Documents project"
-          title="Root the tree at a project"
+          label={t('hubSwitcher.projectLabel')}
+          title={t('hubSwitcher.projectTitle')}
           triggerClassName="docs-root__trigger"
           trigger={
             <>

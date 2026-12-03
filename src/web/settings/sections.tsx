@@ -54,6 +54,8 @@ const THEME_LABELS: Record<ThemePreference, MessageId> = {
 const LANGUAGE_LABELS: Record<Language, string> = {
   en: 'English',
   ru: 'Русский',
+  es: 'Español',
+  de: 'Deutsch',
 };
 
 const UNITS_LABELS: Record<Units, MessageId> = {
@@ -137,8 +139,8 @@ function GeneralSection() {
           )}
         </SettingsField>
         <SwitchRow
-          label="Reopen my tabs after the browser restarts"
-          description="Restores the tabs from your last visit. Their view state is not kept."
+          label={t('settings.restoreTabs')}
+          description={t('settings.restoreTabsHint')}
           checked={settings.restoreSession}
           onChange={() => {
             setSetting('restoreSession', !settings.restoreSession);

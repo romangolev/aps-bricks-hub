@@ -14,15 +14,8 @@ import { notifications } from '../tasks/notifications.js';
 import { fireEvent, render, screen, waitFor } from '../test/render.js';
 import { createMockViewerAdapter } from './MockViewerAdapter.js';
 import { REPORT_TEMPLATES } from './reportTemplates.js';
-import {
-  REPORT_BLOCKED_TEXT,
-  REPORT_READY_TEXT,
-  SHARE_ACCESS_HINT,
-  ShareMenu,
-  snapshotName,
-} from './ShareMenu.js';
+import { ShareMenu, snapshotName } from './ShareMenu.js';
 import { SHARE_INCLUDE } from './shareInclude.js';
-import { LINK_DEGRADED_TEXT, LINK_TRIMMED_TEXT } from './shareLink.js';
 import { SNAPSHOT, SNAPSHOT_DEFAULTS } from './snapshot.js';
 import type { ViewerAdapter, ViewerAdapterFactory } from './ViewerAdapter.js';
 import { ViewerPane } from './ViewerPane.js';
@@ -383,9 +376,15 @@ describe('Share menu links', () => {
         onResult={vi.fn()}
       />,
     );
-    expect(screen.queryByText(SHARE_ACCESS_HINT)).toBeNull();
+    expect(
+      screen.queryByText(
+        'The link opens only for people who already have Autodesk access to these files.',
+      ),
+    ).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    const hint = screen.getByRole('menuitem', { name: SHARE_ACCESS_HINT });
+    const hint = screen.getByRole('menuitem', {
+      name: 'The link opens only for people who already have Autodesk access to these files.',
+    });
     expect(hint).toBeInTheDocument();
     expect(hint).toHaveAttribute('aria-disabled', 'true');
   });
@@ -497,7 +496,10 @@ describe('Share menu links', () => {
       screen.getByRole('menuitem', { name: 'Copy link to this view' }),
     );
     await waitFor(() =>
-      expect(onResult).toHaveBeenCalledWith(LINK_DEGRADED_TEXT, false),
+      expect(onResult).toHaveBeenCalledWith(
+        'Link copied with the camera and selection only: the full view was too long',
+        false,
+      ),
     );
     const view = new URL(write.mock.calls[0]?.[0] as string).searchParams.get(
       'view',
@@ -531,7 +533,10 @@ describe('Share menu links', () => {
       screen.getByRole('menuitem', { name: 'Copy link to this view' }),
     );
     await waitFor(() =>
-      expect(onResult).toHaveBeenCalledWith(LINK_TRIMMED_TEXT, false),
+      expect(onResult).toHaveBeenCalledWith(
+        'Link copied without the chart panes beyond the first three',
+        false,
+      ),
     );
   });
 });
@@ -617,7 +622,7 @@ describe('Share menu report', () => {
     expect(html).toContain('v2');
     expect(html).toContain('data:image/png;base64,cG5n');
     expect(html).toContain('<h2>Summary</h2>');
-    expect(onResult).toHaveBeenCalledWith(REPORT_READY_TEXT, false);
+    expect(onResult).toHaveBeenCalledWith('Report opened for printing', false);
   });
 
   it('prints only the sections, title, notes and orientation of the report', async () => {
@@ -731,7 +736,10 @@ describe('Share menu report', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Print report...' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Print' }));
     await waitFor(() =>
-      expect(onResult).toHaveBeenCalledWith(REPORT_BLOCKED_TEXT, true),
+      expect(onResult).toHaveBeenCalledWith(
+        'Allow pop-ups to print the report',
+        true,
+      ),
     );
   });
 });

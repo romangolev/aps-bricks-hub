@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from '../components/icons.js';
+import { useT } from '../i18n/i18n.js';
 import { FORGET_EVENT } from '../storage.js';
 import { Button } from '../ui/Button.js';
 import { IconButton } from '../ui/IconButton.js';
@@ -45,6 +46,7 @@ export function NotificationHost({
 }: {
   store?: NotificationStore;
 }) {
+  const t = useT();
   const center = useNotifications(store);
   const [settings] = useNotificationSettings();
 
@@ -87,7 +89,7 @@ export function NotificationHost({
       )}
       {!settings.quiet && center.items.length > 0 ? (
         <Toaster
-          label="Notifications"
+          label={t('notifications.title')}
           position={settings.position}
           visible={MAX_LIVE_NOTIFICATIONS}
           live="off"
@@ -113,7 +115,7 @@ export function NotificationHost({
                 </Button>
               ) : null}
               <IconButton
-                label={`Dismiss ${item.message}`}
+                label={t('tasks.dismissNamed', { label: item.message })}
                 onClick={() => store.dismiss(item.id)}
               >
                 <Icon name="close" size={14} />

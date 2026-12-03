@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '../components/icons.js';
 import { StateBlock } from '../components/StateBlock.js';
+import type { MessageId } from '../i18n/en.js';
+import { useT } from '../i18n/i18n.js';
 import { usePersisted } from '../storage.js';
 import { CostMeter } from '../viewer/CostMeter.js';
 import { colorLayersFor } from '../viewer/colorLayers.js';
@@ -45,10 +47,10 @@ export interface ModelsPanelProps {
   onOffsetsChange?: (next: Record<string, Vec3> | null) => void;
 }
 
-function statusLabel(model: ModelInfo): string {
-  if (model.status === 'loading') return 'Loading';
-  if (model.status === 'error') return 'Failed';
-  return 'Ready';
+function statusLabel(model: ModelInfo, t: (id: MessageId) => string): string {
+  if (model.status === 'loading') return t('models.statusLoading');
+  if (model.status === 'error') return t('models.statusFailed');
+  return t('models.statusReady');
 }
 
 function tintKey(tint: { color: string; strength: number } | null): string {
@@ -95,6 +97,7 @@ export function ModelsPanel({
   offsets,
   onOffsetsChange,
 }: ModelsPanelProps) {
+  const t = useT();
   const titleId = useId();
   const resolved = useResolvedAdapter(adapter);
   const models = useModels(resolved);
@@ -157,33 +160,33 @@ export function ModelsPanel({
       data-compact={!(resolved && models.length > 0 && quick.open)}
     >
       <CardHeader className="bsh-models__header">
-        <CardTitle id={titleId}>Models</CardTitle>
+        <CardTitle id={titleId}>{t('models.title')}</CardTitle>
         {onAdd ? (
           <Button size="small" onClick={onAdd}>
             <Icon name="plus" size={14} />
-            Add model
+            {t('models.add')}
           </Button>
         ) : null}
         {resolved && models.length > 0 ? (
           <QuickSettings
-            label="Models controls"
+            label={t('models.controls')}
             open={quick.open}
             onToggle={quick.toggle}
           >
             {ready.length > 1 ? (
               <label className="bsh-models__ghost">
                 <Checkbox checked={tints.ghostOthers} onChange={toggleGhost} />
-                Ghost others
+                {t('models.ghostOthers')}
               </label>
             ) : null}
             {tinted.length > 0 ? (
               <Button size="small" onClick={resetTints}>
-                Reset tints
+                {t('models.resetTints')}
               </Button>
             ) : null}
             {onOpenSettings ? (
               <IconButton
-                label="Models settings"
+                label={t('models.settings')}
                 className="bsh-models__settings"
                 onClick={onOpenSettings}
               >
@@ -193,9 +196,11 @@ export function ModelsPanel({
             {showAlignment ? (
               <section
                 className="bsh-models__alignment-list"
-                aria-label="Model alignment"
+                aria-label={t('models.alignment')}
               >
-                <h3 className="bsh-models__subtitle">Alignment</h3>
+                <h3 className="bsh-models__subtitle">
+                  {t('models.alignmentTitle')}
+                </h3>
                 <ul className="bsh-models__list">
                   {ready.map((model) => (
                     <li key={model.id}>
@@ -230,7 +235,9 @@ export function ModelsPanel({
                   data-status={model.status}
                 >
                   <IconButton
-                    label={`${model.visible ? 'Hide' : 'Show'} ${model.name}`}
+                    label={t(model.visible ? 'models.hide' : 'models.show', {
+                      name: model.name,
+                    })}
                     tooltip
                     disabled={model.status !== 'ready'}
                     onClick={() =>
@@ -245,7 +252,7 @@ export function ModelsPanel({
                         className="bsh-models__dot"
                         data-status={model.status}
                         role="img"
-                        aria-label={statusLabel(model)}
+                        aria-label={statusLabel(model, t)}
                       />
                       {model.status === 'ready' ? (
                         <ModelTintSwatch
@@ -289,7 +296,10 @@ export function ModelsPanel({
                     </span>
                     {failure ? (
                       <span className="bsh-error" title={model.error}>
-                        {failure.title}. {failure.text}
+                        {t('models.failure', {
+                          title: failure.title,
+                          text: failure.text,
+                        })}
                       </span>
                     ) : null}
                     {failure?.retry ||
@@ -298,14 +308,16 @@ export function ModelsPanel({
                         {failure?.retry ? (
                           <Button
                             size="small"
-                            aria-label={`Retry ${model.name}`}
+                            aria-label={t('models.retryAria', {
+                              name: model.name,
+                            })}
                             onClick={() =>
                               void resolved
                                 .addModel({ urn: model.urn, name: model.name })
                                 .catch(() => {})
                             }
                           >
-                            Retry
+                            {t('models.retry')}
                           </Button>
                         ) : null}
                         {model.status === 'ready' && models.length > 1 ? (
@@ -313,8 +325,8 @@ export function ModelsPanel({
                             size="small"
                             aria-label={
                               isolated === model.id
-                                ? 'Show all models'
-                                : `Isolate ${model.name}`
+                                ? t('models.showAllModels')
+                                : t('models.isolateAria', { name: model.name })
                             }
                             pressed={isolated === model.id}
                             onClick={() => {
@@ -325,7 +337,9 @@ export function ModelsPanel({
                               }
                             }}
                           >
-                            {isolated === model.id ? 'Show all' : 'Isolate'}
+                            {isolated === model.id
+                              ? t('models.showAll')
+                              : t('models.isolate')}
                           </ToggleButton>
                         ) : null}
                       </span>
@@ -334,14 +348,14 @@ export function ModelsPanel({
                   <span className="bsh-models__actions">
                     <Button
                       size="small"
-                      aria-label={`Remove ${model.name}`}
+                      aria-label={t('models.removeAria', { name: model.name })}
                       onClick={() => {
                         colorLayersFor(resolved).forgetModel(model.id);
                         if (onRemove) onRemove(model.id);
                         else resolved.removeModel(model.id);
                       }}
                     >
-                      Remove
+                      {t('models.remove')}
                     </Button>
                   </span>
                 </li>
@@ -350,11 +364,7 @@ export function ModelsPanel({
           </ul>
         </>
       ) : (
-        <StateBlock
-          variant="empty"
-          message="Open a model to list its models here."
-          compact
-        />
+        <StateBlock variant="empty" message={t('models.empty')} compact />
       )}
     </Card>
   );

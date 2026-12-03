@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { Icon } from '../components/icons.js';
 import { DetachedUIStrings } from '../i18n/CatalogUIStrings.js';
+import { translateNow } from '../i18n/i18n.js';
 import { MAX_NAME_LENGTH } from '../store/savedStore.js';
 import { Button } from '../ui/Button.js';
 import {
@@ -29,6 +30,7 @@ function PresetNameDialog({
   onSubmit,
   onDone,
 }: PresetNamePromptOptions & { onDone: () => void }) {
+  const t = translateNow;
   const inputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(initial);
 
@@ -53,12 +55,12 @@ function PresetNameDialog({
       </DialogHeader>
       <DialogBody>
         <FieldLabel layout="inline" variant="quiet">
-          <span>Preset name</span>
+          <span>{t('preset.nameLabel')}</span>
           <Input
             ref={inputRef}
             type="text"
-            aria-label="Preset name"
-            placeholder="Name this preset"
+            aria-label={t('preset.nameLabel')}
+            placeholder={t('preset.namePlaceholder')}
             maxLength={MAX_NAME_LENGTH}
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -68,7 +70,7 @@ function PresetNameDialog({
           />
         </FieldLabel>
         <div className="bsh-presets">
-          <Button onClick={onDone}>Cancel</Button>
+          <Button onClick={onDone}>{t('common.cancel')}</Button>
           <Button disabled={!name.trim()} onClick={submit}>
             {confirm}
           </Button>

@@ -23,6 +23,7 @@ import { EMPTY_OPEN_MODELS } from '../../api/openModels.js';
 import type { NodeScope } from '../../api/scope.js';
 import { COMMANDS } from '../../commands/registry.js';
 import { writeClipboard } from '../../extensions/clipboard.js';
+import { translateNow, useT } from '../../i18n/i18n.js';
 import { saveModelSetPrompt } from '../../panels/ModelSets.js';
 import { PANE_SETTINGS } from '../../settings/paneSettings.js';
 import { usePersisted } from '../../storage.js';
@@ -121,12 +122,6 @@ const LOADING_NODE: TreeNode = {
   viewable: false,
 };
 
-const STATUS_COPY: Record<StatusVariant, string> = {
-  loading: 'Loading',
-  error: 'We could not load this. Try again.',
-  empty: 'Nothing here yet.',
-};
-
 interface RootCopy {
   error: string;
   empty: string;
@@ -134,26 +129,33 @@ interface RootCopy {
 }
 
 function rootCopy(scope: NodeScope): RootCopy {
+  const t = translateNow;
   if (scope.kind === 'hub') {
     return {
-      error: 'Could not load this hub',
-      empty: 'No projects here yet',
-      emptyMessage: 'Ask a hub admin to add a project, then refresh.',
+      error: t('docTree.hubError'),
+      empty: t('docTree.hubEmpty'),
+      emptyMessage: t('docTree.hubEmptyMessage'),
     };
   }
   if (scope.kind === 'project') {
     return {
-      error: 'Could not load this project',
-      empty: 'No folders here yet',
-      emptyMessage: 'This project has no top folders to browse.',
+      error: t('docTree.projectError'),
+      empty: t('docTree.projectEmpty'),
+      emptyMessage: t('docTree.projectEmptyMessage'),
     };
   }
   return {
-    error: 'Could not load hubs',
-    empty: 'No hubs found',
-    emptyMessage: 'Add your Autodesk account to a hub, then refresh.',
+    error: t('docTree.rootError'),
+    empty: t('docTree.rootEmpty'),
+    emptyMessage: t('docTree.rootEmptyMessage'),
   };
 }
+
+const COLUMN_LABEL = {
+  modified: 'docTree.showModified',
+  author: 'docTree.showAuthor',
+  size: 'docTree.showSize',
+} as const;
 
 const MIN_ROW_HEIGHT = 30;
 
@@ -161,17 +163,21 @@ const TYPEAHEAD_MS = 600;
 
 const PREVIEW_HOVER_MS = 600;
 
-const PICK_PROJECT = 'Pick a project in the switcher to search all of it';
-
 function crawlText(view: DeepSearchView): string {
   if (view.status === 'running') {
-    return `Searched ${view.folders} folders, ${view.nodes} files and folders found`;
+    return translateNow('deepSearch.progress', {
+      folders: view.folders,
+      nodes: view.nodes,
+    });
   }
-  if (view.status === 'cancelled') return 'Search cancelled';
+  if (view.status === 'cancelled') return translateNow('deepSearch.cancelled');
   if (view.status === 'warning') {
-    return view.detail ?? `${view.failed} folders could not be read`;
+    return (
+      view.detail ??
+      translateNow('deepSearch.foldersFailed', { count: view.failed })
+    );
   }
-  return `Searched ${view.folders} folders`;
+  return translateNow('deepSearch.searched', { count: view.folders });
 }
 
 export function DocumentTree({
@@ -188,6 +194,8 @@ export function DocumentTree({
   root = DEFAULT_TREE_ROOT,
   pollMs = VERSION_POLL_MS,
 }: DocumentTreeProps) {
+  const t = useT();
+  const pickProject = t('docTree.pickProject');
   const rootId = root.node.id;
   const rootScope = root.scope;
   const copy = rootCopy(rootScope);
@@ -214,20 +222,20 @@ export function DocumentTree({
   const viewEntries = (): MenuEntry[] => [
     {
       id: 'sort-name',
-      label: 'Sort by name',
+      label: t('docTree.sortName'),
       checked: view.sort === 'name',
       onSelect: () => setView({ ...view, sort: 'name' }),
     },
     {
       id: 'sort-modified',
-      label: 'Sort by modified',
+      label: t('docTree.sortModified'),
       checked: view.sort === 'modified',
       onSelect: () => setView({ ...view, sort: 'modified' }),
     },
     { kind: 'separator', id: 'sep' },
     ...(['modified', 'author', 'size'] as const).map((column) => ({
       id: `col-${column}`,
-      label: `Show ${column}`,
+      label: t(COLUMN_LABEL[column]),
       checked: view[column],
       onSelect: () => setView({ ...view, [column]: !view[column] }),
     })),
@@ -286,7 +294,7 @@ export function DocumentTree({
       openNode(target);
       return;
     }
-    notify('This file has no versions to open', { tone: 'error' });
+    notify(t('docTree.noVersions'), { tone: 'error' });
   };
 
   const activate = (item: ItemInstance<TreeNode>) => {
@@ -420,9 +428,9 @@ export function DocumentTree({
   const copyLink = async (urn: string, context: ModelContext) => {
     const href = modelHref(urn, context);
     if (await writeClipboard(href)) {
-      notify('Link copied', { detail: href });
+      notify(t('docTree.linkCopied'), { detail: href });
     } else {
-      notify('Could not copy the link', { tone: 'error', detail: href });
+      notify(t('docTree.linkCopyFailed'), { tone: 'error', detail: href });
     }
   };
 
@@ -517,14 +525,14 @@ export function DocumentTree({
     if (!urn || !addTarget) return null;
     const name = contextFor(node).file ?? node.name;
     if (addTarget.has(urn)) {
-      const label = `Remove ${name} from the open viewer`;
+      const label = t('docTree.removeFromViewerNamed', { name });
       return (
         <button
           type="button"
           className="tree-row__action tree-row__action--remove"
           tabIndex={-1}
           aria-label={label}
-          title="Remove from the open viewer"
+          title={t('docTree.removeFromViewer')}
           onClick={(event) => {
             event.stopPropagation();
             addTarget.onRemove(urn);
@@ -535,14 +543,17 @@ export function DocumentTree({
       );
     }
     if (!addTarget.canAdd(urn)) return null;
-    const label = `Add ${name} to ${addTarget.label}`;
+    const label = t('docTree.addNamedToTarget', {
+      name,
+      target: addTarget.label,
+    });
     return (
       <button
         type="button"
         className="tree-row__action"
         tabIndex={-1}
         aria-label={label}
-        title={`${label}. With the keyboard, press Space to select the version, then use Add to ${addTarget.label} in the selection bar.`}
+        title={t('docTree.addHint', { label, target: addTarget.label })}
         onClick={(event) => {
           event.stopPropagation();
           addNode(node);
@@ -557,7 +568,7 @@ export function DocumentTree({
     rootItemId: rootId,
     getItemName: (item) => item.getItemData().name,
     isItemFolder: (item) => item.getItemData().hasChildren,
-    createLoadingItemData: () => LOADING_NODE,
+    createLoadingItemData: () => ({ ...LOADING_NODE, name: t('ui.loading') }),
     onPrimaryAction: activate,
     scrollToItem: (item) => {
       const index = rowsRef.current.findIndex(
@@ -568,7 +579,8 @@ export function DocumentTree({
       }
     },
     dataLoader: {
-      getItem: (id) => state.node(id) ?? LOADING_NODE,
+      getItem: (id) =>
+        state.node(id) ?? { ...LOADING_NODE, name: t('ui.loading') },
       getChildrenWithData: async (id) =>
         (await state.children(id)).map((node) => ({ id: node.id, data: node })),
     },
@@ -728,8 +740,8 @@ export function DocumentTree({
         variant: 'empty',
         level: 0,
         parentId: rootId,
-        title: 'Nothing found',
-        message: `No matches for “${filter.trim()}” in loaded folders.`,
+        title: t('docTree.nothingFound'),
+        message: t('docTree.noMatches', { query: filter.trim() }),
         clearFilter: true,
       });
     }
@@ -749,7 +761,7 @@ export function DocumentTree({
             variant: 'error',
             level: level + 1,
             parentId: id,
-            title: 'Could not load this folder',
+            title: t('docTree.folderError'),
             message: errors[id]?.message,
             detail: errors[id]?.detail,
           });
@@ -768,7 +780,7 @@ export function DocumentTree({
             variant: 'empty',
             level: level + 1,
             parentId: id,
-            title: 'Empty folder',
+            title: t('docTree.emptyFolder'),
           });
         }
       }
@@ -888,7 +900,7 @@ export function DocumentTree({
   };
 
   const containerProps: Record<string, unknown> = searching
-    ? { role: 'listbox', 'aria-label': 'Filter results' }
+    ? { role: 'listbox', 'aria-label': t('docTree.filterResults') }
     : tree.getContainerProps('Documents');
 
   const onResultKeyDown = (event: KeyboardEvent, node: TreeNode) => {
@@ -1057,9 +1069,12 @@ export function DocumentTree({
             variant="error"
             compact
             title={row.title}
-            message={row.message ?? STATUS_COPY.error}
+            message={row.message ?? t('docTree.loadFailed')}
             detail={row.detail}
-            action={{ label: 'Retry', onClick: () => retry(row.parentId) }}
+            action={{
+              label: t('ui.retry'),
+              onClick: () => retry(row.parentId),
+            }}
           />
         ) : row.variant === 'loading' ? (
           <StateBlock
@@ -1075,14 +1090,17 @@ export function DocumentTree({
             compact
             icon={row.clearFilter ? 'search' : 'folder'}
             title={row.title}
-            message={row.message ?? STATUS_COPY.empty}
+            message={row.message ?? t('docTree.nothingHere')}
             action={
               row.clearFilter
                 ? {
-                    label: 'Show all',
+                    label: t('docTree.showAll'),
                     onClick: clearSearch,
                   }
-                : { label: 'Refresh', onClick: () => refresh(row.parentId) }
+                : {
+                    label: t('ui.refresh'),
+                    onClick: () => refresh(row.parentId),
+                  }
             }
           />
         )}
@@ -1119,8 +1137,8 @@ export function DocumentTree({
             }
           }}
           disabled={filterDisabled}
-          placeholder="Filter loaded nodes"
-          aria-label="Filter loaded nodes"
+          placeholder={t('docTree.filter')}
+          aria-label={t('docTree.filter')}
           autoComplete="off"
           spellCheck={false}
         />
@@ -1128,16 +1146,16 @@ export function DocumentTree({
           <button
             type="button"
             className="doc-tree__clear"
-            aria-label="Clear filter"
-            title="Clear filter"
+            aria-label={t('docTree.clearFilter')}
+            title={t('docTree.clearFilter')}
             onClick={() => setFilter('')}
           >
             <Icon name="close" size={14} />
           </button>
         ) : null}
         <Menu
-          label="Documents view"
-          title="Sort and columns"
+          label={t('docTree.viewLabel')}
+          title={t('docTree.viewTitle')}
           trigger={<Icon name="filter" size={14} />}
           triggerClassName="doc-tree__view"
           items={viewEntries}
@@ -1145,8 +1163,8 @@ export function DocumentTree({
         <button
           type="button"
           className="doc-tree__refresh"
-          aria-label="Refresh documents"
-          title="Refresh documents"
+          aria-label={t('docTree.refresh')}
+          title={t('docTree.refresh')}
           onClick={refreshAll}
         >
           <Icon name="refresh" size={14} />
@@ -1164,22 +1182,20 @@ export function DocumentTree({
               className="doc-tree__crawl-action"
               onClick={state.deepSearch.cancel}
             >
-              Cancel
+              {t('ui.cancel')}
             </Button>
           ) : (
             <Button
               className="doc-tree__crawl-action"
               disabled={!crawlRootId}
-              title={
-                crawlRootId ? 'Read every folder in this project' : PICK_PROJECT
-              }
+              title={crawlRootId ? t('docTree.crawlTitle') : pickProject}
               onClick={state.deepSearch.start}
             >
-              Search whole project
+              {t('docTree.crawlAction')}
             </Button>
           )}
           {!crawlRootId ? (
-            <span className="doc-tree__crawl-hint">{PICK_PROJECT}</span>
+            <span className="doc-tree__crawl-hint">{pickProject}</span>
           ) : null}
         </div>
       ) : null}
@@ -1237,15 +1253,15 @@ export function DocumentTree({
             action={
               notice.itemId
                 ? {
-                    label: 'Check again',
+                    label: t('noHubs.checkAgain'),
                     onClick: () => state.checkAgain(notice.itemId as string),
                   }
-                : { label: 'Dismiss', onClick: state.dismissNotice }
+                : { label: t('ui.dismiss'), onClick: state.dismissNotice }
             }
           >
             {notice.itemId ? (
               <Button size="small" onClick={state.dismissNotice}>
-                Dismiss
+                {t('ui.dismiss')}
               </Button>
             ) : null}
           </StateBlock>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isRecord } from '../../../shared/guards.js';
 import type { FormDefinition } from '../../components/SettingsForm.js';
+import { translateNow, useT } from '../../i18n/i18n.js';
 import { defineRecord } from '../../storage.js';
 import { usePublishedAdapter } from '../../viewer/activeAdapterStore.js';
 import { NATIVE_CONTROLS } from '../../viewer/nativeControls.js';
@@ -28,13 +29,13 @@ export const DEFAULT_TOOLBAR_SETTINGS: ToolbarSettings = {
   hidden: [],
 };
 
-const PROFILE_LABELS: Record<ToolbarProfileId, string> = {
-  full: 'Full',
-  review: 'Review',
-  present: 'Present',
-  minimal: 'Minimal',
-  custom: 'Custom',
-};
+const PROFILE_LABELS = {
+  full: 'tools.toolbar.profile.full',
+  review: 'tools.toolbar.profile.review',
+  present: 'tools.toolbar.profile.present',
+  minimal: 'tools.toolbar.profile.minimal',
+  custom: 'tools.toolbar.profile.custom',
+} as const satisfies Record<ToolbarProfileId, string>;
 
 function readProfile(raw: unknown): ToolbarProfileId {
   if (raw === 'custom') return 'custom';
@@ -78,28 +79,46 @@ export function hiddenFor(settings: ToolbarSettings): readonly string[] {
 }
 
 export const TOOLBAR_FORM: FormDefinition<ToolbarSettings> = {
-  title: 'Profile',
-  intro:
-    'Hides native viewer tools in this browser. The named profiles keep the orbit tool, so the model can always be moved.',
+  get title() {
+    return translateNow('tools.toolbar.profile');
+  },
+  get intro() {
+    return translateNow('tools.toolbar.intro');
+  },
   fields: [
     {
       key: 'profile',
       kind: 'select',
-      label: 'Profile',
+      get label() {
+        return translateNow('tools.toolbar.profile');
+      },
       options: (Object.keys(TOOLBAR_PROFILES) as ToolbarProfileId[]).map(
-        (id) => ({ value: id, label: PROFILE_LABELS[id] }),
+        (id) => ({
+          value: id,
+          get label() {
+            return translateNow(PROFILE_LABELS[id]);
+          },
+        }),
       ),
-      hint: 'Present hides section, measure, explode, the model browser, properties and settings. Minimal keeps only orbit and full screen. Review hides first person and the camera menu.',
+      get hint() {
+        return translateNow('tools.toolbar.profileHint');
+      },
     },
     {
       key: 'hidden',
       kind: 'multi',
-      label: 'Hidden tools (custom)',
+      get label() {
+        return translateNow('tools.toolbar.hidden');
+      },
       options: NATIVE_CONTROLS.map((control) => ({
         value: control.id,
-        label: control.label,
+        get label() {
+          return control.label;
+        },
       })),
-      hint: 'Used only when the profile is Custom.',
+      get hint() {
+        return translateNow('tools.toolbar.hiddenHint');
+      },
     },
   ],
 };
@@ -126,11 +145,16 @@ function applyHidden(adapter: ViewerAdapter, settings: ToolbarSettings): void {
 
 export class ToolbarProfileTool extends ViewerTool<ToolbarSettings> {
   readonly id = 'toolbar';
-  readonly title = 'Toolbar profile';
-  readonly description =
-    'Hide native viewer tools for review, presenting or a smaller toolbar.';
   readonly settings = TOOLBAR_SETTINGS;
   readonly form = TOOLBAR_FORM;
+
+  get title(): string {
+    return translateNow('tools.toolbar.title');
+  }
+
+  get description(): string {
+    return translateNow('tools.toolbar.description');
+  }
 
   contribute(): ToolContribution {
     return {};
@@ -172,6 +196,7 @@ export class ToolbarProfileTool extends ViewerTool<ToolbarSettings> {
 }
 
 function MissingControls() {
+  const t = useT();
   const adapter = usePublishedAdapter();
   const [missing, setMissing] = useState(() => missingFor(adapter));
   useEffect(() => {
@@ -184,9 +209,14 @@ function MissingControls() {
   }, [adapter]);
   if (missing.length === 0) return null;
   return (
-    <section className="settings__section" aria-label="Missing controls">
+    <section
+      className="settings__section"
+      aria-label={t('tools.toolbar.missingLabel')}
+    >
       <p className="settings__hint">
-        Not in this viewer version: {missing.map(labelFor).join(', ')}
+        {t('tools.toolbar.missing', {
+          names: missing.map(labelFor).join(', '),
+        })}
       </p>
     </section>
   );

@@ -3,47 +3,55 @@ import {
   viewableFor,
   viewStateOf,
 } from '../../../shared/viewState.js';
-
-const ACTION =
-  'Open the file in Revit or Navisworks and publish a 3D view, or re-translate.';
+import type { MessageId } from '../../i18n/en.js';
+import { translateNow } from '../../i18n/i18n.js';
 
 export interface ViewStateCopy {
-  label: string;
-  reason: string;
+  readonly label: string;
+  readonly reason: string;
+}
+
+function copyOf(
+  label: MessageId,
+  reason: MessageId,
+  withAction = false,
+): ViewStateCopy {
+  return {
+    get label() {
+      return translateNow(label);
+    },
+    get reason() {
+      return translateNow(
+        reason,
+        withAction ? { action: translateNow('viewState.action') } : undefined,
+      );
+    },
+  };
 }
 
 export const VIEW_STATE_COPY: Record<ViewState, ViewStateCopy> = {
-  ready: { label: 'Viewable', reason: 'This version has a 3D or 2D view.' },
-  unknown: {
-    label: 'Unchecked',
-    reason:
-      'Could not verify that this version has viewable geometry (access, rate limit or network). It may still open.',
-  },
-  processing: {
-    label: 'Processing',
-    reason:
-      'Autodesk is still translating this version. Try again in a minute.',
-  },
-  failed: {
-    label: 'Translation failed',
-    reason: `The translation of this version failed. ${ACTION}`,
-  },
-  'no-geometry': {
-    label: 'No 3D or 2D view',
-    reason: `This version was translated but has no 3D or 2D view. ${ACTION}`,
-  },
-  'not-translated': {
-    label: 'Not translated',
-    reason: `This version has not been translated yet. ${ACTION}`,
-  },
+  ready: copyOf('viewState.ready.label', 'viewState.ready.reason'),
+  unknown: copyOf('viewState.unknown.label', 'viewState.unknown.reason'),
+  processing: copyOf(
+    'viewState.processing.label',
+    'viewState.processing.reason',
+  ),
+  failed: copyOf('viewState.failed.label', 'viewState.failed.reason', true),
+  'no-geometry': copyOf(
+    'viewState.noGeometry.label',
+    'viewState.noGeometry.reason',
+    true,
+  ),
+  'not-translated': copyOf(
+    'viewState.notTranslated.label',
+    'viewState.notTranslated.reason',
+    true,
+  ),
 };
-
-export const NOT_CHECKED_REASON =
-  'Not checked yet. It is checked when you open it.';
 
 export function reasonFor(state: ViewState, checked?: boolean): string {
   return state === 'unknown' && checked === false
-    ? NOT_CHECKED_REASON
+    ? translateNow('viewState.notChecked')
     : VIEW_STATE_COPY[state].reason;
 }
 

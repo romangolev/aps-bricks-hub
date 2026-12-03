@@ -463,7 +463,7 @@ describe('ViewerPane export tasks', () => {
       await screen.findByRole('button', { name: 'Export current model' }),
     );
     await waitFor(() =>
-      expect(latest('Exporting IFC')?.detail).toMatch(/^Exported .* elements/),
+      expect(latest('Exporting IFC')?.detail).toMatch(/^Exported .* elements?/),
     );
     expect(latest('Exporting IFC')?.state).toBe('done');
   });

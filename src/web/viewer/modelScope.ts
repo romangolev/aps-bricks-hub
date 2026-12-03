@@ -1,9 +1,8 @@
 import type { PropertyRow } from '../../shared/types.js';
+import { translateNow } from '../i18n/i18n.js';
 import type { ModelInfo } from './modelSet.js';
 
 export const ALL_MODELS = 'all';
-export const ALL_MODELS_LABEL = 'All models';
-export const ALL_VISIBLE_MODELS_LABEL = 'All visible models';
 
 export type ModelScope = string;
 
@@ -21,8 +20,8 @@ export function modelScopeOptions(
     {
       id: ALL_MODELS,
       label: ready.some((model) => !model.visible)
-        ? ALL_VISIBLE_MODELS_LABEL
-        : ALL_MODELS_LABEL,
+        ? translateNow('viewerModels.allVisibleModels')
+        : translateNow('viewerModels.allModels'),
     },
     ...ready.map((model) => ({ id: model.id, label: model.name })),
   ];

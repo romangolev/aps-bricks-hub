@@ -8,6 +8,8 @@ import {
   summarize,
   viewEntries,
 } from '../extensions/modelSummary.js';
+import { translateNow } from '../i18n/i18n.js';
+import { readSettings } from '../settings/settings.js';
 import { ALL_MODELS } from './modelScope.js';
 import { readScopedRows } from './scopedRows.js';
 import type { ViewerAdapter } from './ViewerAdapter.js';
@@ -209,6 +211,10 @@ function dateText(date: Date): string {
   ].join('-');
 }
 
+function tableHead(): string {
+  return `<table><thead><tr><th>${escapeHtml(translateNow('report.value'))}</th><th class="count">${escapeHtml(translateNow('report.count'))}</th></tr></thead>`;
+}
+
 function sectionHtml(section: ReportSection): string {
   const rows = section.entries
     .map(
@@ -218,12 +224,12 @@ function sectionHtml(section: ReportSection): string {
     .join('');
   const more =
     section.more > 0
-      ? `<tr><td class="more" colspan="2">${section.more} more values</td></tr>`
+      ? `<tr><td class="more" colspan="2">${escapeHtml(translateNow('report.moreValues', { count: section.more, n: formatCount(section.more) }))}</td></tr>`
       : '';
   return [
     '<section>',
     `<h3>${escapeHtml(section.property)}</h3>`,
-    '<table><thead><tr><th>Value</th><th class="count">Count</th></tr></thead>',
+    tableHead(),
     `<tbody>${rows}${more}</tbody></table>`,
     '</section>',
   ].join('');
@@ -239,7 +245,7 @@ function chartHtml(chart: ReportChart): string {
   return [
     '<section>',
     `<h3>${escapeHtml(chart.property)}</h3>`,
-    '<table><thead><tr><th>Value</th><th class="count">Count</th></tr></thead>',
+    tableHead(),
     `<tbody>${rows}</tbody></table>`,
     '</section>',
   ].join('');
@@ -248,8 +254,13 @@ function chartHtml(chart: ReportChart): string {
 function metaText(content: ReportContent): string {
   const parts = [
     content.version,
-    `${formatCount(content.elements)} elements`,
-    content.models.length > 1 ? `${content.models.length} models` : null,
+    translateNow('report.elements', {
+      count: content.elements,
+      n: formatCount(content.elements),
+    }),
+    content.models.length > 1
+      ? translateNow('report.models', { n: formatCount(content.models.length) })
+      : null,
     dateText(content.date),
   ].filter((part): part is string => Boolean(part));
   return parts.join('  |  ');
@@ -259,7 +270,7 @@ const REPORT_LANDSCAPE_STYLE = '@page { size: landscape }';
 
 export function reportHtml(content: ReportContent): string {
   const figure = content.image
-    ? `<figure><img src="${escapeHtml(content.image)}" alt="Model snapshot"></figure>`
+    ? `<figure><img src="${escapeHtml(content.image)}" alt="${escapeHtml(translateNow('report.snapshotAlt'))}"></figure>`
     : '';
   const notes = content.notes
     ? `<p class="notes">${escapeHtml(content.notes)}</p>`
@@ -268,7 +279,7 @@ export function reportHtml(content: ReportContent): string {
   const charts = content.charts.map(chartHtml).join('');
   const unavailable =
     content.unavailable.length > 0
-      ? `<p class="more">Properties unavailable for ${escapeHtml(content.unavailable.join(', '))}.</p>`
+      ? `<p class="more">${escapeHtml(translateNow('report.unavailable', { names: content.unavailable.join(', ') }))}</p>`
       : '';
   const style =
     content.orientation === 'landscape'
@@ -276,7 +287,7 @@ export function reportHtml(content: ReportContent): string {
       : REPORT_PRINT_STYLE;
   return [
     '<!doctype html>',
-    '<html lang="en">',
+    `<html lang="${readSettings().language}">`,
     '<head>',
     '<meta charset="utf-8">',
     `<title>${escapeHtml(content.title)}</title>`,
@@ -290,22 +301,29 @@ export function reportHtml(content: ReportContent): string {
     notes,
     figure,
     unavailable,
-    summary ? `<h2>Summary</h2>${summary}` : '',
-    charts ? `<h2>Dashboard</h2>${charts}` : '',
+    summary
+      ? `<h2>${escapeHtml(translateNow('report.summary'))}</h2>${summary}`
+      : '',
+    charts
+      ? `<h2>${escapeHtml(translateNow('report.dashboard'))}</h2>${charts}`
+      : '',
     '</body>',
     '</html>',
   ].join('');
 }
 
-const REPORT_WAITING_HTML =
-  '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
-  '<title>Preparing report</title></head><body style="font:13px system-ui,sans-serif;padding:24px">' +
-  'Preparing the report...</body></html>';
+function waitingHtml(): string {
+  return (
+    `<!doctype html><html lang="${readSettings().language}"><head><meta charset="utf-8">` +
+    `<title>${escapeHtml(translateNow('report.preparingTitle'))}</title></head><body style="font:13px system-ui,sans-serif;padding:24px">` +
+    `${escapeHtml(translateNow('report.preparing'))}</body></html>`
+  );
+}
 
 export function openReportWindow(): Window | null {
   const win = window.open('', '_blank', 'width=1024,height=900');
   if (!win) return null;
-  writeDocument(win, REPORT_WAITING_HTML);
+  writeDocument(win, waitingHtml());
   return win;
 }
 
@@ -353,7 +371,7 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ''));
-    reader.onerror = () => reject(new Error('Could not read the snapshot'));
+    reader.onerror = () => reject(new Error(translateNow('report.readFailed')));
     reader.readAsDataURL(blob);
   });
 }

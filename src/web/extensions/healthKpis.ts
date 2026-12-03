@@ -1,4 +1,5 @@
 import type { PropertyRow } from '../../shared/types.js';
+import { translateNow } from '../i18n/i18n.js';
 import type { ModelDbId } from '../viewer/modelSet.js';
 import {
   formatMeasure,
@@ -92,10 +93,13 @@ function thresholdTone(
   threshold: number,
 ): { tone: KpiTone; text: string } {
   return share * 100 > threshold
-    ? { tone: 'bad', text: `Above the ${threshold}% threshold` }
+    ? {
+        tone: 'bad',
+        text: translateNow('health.aboveThreshold', { threshold }),
+      }
     : {
         tone: 'good',
-        text: `Within the ${threshold}% threshold`,
+        text: translateNow('health.withinThreshold', { threshold }),
       };
 }
 
@@ -131,11 +135,11 @@ export function healthKpis(
   const tiles: HealthKpiTile[] = [
     {
       id: 'elements',
-      label: 'Elements',
+      label: translateNow('health.elements'),
       value: total,
       share: total > 0 ? 1 : 0,
       tone: 'neutral',
-      text: 'In the current scope',
+      text: translateNow('health.inScope'),
       offenders: [],
     },
   ];
@@ -167,15 +171,15 @@ export function healthKpis(
     const verdict = thresholdTone(share, threshold);
     tiles.push({
       id: `missing:${property}`,
-      label: `${property} missing`,
+      label: translateNow('health.missingLabel', { property }),
       value: missing,
       share,
       tone: total === 0 ? 'neutral' : verdict.tone,
       text:
         total === 0
-          ? 'No elements in this scope'
+          ? translateNow('health.noElements')
           : missing === 0
-            ? `No missing ${property} values`
+            ? translateNow('health.noMissing', { property })
             : verdict.text,
       offenders: missingOffenders.get(property) ?? [],
     });
@@ -185,14 +189,18 @@ export function healthKpis(
   if (options.mustHave.length > 0) {
     tiles.push({
       id: 'empty',
-      label: 'Empty values',
+      label: translateNow('health.emptyValues'),
       value: emptyCount,
       share: emptyShare,
       tone: 'neutral',
       text:
         total === 0
-          ? 'No elements in this scope'
-          : `${formatCount(emptyCount)} of ${formatCount(total)} elements have an empty must-have value`,
+          ? translateNow('health.noElements')
+          : translateNow('health.emptyValuesText', {
+              count: total,
+              n: formatCount(emptyCount),
+              total: formatCount(total),
+            }),
       offenders: emptyOffenders,
     });
   }
@@ -210,15 +218,15 @@ export function healthKpis(
     const verdict = thresholdTone(share, threshold);
     tiles.push({
       id: `duplicate:${property}`,
-      label: `Elements with a duplicate ${property}`,
+      label: translateNow('health.duplicateLabel', { property }),
       value,
       share,
       tone: total === 0 ? 'neutral' : verdict.tone,
       text:
         total === 0
-          ? 'No elements in this scope'
+          ? translateNow('health.noElements')
           : value === 0
-            ? `No duplicate ${property} values`
+            ? translateNow('health.noDuplicates', { property })
             : verdict.text,
       offenders,
     });
@@ -240,15 +248,21 @@ export function healthKpis(
     );
     tiles.push({
       id: `numeric:${options.measure}`,
-      label: `${options.measure} numeric`,
+      label: translateNow('health.numericLabel', {
+        property: options.measure,
+      }),
       value: parsed.length,
       share: shareOf(parsed.length, total),
       tone: units.mixed ? 'bad' : 'neutral',
       text: units.mixed
-        ? `Mixed units (${units.units.join(', ')}), not summed`
+        ? translateNow('health.mixedUnits', { units: units.units.join(', ') })
         : parsed.length === 0
-          ? `No numeric ${options.measure} values`
-          : `${formatCount(parsed.length)} of ${formatCount(total)} elements parse as numbers, ${formatMeasure(valueTotal, units.unit)} in total`,
+          ? translateNow('health.noNumeric', { property: options.measure })
+          : translateNow('health.numericText', {
+              n: formatCount(parsed.length),
+              total: formatCount(total),
+              sum: formatMeasure(valueTotal, units.unit),
+            }),
       offenders,
     });
   }

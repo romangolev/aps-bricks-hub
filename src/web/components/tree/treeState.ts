@@ -7,6 +7,7 @@ import type {
 import { friendlyError } from '../../api/friendlyError.js';
 import { type ModelContext, versionTag } from '../../api/modelContext.js';
 import { childScope, type NodeScope } from '../../api/scope.js';
+import { translateNow } from '../../i18n/i18n.js';
 import { openableUrn } from '../../viewer/openLimits.js';
 
 export { openableUrn } from '../../viewer/openLimits.js';
@@ -158,13 +159,16 @@ export function skippedNotice(nodes: readonly TreeNode[]): {
   const count = nodes.length;
   const labels = states.map((state) => VIEW_STATE_COPY[state].label);
   return {
-    title: `Skipped ${count} ${count === 1 ? 'version' : 'versions'} that cannot be opened: ${labels.join(', ')}`,
+    title: translateNow('docTree.skipped', {
+      count,
+      reasons: labels.join(', '),
+    }),
     message: states.map((state) => VIEW_STATE_COPY[state].reason).join(' '),
   };
 }
 
 function toNodeError(error: unknown): NodeError {
-  return friendlyError(error, 'We could not load this. Try again.');
+  return friendlyError(error, translateNow('docTree.loadFailed'));
 }
 
 export function createTreeState({
@@ -347,7 +351,9 @@ export function createTreeState({
     if (message) {
       update({
         notice: {
-          title: `${versionTag(node.name) ?? node.name} cannot be opened`,
+          title: translateNow('docTree.cannotOpen', {
+            name: versionTag(node.name) ?? node.name,
+          }),
           message,
           itemId: node.parentId,
         },

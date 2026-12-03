@@ -1,3 +1,4 @@
+import { useT } from '../../i18n/i18n.js';
 import { MAX_SET_MEMBERS } from '../../store/modelSets.js';
 import { Button } from '../../ui/Button.js';
 import type { OpenMode, OpenPreview } from '../../viewer/openModels.js';
@@ -32,6 +33,7 @@ export function PickBar({
   onExportIfc?: (models: PickedModel[]) => boolean | undefined;
   onClear: () => void;
 }) {
+  const t = useT();
   const tabs = pickPreview(picked, 'tabs');
   const together = pickPreview(picked, 'together');
   const message = tabs.blocked
@@ -46,12 +48,12 @@ export function PickBar({
     <section
       className="doc-tree__picks"
       data-empty={picked.length === 0}
-      aria-label="Selected versions"
+      aria-label={t('docTree.selectedVersions')}
     >
       <span className="doc-tree__picks-count" aria-live="polite">
         {picked.length === 0
-          ? 'Ctrl or Cmd click, Shift click or Space selects versions to open'
-          : `${picked.length} selected`}
+          ? t('docTree.pickHint')
+          : t('docTree.selectedCount', { count: picked.length })}
       </span>
       {picked.length > 0 ? (
         <>
@@ -62,7 +64,7 @@ export function PickBar({
               title={picked.map(pickLabel).join('\n')}
               onClick={() => onOpenTabs(picked)}
             >
-              Open {picked.length} in viewer
+              {t('docTree.openCountInViewer', { count: picked.length })}
             </Button>
           ) : null}
           <Button
@@ -71,19 +73,19 @@ export function PickBar({
             title={picked.map(pickLabel).join('\n')}
             onClick={() => onOpenTogether(picked)}
           >
-            Open together
+            {t('docTree.openTogether')}
           </Button>
           <Button
             className="doc-tree__pick-action"
             disabled={picked.length > MAX_SET_MEMBERS}
             title={
               picked.length > MAX_SET_MEMBERS
-                ? `A model set holds up to ${MAX_SET_MEMBERS} models`
+                ? t('docTree.setLimit', { count: MAX_SET_MEMBERS })
                 : picked.map(pickLabel).join('\n')
             }
             onClick={onSaveSet}
           >
-            Save as model set
+            {t('docTree.saveAsSet')}
           </Button>
           {onExportIfc ? (
             <Button
@@ -91,7 +93,7 @@ export function PickBar({
               title={picked.map(pickLabel).join('\n')}
               onClick={() => onExportIfc(picked)}
             >
-              Export IFC
+              {t('ifcBatch.export')}
             </Button>
           ) : null}
           {addTarget ? (
@@ -103,11 +105,11 @@ export function PickBar({
                 onClear();
               }}
             >
-              Add to {addTarget.label}
+              {t('docTree.addToTarget', { target: addTarget.label })}
             </Button>
           ) : null}
           <Button className="doc-tree__pick-action" onClick={onClear}>
-            Clear
+            {t('ui.clear')}
           </Button>
           {message ? (
             <span className="doc-tree__picks-limit" role="alert">

@@ -32,16 +32,16 @@ export function appCommands(state: AppCommandState): Command[] {
     data: SummaryPresetData,
   ): Command => ({
     id,
-    title: `Apply summary preset: ${name}`,
-    group: 'Summary',
+    title: translateNow('summaryPreset.applyCommand', { name }),
+    group: translateNow('command.group.summary'),
     icon: 'table',
     keywords: 'preset summary properties filter sort',
     run: () => {
       const applied = applySummaryPreset(data);
       notify(
         applied
-          ? `Applied the summary preset "${name}"`
-          : `Could not apply the summary preset "${name}".`,
+          ? translateNow('summaryPreset.applied', { name })
+          : translateNow('summaryPreset.applyFailed', { name }),
         { tone: applied ? 'success' : 'error' },
       );
     },
@@ -61,8 +61,11 @@ export function appCommands(state: AppCommandState): Command[] {
   const windows = MODALS.filter((modal) => !toolModals.has(modal.id)).map(
     (modal): Command => ({
       id: `settings.${modal.id}`,
-      title: modal.id === 'settings' ? 'Open settings' : modal.title,
-      group: 'Settings',
+      title:
+        modal.id === 'settings'
+          ? translateNow('command.openSettings')
+          : modal.title,
+      group: translateNow('command.group.settings'),
       icon: 'settings',
       ...(modal.id === 'settings'
         ? {
@@ -79,7 +82,7 @@ export function appCommands(state: AppCommandState): Command[] {
       title: translateNow('settings.sectionCommand', {
         section: section.label(),
       }),
-      group: 'Settings',
+      group: translateNow('command.group.settings'),
       icon: section.icon,
       ...(section.keywords ? { keywords: section.keywords } : {}),
       run: (host) => {
@@ -89,15 +92,17 @@ export function appCommands(state: AppCommandState): Command[] {
     }),
   );
   const signOutReason = !state.signedIn
-    ? 'You are not signed in'
+    ? translateNow('account.notSignedIn')
     : state.signingOut
-      ? 'Signing out'
+      ? translateNow('account.signingOut')
       : undefined;
   return [
     {
       id: 'theme.toggle',
-      title: `Switch to ${state.theme === 'dark' ? 'light' : 'dark'} theme`,
-      group: 'Appearance',
+      title: translateNow(
+        state.theme === 'dark' ? 'command.themeToLight' : 'command.themeToDark',
+      ),
+      group: translateNow('command.group.appearance'),
       keywords: 'dark light mode',
       keys: ['mod+alt+t'],
       run: () => state.toggleTheme(),
@@ -109,8 +114,8 @@ export function appCommands(state: AppCommandState): Command[] {
     ...TOOLS.commands(null, TOOLS.snapshot()),
     {
       id: 'account.signout',
-      title: 'Sign out',
-      group: 'Account',
+      title: translateNow('userMenu.signOut'),
+      group: translateNow('command.group.account'),
       icon: 'logout',
       ...(signOutReason ? { disabled: signOutReason } : {}),
       run: () => state.signOut(),

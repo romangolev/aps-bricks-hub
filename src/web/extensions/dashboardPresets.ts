@@ -1,4 +1,6 @@
 import { flag } from '../../shared/guards.js';
+import { translateNow } from '../i18n/i18n.js';
+import { lazyLabels } from '../i18n/lazyLabels.js';
 import { defineSavedKind } from '../store/savedKinds.js';
 import {
   type Aggregate,
@@ -22,22 +24,30 @@ export interface DashboardPreset {
 export const DASHBOARD_PRESETS: readonly DashboardPreset[] = [
   {
     id: 'health',
-    label: 'Model health',
+    get label() {
+      return translateNow('dashboard.preset.health');
+    },
     properties: ['Category', 'Level', 'Assembly Code', 'Classification Code'],
   },
   {
     id: 'discipline',
-    label: 'By discipline',
+    get label() {
+      return translateNow('dashboard.preset.discipline');
+    },
     properties: ['Discipline', 'Category'],
   },
   {
     id: 'quantities',
-    label: 'Quantities by type',
+    get label() {
+      return translateNow('dashboard.preset.quantities');
+    },
     properties: ['Category', 'Family', 'Type Name'],
   },
   {
     id: 'classification',
-    label: 'Classification coverage',
+    get label() {
+      return translateNow('dashboard.preset.classification');
+    },
     properties: ['Classification Code', 'Assembly Code'],
   },
 ];
@@ -53,10 +63,10 @@ export const MAX_CHART_NAME = 60;
 
 export const DASHBOARD_ORIENTATIONS = ['vertical', 'horizontal'] as const;
 export type DashboardOrientation = (typeof DASHBOARD_ORIENTATIONS)[number];
-export const ORIENTATION_LABELS: Record<DashboardOrientation, string> = {
-  vertical: 'Vertical',
-  horizontal: 'Horizontal',
-};
+export const ORIENTATION_LABELS = lazyLabels<DashboardOrientation>({
+  vertical: 'dashboard.orientation.vertical',
+  horizontal: 'dashboard.orientation.horizontal',
+});
 
 export interface DashboardChart {
   id: string;

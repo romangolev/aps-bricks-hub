@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PropertyRow } from '../../shared/types.js';
+import { translateNow, useLanguage } from '../i18n/i18n.js';
 import {
   ALL_MODELS,
   type ModelScope,
@@ -28,9 +29,6 @@ import { useModels } from '../viewer/useModels.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { useViewer } from '../viewer/ViewerContext.js';
 
-export const HIDDEN_TITLE = 'All models are hidden';
-export const HIDDEN_MESSAGE =
-  'Show a model in the Models menu to see its elements here.';
 export const SELECTION_DEBOUNCE_MS = 150;
 
 type ReadStatus =
@@ -269,7 +267,9 @@ export function useScopedRows(
           status: 'error',
           rows: prev.rows,
           message:
-            err instanceof Error ? err.message : 'Could not read properties',
+            err instanceof Error
+              ? err.message
+              : translateNow('rows.readFailed'),
         }));
         setStale(leafRowsStale(adapter));
       }
@@ -293,7 +293,8 @@ export function useScopedRows(
   }, []);
 
   const [inner, setInner] = useState<ModelScope>(ALL_MODELS);
-  const options = useMemo(() => modelScopeOptions(all), [all]);
+  const language = useLanguage();
+  const options = useMemo(() => modelScopeOptions(all), [all, language]);
   const chosen = controlled?.value ?? inner;
   const scope = options.length > 0 ? resolveScope(chosen, all) : ALL_MODELS;
   const unavailable = useMemo(() => unavailableModels(all), [all]);

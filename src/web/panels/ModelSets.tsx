@@ -13,6 +13,7 @@ import type { ModelOpeners } from '../components/tree/useModelOpeners.js';
 import { pickLatest } from '../components/tree/versionPick.js';
 import { writeClipboard } from '../extensions/clipboard.js';
 import { DetachedUIStrings } from '../i18n/CatalogUIStrings.js';
+import { translateNow, useT } from '../i18n/i18n.js';
 import {
   MAX_SET_MEMBERS,
   MODEL_SETS,
@@ -57,14 +58,6 @@ export interface ModelSetItem {
 const readVersions = (projectId: string, itemId: string) =>
   fetchChildren({ kind: 'item', id: itemId, projectId });
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? '' : 's'}`;
-}
-
-function staleText(count: number): string {
-  return `${plural(count, 'file')} ${count === 1 ? 'has' : 'have'} a newer version`;
-}
-
 function memberOf(draft: ModelSetDraft): ModelSetMember {
   const member: ModelSetMember = { urn: draft.urn, follow: 'pinned' };
   const { file, v, trail, crumbs } = draft.context;
@@ -90,6 +83,7 @@ function SaveSetDialog({
   drafts: readonly ModelSetDraft[];
   onDone: () => void;
 }) {
+  const t = translateNow;
   const [name, setName] = useState('');
 
   const save = () => {
@@ -98,8 +92,8 @@ function SaveSetDialog({
     const saved = MODEL_SETS.save(trimmed, { members: membersFor(drafts) });
     notify(
       saved
-        ? `Saved the model set "${trimmed}"`
-        : 'Could not save the model set. Delete some saved items and try again.',
+        ? t('modelSets.saved', { name: trimmed })
+        : t('modelSets.saveFailed'),
       { tone: saved ? 'success' : 'error' },
     );
     onDone();
@@ -108,18 +102,18 @@ function SaveSetDialog({
   return (
     <Dialog size="sm" onClose={onDone}>
       <DialogHeader>
-        <DialogTitle>Save model set</DialogTitle>
+        <DialogTitle>{t('modelSets.saveTitle')}</DialogTitle>
         <DialogClose>
           <Icon name="close" size={16} />
         </DialogClose>
       </DialogHeader>
       <DialogBody>
         <FieldLabel layout="inline" variant="quiet">
-          <span>Model set name</span>
+          <span>{t('modelSets.nameLabel')}</span>
           <Input
             type="text"
-            aria-label="Model set name"
-            placeholder="Name this model set"
+            aria-label={t('modelSets.nameLabel')}
+            placeholder={t('modelSets.namePlaceholder')}
             maxLength={MAX_NAME_LENGTH}
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -129,12 +123,14 @@ function SaveSetDialog({
           />
         </FieldLabel>
         <p className="settings__hint">
-          {plural(Math.min(drafts.length, MAX_SET_MEMBERS), 'model')} in the set
+          {t('modelSets.inSet', {
+            count: Math.min(drafts.length, MAX_SET_MEMBERS),
+          })}
         </p>
         <div className="bsh-presets">
-          <Button onClick={onDone}>Cancel</Button>
+          <Button onClick={onDone}>{t('common.cancel')}</Button>
           <Button disabled={!name.trim()} onClick={save}>
-            Save model set
+            {t('modelSets.saveTitle')}
           </Button>
         </div>
       </DialogBody>
@@ -171,6 +167,7 @@ function RenameField({
   set: ModelSetItem;
   onDone: () => void;
 }) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -181,14 +178,12 @@ function RenameField({
     <Input
       ref={inputRef}
       type="text"
-      aria-label={`Rename ${set.name}`}
+      aria-label={t('modelSets.renameAria', { name: set.name })}
       maxLength={MAX_NAME_LENGTH}
       defaultValue={set.name}
       onBlur={(event) => {
         if (!MODEL_SETS.rename(set.id, event.target.value)) {
-          notify('Could not rename the model set. Use a non-empty name.', {
-            tone: 'error',
-          });
+          notify(t('modelSets.renameFailed'), { tone: 'error' });
         }
         onDone();
       }}
@@ -201,6 +196,7 @@ function RenameField({
 }
 
 export function ModelSets({ openers }: { openers: ModelOpeners }) {
+  const t = useT();
   const sets = useModelSets();
   const [editing, setEditing] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -255,11 +251,11 @@ export function ModelSets({ openers }: { openers: ModelOpeners }) {
     resolved[set.id] ?? resolveModelSet(set.data, readVersions);
 
   const openSet = async (set: ModelSetItem, together: boolean) => {
-    const task = startTask({ label: 'Opening model set' });
+    const task = startTask({ label: t('modelSets.opening') });
     try {
       const out = await resolveModelSet(set.data, readVersions);
       if (out.models.length === 0) {
-        task.fail('This model set has no models to open');
+        task.fail(t('modelSets.noModels'));
         return;
       }
       const preview = openers.preview(
@@ -268,22 +264,18 @@ export function ModelSets({ openers }: { openers: ModelOpeners }) {
         { partial: true },
       );
       if (preview.blocked) {
-        task.fail(preview.notice ?? 'Could not open this model set');
+        task.fail(preview.notice ?? t('modelSets.openFailed'));
         return;
       }
       if (out.failed.length > 0) {
         task.warn(
-          `Could not read the latest version of ${out.failed.join(', ')}. Opened the pinned versions.`,
+          t('modelSets.latestUnreadable', { names: out.failed.join(', ') }),
         );
       } else {
-        task.finish(`${plural(preview.admitted, 'model')} opened`);
+        task.finish(t('modelSets.opened', { count: preview.admitted }));
       }
       if (out.stale.length > 0) {
-        notify(
-          `${staleText(out.stale.length)}. Choose Update to latest to pin ${
-            out.stale.length === 1 ? 'it' : 'them'
-          }.`,
-        );
+        notify(t('modelSets.staleHint', { count: out.stale.length }));
       }
       const options = { partial: true };
       if (together) openers.openTogether(out.models, options);
@@ -297,13 +289,13 @@ export function ModelSets({ openers }: { openers: ModelOpeners }) {
     const out = await resolvedOf(set);
     const href = setLink(out.models);
     if (!href) {
-      notify('Could not build a link for this model set.', { tone: 'error' });
+      notify(t('modelSets.linkFailed'), { tone: 'error' });
       return;
     }
     if (await writeClipboard(href)) {
-      notify('Link copied', { detail: href });
+      notify(t('modelSets.linkCopied'), { detail: href });
     } else {
-      notify('Could not copy the link', { tone: 'error', detail: href });
+      notify(t('modelSets.copyFailed'), { tone: 'error', detail: href });
     }
   };
 
@@ -330,8 +322,8 @@ export function ModelSets({ openers }: { openers: ModelOpeners }) {
     const saved = MODEL_SETS.save(set.name, { ...set.data, members }, set.id);
     notify(
       saved
-        ? `Updated "${set.name}" to the latest versions`
-        : 'Could not update the model set.',
+        ? t('modelSets.updated', { name: set.name })
+        : t('modelSets.updateFailed'),
       { tone: saved ? 'success' : 'error' },
     );
   };
@@ -346,56 +338,56 @@ export function ModelSets({ openers }: { openers: ModelOpeners }) {
     return [
       {
         id: 'open-tabs',
-        label: 'Open as tabs',
+        label: t('modelSets.openAsTabs'),
         onSelect: () => void openSet(set, false),
       },
       {
         id: 'open-together',
-        label: 'Open together',
+        label: t('modelSets.openTogether'),
         disabled: together.blocked,
         description: together.blocked
-          ? `A combined viewer holds ${MAX_COMBINED_MODELS} models`
+          ? t('modelSets.combinedLimit', { count: MAX_COMBINED_MODELS })
           : undefined,
         onSelect: () => void openSet(set, true),
       },
       {
         id: 'copy-link',
-        label: 'Copy link',
+        label: t('modelSets.copyLink'),
         disabled: tooManyCombined,
         description: tooManyCombined
-          ? `Links carry up to ${MAX_COMBINED_MODELS} models`
+          ? t('modelSets.linkLimit', { count: MAX_COMBINED_MODELS })
           : undefined,
         onSelect: () => void copyLink(set),
       },
       { kind: 'separator', id: 'set-edit' },
       {
         id: 'rename',
-        label: 'Rename',
+        label: t('common.rename'),
         onSelect: () => setEditing(set.id),
       },
       {
         id: 'move-up',
-        label: 'Move up',
+        label: t('common.moveUp'),
         disabled: index === 0,
         onSelect: () => MODEL_SETS.move(set.id, -1),
       },
       {
         id: 'move-down',
-        label: 'Move down',
+        label: t('common.moveDown'),
         disabled: index === sets.length - 1,
         onSelect: () => MODEL_SETS.move(set.id, 1),
       },
       {
         id: 'delete',
-        label: 'Delete',
+        label: t('common.delete'),
         onSelect: () => setConfirming(set.id),
       },
     ];
   };
 
   return (
-    <section aria-label="Model sets" className="docs-home__section">
-      <h3 className="docs-home__heading">Model sets</h3>
+    <section aria-label={t('modelSets.title')} className="docs-home__section">
+      <h3 className="docs-home__heading">{t('modelSets.title')}</h3>
       {sets.length > 0 ? (
         <ul className="docs-home__list">
           {sets.map((set, index) => {
@@ -406,17 +398,19 @@ export function ModelSets({ openers }: { openers: ModelOpeners }) {
                   <button
                     type="button"
                     className="docs-home__set"
-                    aria-label={`Open ${set.name}`}
+                    aria-label={t('modelSets.openAria', { name: set.name })}
                     onClick={() => void openSet(set, false)}
                   >
                     <span className="docs-home__set-name">{set.name}</span>
                     <span className="docs-home__set-meta">
-                      {plural(set.data.members.length, 'model')}
+                      {t('modelSets.models', {
+                        count: set.data.members.length,
+                      })}
                     </span>
                   </button>
                   <Menu
-                    label={`Actions for ${set.name}`}
-                    title={`Actions for ${set.name}`}
+                    label={t('modelSets.actions', { name: set.name })}
+                    title={t('modelSets.actions', { name: set.name })}
                     trigger={<Icon name="more" size={14} />}
                     triggerClassName="doc-tree__view"
                     items={() => entries(set, index)}
@@ -427,29 +421,29 @@ export function ModelSets({ openers }: { openers: ModelOpeners }) {
                 ) : null}
                 {stale > 0 ? (
                   <p className="docs-home__note">
-                    {staleText(stale)}
+                    {t('modelSets.stale', { count: stale })}
                     <Button onClick={() => void updateToLatest(set)}>
-                      Update to latest
+                      {t('modelSets.updateToLatest')}
                     </Button>
                   </p>
                 ) : null}
                 {confirming === set.id ? (
                   <p className="docs-home__note">
-                    {`Delete "${set.name}"?`}
+                    {t('modelSets.deleteConfirm', { name: set.name })}
                     <Button
-                      aria-label="Confirm delete"
+                      aria-label={t('common.confirmDelete')}
                       onClick={() => {
                         MODEL_SETS.remove(set.id);
                         setConfirming(null);
                       }}
                     >
-                      Delete
+                      {t('common.delete')}
                     </Button>
                     <Button
-                      aria-label="Cancel delete"
+                      aria-label={t('common.cancelDelete')}
                       onClick={() => setConfirming(null)}
                     >
-                      Cancel
+                      {t('common.cancel')}
                     </Button>
                   </p>
                 ) : null}
@@ -458,7 +452,7 @@ export function ModelSets({ openers }: { openers: ModelOpeners }) {
           })}
         </ul>
       ) : (
-        <p className="docs-home__empty">No model sets yet.</p>
+        <p className="docs-home__empty">{t('modelSets.empty')}</p>
       )}
     </section>
   );

@@ -16,7 +16,6 @@ import {
   chartTitle,
   type DashboardOrientation,
   MAX_CHARTS,
-  ORIENTATION_LABELS,
   patchChart,
   removeChart,
   viewSpec,
@@ -27,6 +26,7 @@ import {
   runElementAction,
 } from '../extensions/elementActions.js';
 import { type HealthKpiTile, healthKpis } from '../extensions/healthKpis.js';
+import { useT } from '../i18n/i18n.js';
 import {
   DASHBOARD_PANEL,
   useDashboardSpec,
@@ -82,10 +82,12 @@ export function DashboardPanel({
   defaultCollapsed = false,
   onCollapsedChange,
   toggleable = true,
-  title = 'Dashboard',
+  title: titleProp,
   className,
   panel = DASHBOARD_PANEL,
 }: DashboardPanelProps) {
+  const t = useT();
+  const title = titleProp ?? t('dashboard.title');
   const uid = useId();
   const { language } = useSettings().settings;
   const resolved = useResolvedAdapter(adapter);
@@ -227,7 +229,7 @@ export function DashboardPanel({
   const colorModel = (chartData: ChartData) => (colors: readonly string[]) => {
     if (!resolved) return;
     applyColoring(resolved, colorByChart(state.rows, chartData, colors));
-    notify(`Model coloured by ${chartData.property}`);
+    notify(t('dashboard.coloredBy', { name: chartData.property }));
   };
 
   const kpiTiles = useMemo(
@@ -281,19 +283,25 @@ export function DashboardPanel({
               data-expanded={!isCollapsed}
             />
             <span className="bsh-dashboard__toggle-label">
-              {isCollapsed ? 'Expand' : 'Collapse'}
+              {isCollapsed ? t('dashboard.expand') : t('dashboard.collapse')}
             </span>
           </Button>
         ) : null}
         {isCollapsed ? null : (
           <QuickSettings
-            label="Dashboard controls"
+            label={t('dashboard.controls')}
             open={quick.open}
             onToggle={quick.toggle}
           >
-            <ModelScopeSelect state={state.models} label="Chart models" />
+            <ModelScopeSelect
+              state={state.models}
+              label={t('dashboard.chartModels')}
+            />
             {chartSpecs.length > 1 ? (
-              <fieldset className="bsh-kinds" aria-label="Chart layout">
+              <fieldset
+                className="bsh-kinds"
+                aria-label={t('dashboard.chartLayout')}
+              >
                 {orientations.map((orientation) => (
                   <ToggleButton
                     key={orientation}
@@ -302,7 +310,9 @@ export function DashboardPanel({
                       setView((prev) => ({ ...prev, orientation }))
                     }
                   >
-                    {ORIENTATION_LABELS[orientation]}
+                    {orientation === 'vertical'
+                      ? t('dashboard.orientationVertical')
+                      : t('dashboard.orientationHorizontal')}
                   </ToggleButton>
                 ))}
               </fieldset>
@@ -311,7 +321,7 @@ export function DashboardPanel({
               disabled={chartSpecs.length >= MAX_CHARTS}
               onClick={() => setView(addChart)}
             >
-              Add chart
+              {t('dashboard.addChart')}
             </Button>
             {resolved ? (
               <DashboardPresetMenu
@@ -322,16 +332,16 @@ export function DashboardPanel({
               />
             ) : null}
             <IconButton
-              label="Colour the model by this chart"
+              label={t('dashboard.colorByChart')}
               aria-pressed={primaryColored}
               title={
                 !resolved
-                  ? 'Open a model to colour it'
+                  ? t('dashboard.colorNeedsModel')
                   : !primary
-                    ? 'No chart data to colour by'
+                    ? t('dashboard.colorNeedsData')
                     : primaryColored
-                      ? 'Clear the chart colouring'
-                      : 'Colour the model by this chart'
+                      ? t('dashboard.clearColoring')
+                      : t('dashboard.colorByChart')
               }
               onClick={colorByPrimary}
               disabled={!resolved || !primary}
@@ -339,11 +349,11 @@ export function DashboardPanel({
               <Icon name="palette" size={16} />
             </IconButton>
             <Button onClick={state.refresh} disabled={!resolved}>
-              Refresh
+              {t('common.refresh')}
             </Button>
             {onOpenSettings ? (
               <IconButton
-                label="Dashboard settings"
+                label={t('dashboard.settings')}
                 tooltip
                 onClick={onOpenSettings}
               >
@@ -362,8 +372,8 @@ export function DashboardPanel({
           <StateBlock
             variant="empty"
             compact
-            title="No charts yet"
-            message="Open a viewable version to chart its elements."
+            title={t('dashboard.noChartsYetTitle')}
+            message={t('dashboard.noChartsYetMessage')}
           />
         )}
         <ScopedRowsStatus state={state} resolved={resolved} />
@@ -371,8 +381,8 @@ export function DashboardPanel({
           <StateBlock
             variant="empty"
             compact
-            title="Nothing to chart here"
-            message="This model has none of the properties these charts group by."
+            title={t('dashboard.nothingToChartTitle')}
+            message={t('dashboard.nothingToChartMessage')}
           />
         )}
         {kpiTiles.length > 0 ? (
@@ -414,8 +424,8 @@ export function DashboardPanel({
           <StateBlock
             variant="empty"
             compact
-            title="No charts"
-            message="Add a chart to group elements by a property."
+            title={t('dashboard.noChartsTitle')}
+            message={t('dashboard.noChartsMessage')}
           />
         )}
       </DrawerBody>
