@@ -102,23 +102,12 @@
 
 .bsh-dock .dv-tab {
   display: flex;
-  flex-shrink: 1;
+  flex-shrink: 0;
   align-items: center;
-  min-width: 6.5rem;
   gap: var(--space-2);
   padding: 0 var(--space-3);
   font-weight: var(--weight-label);
   letter-spacing: var(--tracking-body);
-}
-
-.bsh-dock .dv-tab.dv-inactive-tab {
-  flex-shrink: 100000;
-  min-width: 3rem;
-  padding: 0 var(--space-2);
-}
-
-.bsh-dock .dv-tab.dv-active-tab {
-  flex-shrink: 1;
 }
 
 .bsh-dock .dv-active-group .dv-tab.dv-active-tab {
@@ -160,7 +149,7 @@
   border-radius: var(--radius-badge);
 }
 
-.bsh-dock .dv-tab.dv-inactive-tab .dv-default-tab-action {
+.bsh-dock .dv-tab .dv-default-tab-action {
   position: absolute;
   inset-block: 0;
   inset-inline-end: 0;
@@ -244,9 +233,15 @@
   min-height: 0;
 }
 
-.bsh-dock .dv-tab.dv-inactive-tab:hover .dv-default-tab-action,
-.bsh-dock .dv-tab.dv-inactive-tab:focus-within .dv-default-tab-action {
+.bsh-dock .dv-tab:hover .dv-default-tab-action,
+.bsh-dock .dv-tab:focus-within .dv-default-tab-action {
   display: flex;
+}
+
+@media (hover: none) {
+  .bsh-dock .dv-tab .dv-default-tab-action {
+    display: flex;
+  }
 }
 
 .dock-action {
