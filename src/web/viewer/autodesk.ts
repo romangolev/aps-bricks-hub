@@ -227,6 +227,7 @@ export interface GuiViewer3D {
   explode?(scale: number): void;
   getExplodeScale?(): number;
   setLightPreset?(preset: number): void;
+  setEnvMapBackground?(value: boolean): void;
   setGroundShadow?(value: boolean): void;
   setGroundReflection?(value: boolean): void;
   setDisplayEdges?(value: boolean): void;

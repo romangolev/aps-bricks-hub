@@ -160,8 +160,8 @@ export const EN_PANELS = {
     'Lighting, shadows, edges and rendering quality of the active viewer. Options this viewer build does not offer stay unchanged.',
   'tools.display.lightPreset': 'Light preset',
   'tools.display.lightPresetHint':
-    'A light preset carries its own background, so the app theme still owns the page around the viewer.',
-  'tools.display.modelDefault': 'Model default',
+    'By default the viewer follows the app theme: Dark Sky without the environment image in dark, Simple White in light. A chosen preset carries its own lighting.',
+  'tools.display.followTheme': 'Follow the theme',
   'tools.display.not2d': 'Not available on 2D sheets.',
   'tools.display.performance': 'Optimise navigation',
   'tools.display.performanceHint':

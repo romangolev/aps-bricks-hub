@@ -113,6 +113,11 @@ const FILL_BROWSER_CLASS = 'viewer-fill-browser';
 
 type TaggedContainer = HTMLElement & { bshViewer?: GuiViewer3D };
 
+const THEME_LIGHT_PRESETS: Record<ThemeScheme, number> = {
+  dark: 2,
+  light: 7,
+};
+
 const VIEWER_THEMES: Record<ThemeScheme, string> = {
   dark: 'dark-theme',
   light: 'light-theme',
@@ -666,6 +671,8 @@ export class RealViewerAdapter implements ViewerAdapter {
       } else {
         missing.push('lightPreset');
       }
+    } else {
+      this.applyTheme(viewer);
     }
     if (viewer.setGroundShadow) viewer.setGroundShadow(settings.groundShadow);
     else missing.push('groundShadow');
@@ -1388,6 +1395,10 @@ export class RealViewerAdapter implements ViewerAdapter {
 
   private applyTheme(viewer: GuiViewer3D): void {
     viewer.setTheme(VIEWER_THEMES[this.theme]);
+    if (this.displaySettings?.lightPreset == null) {
+      viewer.setLightPreset?.(THEME_LIGHT_PRESETS[this.theme]);
+      viewer.setEnvMapBackground?.(false);
+    }
     viewer.setBackgroundColor(...readSceneBackground());
   }
 

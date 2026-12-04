@@ -1520,7 +1520,7 @@ describe('RealViewerAdapter display settings', () => {
     const viewer = viewers[0] as FakeViewer;
     expect(
       adapter.applyDisplaySettings({
-        lightPreset: 2,
+        lightPreset: 5,
         groundShadow: false,
         groundReflection: true,
         edges: true,
@@ -1529,7 +1529,7 @@ describe('RealViewerAdapter display settings', () => {
         performance: true,
       }),
     ).toEqual(['groundReflection']);
-    expect(viewer.calls('setLightPreset')).toEqual([[2]]);
+    expect(viewer.calls('setLightPreset')).toEqual([[2], [2], [5]]);
     expect(viewer.calls('setGroundShadow')).toEqual([[false]]);
     expect(viewer.calls('setDisplayEdges')).toEqual([[true]]);
     expect(viewer.calls('setQualityLevel')).toEqual([[false, true]]);
@@ -1553,7 +1553,7 @@ describe('RealViewerAdapter display settings', () => {
     expect(viewer.calls('setDisplayEdges')).toEqual([[false]]);
     await adapter.addModel({ urn: 'dXJuLXR3bw' });
     expect(viewer.calls('setDisplayEdges')).toEqual([[false], [false]]);
-    expect(viewer.calls('setLightPreset')).toEqual([]);
+    expect(viewer.calls('setLightPreset')).toEqual([[2], [2], [2], [2]]);
   });
 
   it('applies nothing before the viewer starts', () => {

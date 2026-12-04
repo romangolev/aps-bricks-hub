@@ -1674,8 +1674,8 @@ export const ES: Partial<Record<CatalogKey, string>> = {
     'Iluminación, sombras, aristas y calidad de renderizado del visor activo. Las opciones que esta versión del visor no ofrece no cambian.',
   'tools.display.lightPreset': 'Preajuste de luz',
   'tools.display.lightPresetHint':
-    'Un preajuste de luz trae su propio fondo, así que el tema de la aplicación sigue controlando la página alrededor del visor.',
-  'tools.display.modelDefault': 'Predeterminado del modelo',
+    'Por defecto el visor sigue el tema de la aplicación: Dark Sky sin la imagen del entorno en oscuro y Simple White en claro. Un preajuste elegido trae su propia iluminación.',
+  'tools.display.followTheme': 'Seguir el tema',
   'tools.display.not2d': 'No disponible en planos 2D.',
   'tools.display.performance': 'Optimizar la navegación',
   'tools.display.performanceHint':
