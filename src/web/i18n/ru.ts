@@ -750,6 +750,7 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'models.statusReady': 'Готово',
   'models.title': 'Модели',
   'models.add': 'Добавить модель',
+  'documents.controls': 'Хабы и недавние модели',
   'models.controls': 'Управление моделями',
   'models.ghostOthers': 'Приглушить остальные',
   'models.resetTints': 'Сбросить оттенки',

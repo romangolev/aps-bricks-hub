@@ -726,6 +726,7 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'models.statusReady': 'Listo',
   'models.title': 'Modelos',
   'models.add': 'Añadir modelo',
+  'documents.controls': 'Hubs y modelos recientes',
   'models.controls': 'Controles de modelos',
   'models.ghostOthers': 'Atenuar los demás',
   'models.resetTints': 'Restablecer tintes',

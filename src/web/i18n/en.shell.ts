@@ -543,6 +543,7 @@ export const EN_SHELL = {
   'models.statusReady': 'Ready',
   'models.title': 'Models',
   'models.add': 'Add model',
+  'documents.controls': 'Hubs and recent models',
   'models.controls': 'Models controls',
   'models.ghostOthers': 'Ghost others',
   'models.resetTints': 'Reset tints',

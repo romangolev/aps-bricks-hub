@@ -309,7 +309,7 @@
   box-shadow: none;
 }
 
-.pane-slot--dock .tree-panel__head,
+.pane-slot--dock .tree-panel__title,
 .pane-slot--dock [data-slot="card-title"] {
   position: absolute;
   width: 1px;
@@ -317,10 +317,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.pane-slot--dock .tree-panel .docs-toolbar {
-  margin-top: var(--space-3);
 }
 
 .pane-slot--dock .tree-panel .doc-tree__search {
