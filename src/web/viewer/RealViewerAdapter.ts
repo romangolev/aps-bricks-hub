@@ -115,7 +115,7 @@ type TaggedContainer = HTMLElement & { bshViewer?: GuiViewer3D };
 
 const THEME_LIGHT_PRESETS: Record<ThemeScheme, number> = {
   dark: 2,
-  light: 7,
+  light: 4,
 };
 
 const VIEWER_THEMES: Record<ThemeScheme, string> = {
