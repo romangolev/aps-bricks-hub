@@ -1020,6 +1020,7 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'setup.title': 'Erste Schritte',
   'setup.intro':
     'Deine persönlichen Dateien funktionieren sofort. Team-Hubs in ACC, BIM 360 oder Forma brauchen einmalig einen Schritt von einem Kontoadministrator.',
+  'setup.stepDone': 'Erledigt',
   'setup.signedInTitle': 'Mit Autodesk anmelden',
   'setup.signedInBody': 'Angemeldet als {name}.',
   'setup.personalTitle': 'Persönlicher Hub',

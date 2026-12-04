@@ -56,7 +56,10 @@ export function SetupGuide({ close }: ModalBodyProps) {
       <p className="setup__intro">{t('setup.intro')}</p>
       <ol className="setup__steps">
         <li className="setup__step" data-done="true">
-          <h3>{t('setup.signedInTitle')}</h3>
+          <h3>
+            {t('setup.signedInTitle')}{' '}
+            <span className="visually-hidden">{t('setup.stepDone')}</span>
+          </h3>
           <p>{t('setup.signedInBody', { name: session?.name ?? '' })}</p>
         </li>
         <li className="setup__step">

@@ -169,7 +169,7 @@ describe('RealViewerAdapter theme', () => {
     adapter.destroy();
   });
 
-  it('follows the theme when no light preset is chosen', async () => {
+  it('does not touch the theme without a light preset', async () => {
     const calls = installFakeViewing();
     const adapter = new RealViewerAdapter(document.createElement('div'));
     await adapter.load('dXJuOmFkc2s');
@@ -186,8 +186,6 @@ describe('RealViewerAdapter theme', () => {
       }),
     ).toEqual(['groundReflection']);
     expect(calls).toEqual([
-      ...DARK_DEFAULT,
-      DARK_BACKGROUND,
       'shadow:true',
       'edges:true',
       'quality:true:true',
@@ -215,6 +213,25 @@ describe('RealViewerAdapter theme', () => {
     expect(
       calls.filter((call) => String(call).startsWith('lightPreset')),
     ).toEqual([]);
+    adapter.destroy();
+  });
+
+  it('returns to the theme default when the chosen preset is cleared', async () => {
+    const calls = installFakeViewing();
+    const adapter = new RealViewerAdapter(document.createElement('div'));
+    await adapter.load('dXJuOmFkc2s');
+    const base = {
+      groundShadow: true,
+      groundReflection: false,
+      edges: true,
+      ambientOcclusion: true,
+      antialiasing: true,
+      performance: false,
+    };
+    adapter.applyDisplaySettings({ ...base, lightPreset: 5 });
+    calls.length = 0;
+    adapter.applyDisplaySettings({ ...base, lightPreset: null });
+    expect(calls.slice(0, 4)).toEqual([...DARK_DEFAULT, DARK_BACKGROUND]);
     adapter.destroy();
   });
 });

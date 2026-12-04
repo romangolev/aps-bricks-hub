@@ -329,6 +329,7 @@ export class RealViewerAdapter implements ViewerAdapter {
   private measureEventIds: string[] = [];
   private hiddenControls: readonly string[] = [];
   private displaySettings: DisplaySettings | null = null;
+  private presetPinned = false;
   private readonly measureListeners = new Set<() => void>();
   private readonly documents = new Map<string, ViewingDocument>();
   private readonly loadedNodes = new Map<string, unknown>();
@@ -665,13 +666,15 @@ export class RealViewerAdapter implements ViewerAdapter {
   ): string[] {
     const missing: string[] = [];
     if (settings.lightPreset !== null) {
+      this.presetPinned = true;
       if (viewer.setLightPreset) {
         viewer.setLightPreset(settings.lightPreset);
         this.applyTheme(viewer);
       } else {
         missing.push('lightPreset');
       }
-    } else {
+    } else if (this.presetPinned) {
+      this.presetPinned = false;
       this.applyTheme(viewer);
     }
     if (viewer.setGroundShadow) viewer.setGroundShadow(settings.groundShadow);

@@ -1048,6 +1048,7 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'setup.title': 'Начало работы',
   'setup.intro':
     'Личные файлы работают сразу. Командным хабам в ACC, BIM 360 или Forma нужен один шаг от администратора аккаунта.',
+  'setup.stepDone': 'Готово',
   'setup.signedInTitle': 'Войдите через Autodesk',
   'setup.signedInBody': 'Вы вошли как {name}.',
   'setup.personalTitle': 'Личный хаб',
@@ -1077,7 +1078,7 @@ export const RU: Partial<Record<CatalogKey, string>> = {
     'Не удалось скопировать. Выделите {field} и скопируйте вручную.',
   'noHubs.clientId': 'Client ID',
   'noHubs.adminStep':
-    'Администратор хаба добавил это приложение в разделе «Custom Integrations», используя приведённые ниже Client ID. В Forma Hub Admin это Settings, Custom Integrations. В ACC и BIM 360 это Account Admin, Settings, Custom Integrations.',
+    'Администратор хаба добавил это приложение в разделе «Custom Integrations», используя приведённый ниже Client ID. В Forma Hub Admin это Settings, Custom Integrations. В ACC и BIM 360 это Account Admin, Settings, Custom Integrations.',
   'noHubs.title': 'Проектов для показа пока нет',
   'noHubs.intro': 'Проекты появятся здесь, когда выполнятся два условия.',
   'noHubs.memberStep': 'Вы участник проекта в этом хабе с доступом к Files.',

@@ -1553,7 +1553,7 @@ describe('RealViewerAdapter display settings', () => {
     expect(viewer.calls('setDisplayEdges')).toEqual([[false]]);
     await adapter.addModel({ urn: 'dXJuLXR3bw' });
     expect(viewer.calls('setDisplayEdges')).toEqual([[false], [false]]);
-    expect(viewer.calls('setLightPreset')).toEqual([[2], [2], [2], [2]]);
+    expect(viewer.calls('setLightPreset')).toEqual([[2], [2]]);
   });
 
   it('applies nothing before the viewer starts', () => {

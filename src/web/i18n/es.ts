@@ -1039,6 +1039,7 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'setup.title': 'Primeros pasos',
   'setup.intro':
     'Tus archivos personales funcionan de inmediato. Los hubs de equipo en ACC, BIM 360 o Forma requieren un paso único de un administrador de la cuenta.',
+  'setup.stepDone': 'Hecho',
   'setup.signedInTitle': 'Inicia sesión con Autodesk',
   'setup.signedInBody': 'Sesión iniciada como {name}.',
   'setup.personalTitle': 'Hub personal',

@@ -842,6 +842,7 @@ export const EN_SHELL = {
   'setup.title': 'Get started',
   'setup.intro':
     'Your personal files work right away. Team hubs in ACC, BIM 360 or Forma need a one-time step by an account admin.',
+  'setup.stepDone': 'Done',
   'setup.signedInTitle': 'Sign in with Autodesk',
   'setup.signedInBody': 'Signed in as {name}.',
   'setup.personalTitle': 'Personal hub',

@@ -98,4 +98,28 @@ describe('SetupGuide', () => {
       expect(screen.getByText(/No hubs found/)).toBeInTheDocument(),
     );
   });
+
+  it('reports a hub list that is not provisioned', async () => {
+    mockFetch({
+      '/api/hubs': () =>
+        json(
+          { error: 'App not provisioned', code: 'app_not_provisioned' },
+          403,
+        ),
+    });
+    renderGuide();
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    await waitFor(() =>
+      expect(screen.getByText(/not added to your account/)).toBeInTheDocument(),
+    );
+  });
+
+  it('reports a failed check', async () => {
+    mockFetch({ '/api/hubs': () => json({ error: 'boom' }, 500) });
+    renderGuide();
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    await waitFor(() =>
+      expect(screen.getByText(/Could not check/)).toBeInTheDocument(),
+    );
+  });
 });
