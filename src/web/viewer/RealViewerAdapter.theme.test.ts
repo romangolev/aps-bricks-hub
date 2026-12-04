@@ -75,7 +75,7 @@ function setTokens(graphite: string, canvas: string) {
 }
 
 const DARK_DEFAULT = ['dark-theme', 'lightPreset:2', 'envBackground:false'];
-const LIGHT_DEFAULT = ['light-theme', 'lightPreset:4', 'envBackground:false'];
+const LIGHT_DEFAULT = ['light-theme', 'lightPreset:7', 'envBackground:false'];
 const DARK_BACKGROUND = { background: [19, 20, 22, 11, 12, 14] };
 const LIGHT_BACKGROUND = { background: [255, 255, 255, 245, 246, 248] };
 
