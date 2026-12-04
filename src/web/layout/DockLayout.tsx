@@ -1,6 +1,5 @@
 import {
   type DockviewApi,
-  DockviewDefaultTab,
   type DockviewGroupPanel,
   DockviewReact,
   type DockviewReadyEvent,
@@ -22,11 +21,14 @@ import {
   useState,
 } from 'react';
 import { useOpenModelsStore } from '../api/useOpenModels.js';
+import { Icon } from '../components/icons.js';
 import {
   type DraggedModel,
   handleModelDrop,
   hasModelDrag,
 } from '../components/tree/docDrag.js';
+import { useT } from '../i18n/i18n.js';
+import { IconButton } from '../ui/IconButton.js';
 import { applyCollapse, GAP, steady as steadyOn } from './collapse.js';
 import {
   addPane,
@@ -122,23 +124,60 @@ function PaneContent({ api }: IDockviewPanelProps) {
 }
 
 function PaneTab(props: IDockviewPanelHeaderProps) {
+  const t = useT();
   const slot = useContext(SlotContext);
   const id = props.api.id;
   const instance = Boolean(parsePanelId(id)?.instance);
+  const [title, setTitle] = useState(props.api.title ?? '');
+  useEffect(() => {
+    setTitle(props.api.title ?? '');
+    const sub = props.api.onDidTitleChange((e) => setTitle(e.title));
+    return () => sub.dispose();
+  }, [props.api]);
   const close = () => {
     if (instance) slot?.onCloseInstance(id);
     else if (isPaneId(id)) slot?.onClosePane(id);
   };
   const titles = slot?.titles[id];
+  const label = titles?.label || title;
+  const closable = isPanelClosable(id) && !slot?.locked;
+  const middleDown = useRef(false);
   return (
-    <DockviewDefaultTab
-      {...props}
-      hideClose={!isPanelClosable(id) || slot?.locked}
-      title={titles?.tooltip || titles?.label || props.api.title}
+    // biome-ignore lint/a11y/noStaticElementInteractions: the dockview tab wrapper owns the tab role
+    <div
+      className="dv-default-tab"
+      title={titles?.tooltip || label}
       data-tag={slot?.tags[id]}
       onDoubleClick={() => slot?.onToggleMaximize(id)}
-      closeActionOverride={close}
-    />
+      onPointerDown={(e) => {
+        middleDown.current = e.button === 1;
+      }}
+      onPointerUp={(e) => {
+        if (middleDown.current && e.button === 1 && closable) {
+          middleDown.current = false;
+          e.preventDefault();
+          close();
+        }
+      }}
+      onPointerLeave={() => {
+        middleDown.current = false;
+      }}
+    >
+      <span className="dv-default-tab-content">{label}</span>
+      {closable ? (
+        <IconButton
+          className="dv-default-tab-action"
+          label={t('panes.closePane', { title: label })}
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.preventDefault();
+            close();
+          }}
+        >
+          <Icon name="close" size={12} />
+        </IconButton>
+      ) : null}
+    </div>
   );
 }
 
