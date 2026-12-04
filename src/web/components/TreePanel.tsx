@@ -1,5 +1,5 @@
 import { useParams, useSearch } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useModelContext } from '../api/useModelContext.js';
 import { useOpenModels } from '../api/useOpenModels.js';
 import { useT } from '../i18n/i18n.js';
@@ -32,6 +32,7 @@ export function TreePanel({ onNavigate }: TreePanelProps) {
   const panelRef = useRef<HTMLElement>(null);
   const [controls, setControls] = useState<boolean>();
   const quick = useQuickSettings(panelRef, controls, setControls);
+  const quickId = useId();
   useEffect(() => () => ifcBatchMode.set(false), []);
 
   return (
@@ -43,24 +44,26 @@ export function TreePanel({ onNavigate }: TreePanelProps) {
     >
       <div className="tree-panel__head">
         <h2 className="tree-panel__title">{t('documents.panelTitle')}</h2>
-        <QuickSettings
-          label={t('documents.controls')}
-          open={quick.open}
-          onToggle={quick.toggle}
-        >
-          <div className="docs-toolbar">
-            <HubProjectSwitcher onChange={setRoot} />
-          </div>
-          {home ? null : (
-            <RecentStrip
-              selectedUrn={urn}
-              onOpen={openers.open}
-              onOpenModal={openers.openModal}
-              addTarget={openers.addTarget}
-            />
-          )}
-        </QuickSettings>
       </div>
+      <QuickSettings
+        part="panel"
+        id={quickId}
+        label={t('documents.controls')}
+        open={quick.open}
+        onToggle={quick.toggle}
+      >
+        <div className="docs-toolbar">
+          <HubProjectSwitcher onChange={setRoot} />
+        </div>
+        {home ? null : (
+          <RecentStrip
+            selectedUrn={urn}
+            onOpen={openers.open}
+            onOpenModal={openers.openModal}
+            addTarget={openers.addTarget}
+          />
+        )}
+      </QuickSettings>
       {home ? <DocumentsHome selectedUrn={urn} openers={openers} /> : null}
       <DocumentTree
         key={`${root.scope.kind}:${root.node.id}`}
@@ -75,6 +78,15 @@ export function TreePanel({ onNavigate }: TreePanelProps) {
         onExportIfc={exportPickedAsIfcBatch}
         ifcBatch={{ active: batchActive, stop: () => ifcBatchMode.set(false) }}
         addTarget={openers.addTarget}
+        barAside={
+          <QuickSettings
+            part="toggle"
+            id={quickId}
+            label={t('documents.controls')}
+            open={quick.open}
+            onToggle={quick.toggle}
+          />
+        }
       />
     </aside>
   );

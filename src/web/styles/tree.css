@@ -18,14 +18,22 @@
   padding: var(--space-3) var(--space-3) var(--space-2);
 }
 
-.tree-panel__head .bsh-quick__toggle {
-  margin-inline-start: auto;
+.tree-panel > .bsh-quick {
+  flex: none;
+  margin: 0 var(--space-3);
 }
 
-.tree-panel__head .bsh-quick__inner {
+.tree-panel > .bsh-quick .bsh-quick__inner {
   flex-direction: column;
   align-items: stretch;
   padding-top: 0;
+}
+
+.doc-tree__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 var(--space-3) var(--space-2);
 }
 
 .docs-toolbar {
@@ -36,8 +44,8 @@
   margin: 0 var(--space-3) var(--space-2);
 }
 
-.tree-panel__head .docs-toolbar {
-  margin: 0;
+.tree-panel > .bsh-quick .docs-toolbar {
+  margin: 0 0 var(--space-2);
 }
 
 .docs-root {
@@ -231,6 +239,12 @@
   position: relative;
   margin: 0 var(--space-3) var(--space-2);
   color: var(--color-ash);
+}
+
+.doc-tree__bar .doc-tree__search {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
 }
 
 .doc-tree__search > svg {

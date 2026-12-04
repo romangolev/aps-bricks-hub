@@ -28,7 +28,9 @@ export interface QuickSettingsProps {
   label: string;
   open: boolean;
   onToggle: () => void;
-  children: ReactNode;
+  children?: ReactNode;
+  part?: 'both' | 'panel' | 'toggle';
+  id?: string;
 }
 
 export function QuickSettings({
@@ -36,39 +38,50 @@ export function QuickSettings({
   open,
   onToggle,
   children,
+  part = 'both',
+  id: idProp,
 }: QuickSettingsProps) {
   const t = useT();
-  const id = useId();
+  const ownId = useId();
+  const id = idProp ?? ownId;
+  const toggleId = `${id}-toggle`;
   const panelRef = useRef<HTMLDivElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     if (!open && panelRef.current?.contains(document.activeElement)) {
-      toggleRef.current?.focus();
+      document.getElementById(toggleId)?.focus();
     }
-  }, [open]);
+  }, [open, toggleId]);
+  const panel = (
+    <div
+      ref={panelRef}
+      id={id}
+      className="bsh-quick"
+      data-open={open}
+      inert={!open}
+      aria-hidden={!open || undefined}
+    >
+      <div className="bsh-quick__inner">{children}</div>
+    </div>
+  );
+  const toggle = (
+    <IconButton
+      id={toggleId}
+      className="bsh-quick__toggle"
+      label={label}
+      aria-expanded={open}
+      aria-controls={id}
+      tooltip={open ? t('quickSettings.hide') : t('quickSettings.show')}
+      onClick={onToggle}
+    >
+      <Icon name="sliders" size={16} />
+    </IconButton>
+  );
+  if (part === 'panel') return panel;
+  if (part === 'toggle') return toggle;
   return (
     <>
-      <div
-        ref={panelRef}
-        id={id}
-        className="bsh-quick"
-        data-open={open}
-        inert={!open}
-        aria-hidden={!open || undefined}
-      >
-        <div className="bsh-quick__inner">{children}</div>
-      </div>
-      <IconButton
-        ref={toggleRef}
-        className="bsh-quick__toggle"
-        label={label}
-        aria-expanded={open}
-        aria-controls={id}
-        tooltip={open ? t('quickSettings.hide') : t('quickSettings.show')}
-        onClick={onToggle}
-      >
-        <Icon name="sliders" size={16} />
-      </IconButton>
+      {panel}
+      {toggle}
     </>
   );
 }
