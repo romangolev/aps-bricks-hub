@@ -164,8 +164,17 @@ export function ModelsPanel({
         {onAdd ? (
           <Button size="small" onClick={onAdd}>
             <Icon name="plus" size={14} />
-            {t('models.add')}
+            <span className="bsh-models__add-label">{t('models.add')}</span>
           </Button>
+        ) : null}
+        {onOpenSettings ? (
+          <IconButton
+            label={t('models.settings')}
+            tooltip
+            onClick={onOpenSettings}
+          >
+            <Icon name="settings" size={16} />
+          </IconButton>
         ) : null}
         {resolved && models.length > 0 ? (
           <QuickSettings
@@ -183,15 +192,6 @@ export function ModelsPanel({
               <Button size="small" onClick={resetTints}>
                 {t('models.resetTints')}
               </Button>
-            ) : null}
-            {onOpenSettings ? (
-              <IconButton
-                label={t('models.settings')}
-                className="bsh-models__settings"
-                onClick={onOpenSettings}
-              >
-                <Icon name="settings" size={16} />
-              </IconButton>
             ) : null}
             {showAlignment ? (
               <section

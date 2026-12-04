@@ -97,6 +97,7 @@
 
 .bsh-models__header {
   flex-wrap: wrap;
+  justify-content: flex-start;
   row-gap: 0;
 }
 
@@ -108,8 +109,19 @@
   margin-inline-start: auto;
 }
 
-.bsh-models__settings {
-  margin-inline-start: auto;
+.bsh-models {
+  container: models / inline-size;
+}
+
+@container models (max-width: 22rem) {
+  .bsh-models__add-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .bsh-models__alignment-list {
