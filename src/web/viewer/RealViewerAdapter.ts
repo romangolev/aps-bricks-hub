@@ -4,7 +4,6 @@ import { translateNow } from '../i18n/i18n.js';
 import type { IfcSourceRead } from '../ifc/types.js';
 import type { ThemeScheme } from '../theme/theme.js';
 import {
-  type AutodeskViewing,
   autodeskWindow,
   type BulkPropertyItem,
   type GuiViewer3D,
@@ -29,11 +28,6 @@ import {
 } from './federation.js';
 import { fullscreenElementOf, watchFullscreen } from './fullscreen.js';
 import type { GeometryRead } from './geometryTypes.js';
-import {
-  MEASURE_EXTENSION_ID,
-  type MeasureExtensionLike,
-  toMeasurements,
-} from './measurements.js';
 import {
   CANCELLED_MESSAGE,
   checkCapacity,
@@ -84,7 +78,6 @@ import type {
   ElementSearchResult,
   LoadStage,
   MeasureMode,
-  MeasurementInfo,
   RestoreReport,
   Rgba,
   ToolGroupSpec,
@@ -277,12 +270,10 @@ function visibilityEvents(viewing: {
   );
 }
 
-function measureEvents(viewing: AutodeskViewing): string[] {
-  const events = viewing.MeasureCommon?.Events;
-  return [
-    events?.MEASUREMENT_COMPLETED_EVENT,
-    events?.DELETE_MEASUREMENT_EVENT,
-  ].filter((event): event is string => typeof event === 'string');
+const MEASURE_EXTENSION_ID = 'Autodesk.Measure';
+
+interface MeasureExtensionLike {
+  activate?(mode: string): boolean;
 }
 
 function sharedCoordinatesOf(model: ViewerModel | undefined): boolean | null {
@@ -326,11 +317,9 @@ export class RealViewerAdapter implements ViewerAdapter {
   private anchor: FederationAnchor | null = null;
   private api = '';
   private selectionEvent = '';
-  private measureEventIds: string[] = [];
   private hiddenControls: readonly string[] = [];
   private displaySettings: DisplaySettings | null = null;
   private presetPinned = false;
-  private readonly measureListeners = new Set<() => void>();
   private readonly documents = new Map<string, ViewingDocument>();
   private readonly loadedNodes = new Map<string, unknown>();
   private settling: Promise<void> = Promise.resolve();
@@ -360,9 +349,6 @@ export class RealViewerAdapter implements ViewerAdapter {
       frame.classList.remove(FILL_BROWSER_CLASS);
     }
     this.onFullscreenChange();
-  };
-  private readonly onMeasureChange = () => {
-    this.emitMeasurements();
   };
   private readonly onToolbarCreated = () => {
     const viewer = this.viewer;
@@ -497,10 +483,6 @@ export class RealViewerAdapter implements ViewerAdapter {
     for (const event of visibilityEvents(viewing)) {
       viewer.addEventListener(event, this.onVisibility);
     }
-    this.measureEventIds = measureEvents(viewing);
-    for (const event of this.measureEventIds) {
-      viewer.addEventListener(event, this.onMeasureChange);
-    }
     viewer.addEventListener(
       viewing.TOOLBAR_CREATED_EVENT,
       this.onToolbarCreated,
@@ -586,10 +568,6 @@ export class RealViewerAdapter implements ViewerAdapter {
     );
   }
 
-  listMeasurements(): MeasurementInfo[] {
-    return toMeasurements(this.measure()?.getMeasurementList?.());
-  }
-
   async startMeasure(mode: MeasureMode): Promise<boolean> {
     const viewer = this.viewer;
     if (!viewer) return false;
@@ -601,27 +579,11 @@ export class RealViewerAdapter implements ViewerAdapter {
     return loaded?.activate?.(mode) === true;
   }
 
-  clearMeasurements(): void {
-    this.measure()?.deleteMeasurements?.();
-    this.emitMeasurements();
-  }
-
-  onMeasurementsChange(cb: () => void): () => void {
-    this.measureListeners.add(cb);
-    return () => {
-      this.measureListeners.delete(cb);
-    };
-  }
-
   private measure(): MeasureExtensionLike | null {
     const extension = this.viewer?.getExtension?.(MEASURE_EXTENSION_ID);
     return extension && typeof extension === 'object'
       ? (extension as MeasureExtensionLike)
       : null;
-  }
-
-  private emitMeasurements(): void {
-    for (const cb of [...this.measureListeners]) cb();
   }
 
   setHiddenControls(ids: readonly string[]): string[] {
@@ -1327,10 +1289,6 @@ export class RealViewerAdapter implements ViewerAdapter {
       for (const event of visibilityEvents(viewing)) {
         viewer.removeEventListener(event, this.onVisibility);
       }
-      for (const event of this.measureEventIds) {
-        viewer.removeEventListener(event, this.onMeasureChange);
-      }
-      this.measureEventIds = [];
       viewer.removeEventListener(
         viewing.TOOLBAR_CREATED_EVENT,
         this.onToolbarCreated,
@@ -1367,10 +1325,6 @@ export class RealViewerAdapter implements ViewerAdapter {
       for (const event of visibilityEvents(viewing)) {
         viewer.removeEventListener(event, this.onVisibility);
       }
-      for (const event of this.measureEventIds) {
-        viewer.removeEventListener(event, this.onMeasureChange);
-      }
-      this.measureEventIds = [];
       viewer.removeEventListener(
         viewing.TOOLBAR_CREATED_EVENT,
         this.onToolbarCreated,
@@ -1534,7 +1488,6 @@ export class RealViewerAdapter implements ViewerAdapter {
     this.controller = null;
     this.selection.clear();
     this.visibility.clear();
-    this.measureListeners.clear();
     this.models.dispose();
   }
 

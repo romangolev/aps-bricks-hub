@@ -1098,9 +1098,6 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'pane.dashboard.description': 'Диаграммы свойств активной модели.',
   'pane.models.title': 'Модели',
   'pane.models.description': 'Модели, открытые в активном просмотрщике.',
-  'pane.measurements.title': 'Измерения',
-  'pane.measurements.description':
-    'Расстояния, углы и площади, измеренные в активном просмотрщике.',
   'pane.views.title': 'Листы и виды',
   'pane.views.description':
     'Листы и 3D-виды активной модели, с избранным и начальным видом.',
@@ -1264,21 +1261,6 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'export.action': 'Экспортировать',
   'export.rows': 'Строк: {total} · показано первых {shown}',
   'export.preview': 'Предпросмотр экспорта',
-  'measure.unavailable': 'Инструмент измерения недоступен в этом просмотрщике.',
-  'measure.distance': 'Расстояние',
-  'measure.angle': 'Угол',
-  'measure.area': 'Площадь',
-  'measure.copied': 'Измерения скопированы',
-  'measure.title': 'Измерения',
-  'measure.emptyTitle': 'Измерений пока нет',
-  'measure.emptyMessage':
-    'Выберите «Расстояние», «Угол» или «Площадь» и измеряйте в просмотрщике.',
-  'measure.copyCsv': 'Копировать CSV',
-  'measure.noModelTitle': 'Модель не загружена',
-  'measure.noModelMessage':
-    'Откройте модель, чтобы измерять её в просмотрщике.',
-  'measure.note':
-    'Измерения не сохраняются вместе с вкладкой, ракурсом или ссылкой. Единицы и точность определяются настройками самого инструмента измерения.',
   'summaryTable.titleFor': 'Заголовок для {property}',
   'summaryTable.property': 'Свойство',
   'summaryTable.value': 'Значение',

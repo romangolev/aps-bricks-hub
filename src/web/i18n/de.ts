@@ -1078,9 +1078,6 @@ export const DE: Partial<Record<CatalogKey, string>> = {
     'Die Eigenschaften des aktiven Modells als Diagramme darstellen.',
   'pane.models.title': 'Modelle',
   'pane.models.description': 'Im aktiven Viewer geöffnete Modelle.',
-  'pane.measurements.title': 'Messungen',
-  'pane.measurements.description':
-    'Im aktiven Viewer gemessene Abstände, Winkel und Flächen.',
   'pane.views.title': 'Pläne und Ansichten',
   'pane.views.description':
     'Pläne und 3D-Ansichten des aktiven Modells, mit Favoriten und Startansicht.',
@@ -1247,21 +1244,6 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'export.action': 'Exportieren',
   'export.rows': 'Zeilen: {total} · erste {shown}',
   'export.preview': 'Exportvorschau',
-  'measure.unavailable':
-    'Das Messwerkzeug ist in diesem Viewer nicht verfügbar.',
-  'measure.distance': 'Abstand',
-  'measure.angle': 'Winkel',
-  'measure.area': 'Fläche',
-  'measure.copied': 'Messungen kopiert',
-  'measure.title': 'Messungen',
-  'measure.emptyTitle': 'Noch keine Messungen',
-  'measure.emptyMessage':
-    'Abstand, Winkel oder Fläche wählen, dann im Viewer messen.',
-  'measure.copyCsv': 'CSV kopieren',
-  'measure.noModelTitle': 'Kein Modell geladen',
-  'measure.noModelMessage': 'Ein Modell öffnen, um es im Viewer zu messen.',
-  'measure.note':
-    'Messungen werden nicht mit dem Tab, einem Blickpunkt oder einem Freigabelink gespeichert. Einheiten und Genauigkeit folgen den eigenen Einstellungen des Messwerkzeugs.',
   'summaryTable.titleFor': 'Titel für {property}',
   'summaryTable.property': 'Eigenschaft',
   'summaryTable.value': 'Wert',

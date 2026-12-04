@@ -532,32 +532,11 @@ describe('MockViewerAdapter specifics', () => {
     expect(typeof typed.setGhosting).toBe('function');
   });
 
-  it('lists, notifies and clears measurements', async () => {
+  it('starts a measurement while alive and refuses after destroy', async () => {
     await setup();
-    const seen = vi.fn();
-    const off = adapter.onMeasurementsChange(seen);
-    expect(adapter.listMeasurements()).toEqual([]);
     expect(await adapter.startMeasure('distance')).toBe(true);
-    expect(adapter.listMeasurements()).toEqual([
-      { id: '1', type: 'distance', value: '3.50 m' },
-    ]);
-    adapter.clearMeasurements();
-    expect(adapter.listMeasurements()).toEqual([]);
-    expect(seen).toHaveBeenCalledTimes(2);
-    off();
-    await adapter.startMeasure('area');
-    expect(seen).toHaveBeenCalledTimes(2);
-  });
-
-  it('drops measurements on unload and destroy', async () => {
-    await setup();
-    await adapter.startMeasure('angle');
-    adapter.unload();
-    expect(adapter.listMeasurements()).toEqual([]);
-    await adapter.load('dXJuOmFkc2s');
-    await adapter.startMeasure('area');
     adapter.destroy();
-    expect(adapter.listMeasurements()).toEqual([]);
+    expect(await adapter.startMeasure('area')).toBe(false);
   });
 
   it('applies and records display settings', async () => {

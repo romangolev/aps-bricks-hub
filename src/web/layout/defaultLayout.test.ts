@@ -50,9 +50,9 @@ describe('default layout', () => {
   });
 
   it('starts the optional viewer panes closed', () => {
-    expect(DEFAULT_DISMISSED).toEqual(['measurements', 'views']);
+    expect(DEFAULT_DISMISSED).toEqual(['views']);
     expect(defaultSteps(320).map((step) => step.id)).toEqual(
-      expect.not.arrayContaining(['measurements', 'views']),
+      expect.not.arrayContaining(['views']),
     );
   });
 

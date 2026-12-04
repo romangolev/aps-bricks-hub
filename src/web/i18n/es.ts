@@ -1096,9 +1096,6 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'pane.dashboard.description': 'Grafica las propiedades del modelo activo.',
   'pane.models.title': 'Modelos',
   'pane.models.description': 'Modelos abiertos en el visor activo.',
-  'pane.measurements.title': 'Mediciones',
-  'pane.measurements.description':
-    'Distancias, ángulos y áreas medidos en el visor activo.',
   'pane.views.title': 'Planos y vistas',
   'pane.views.description':
     'Planos y vistas 3D del modelo activo, con favoritas y una vista inicial.',
@@ -1267,18 +1264,6 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'export.action': 'Exportar',
   'export.rows': 'Filas: {total} · primeras {shown}',
   'export.preview': 'Vista previa de la exportación',
-  'measure.unavailable':
-    'La herramienta de medición no está disponible en este visor.',
-  'measure.distance': 'Distancia',
-  'measure.angle': 'Ángulo',
-  'measure.area': 'Área',
-  'measure.copied': 'Mediciones copiadas',
-  'measure.title': 'Mediciones',
-  'measure.emptyTitle': 'Aún no hay mediciones',
-  'measure.emptyMessage': 'Elige Distancia, Ángulo o Área y mide en el visor.',
-  'measure.copyCsv': 'Copiar CSV',
-  'measure.noModelTitle': 'Ningún modelo cargado',
-  'measure.noModelMessage': 'Abre un modelo para medirlo en el visor.',
   'summaryTable.titleFor': 'Título de {property}',
   'summaryTable.property': 'Propiedad',
   'summaryTable.value': 'Valor',
@@ -2161,8 +2146,6 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'properties.error': 'No se pudieron leer las propiedades de este elemento.',
   'propertyPicker.error':
     'No se pudieron enumerar las propiedades de este modelo.',
-  'measure.note':
-    'Las mediciones no se guardan con la pestaña, un punto de vista ni un enlace para compartir. Las unidades y la precisión siguen los ajustes propios de la herramienta Medir.',
   'error.generic': 'Algo salió mal. Inténtalo de nuevo.',
   'error.sessionExpired':
     'Tu sesión ha caducado. Inicia sesión de nuevo para continuar.',

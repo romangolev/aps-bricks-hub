@@ -16,7 +16,6 @@ export type PaneId =
   | 'models'
   | 'colors'
   | 'export'
-  | 'measurements'
   | 'views'
   | 'search'
   | 'chart'
@@ -193,19 +192,6 @@ const PANE_SOURCES: readonly PaneSource[] = [
     component: lazyPane(() => loadPanes().then((m) => m.ModelsPane)),
     minSize: { width: 240, height: 160 },
     defaultPlacement: { kind: 'tab', reference: 'tree' },
-    closable: true,
-    requires: 'viewer',
-  },
-  {
-    id: 'measurements',
-    title: 'pane.measurements.title',
-    description: 'pane.measurements.description',
-    category: 'pane.category.viewer',
-    keywords: 'measure distance angle area length dimension',
-    icon: 'table',
-    component: lazyPane(() => loadPanes().then((m) => m.MeasurementsPane)),
-    minSize: { width: 240, height: 160 },
-    defaultPlacement: { kind: 'tab', reference: 'models' },
     closable: true,
     requires: 'viewer',
   },

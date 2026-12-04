@@ -278,7 +278,6 @@ def full_dialog(page, path):
 
 
 PANES = [
-    "Measurements",
     "Sheets and views",
     "Colors",
     "Export",

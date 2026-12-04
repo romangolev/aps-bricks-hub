@@ -66,7 +66,6 @@ import type {
   ExportToolSpec,
   LoadStage,
   MeasureMode,
-  MeasurementInfo,
   PaintSwatchSpec,
   RestoreReport,
   Rgba,
@@ -105,12 +104,6 @@ const FAKE_TOOLS: {
     icon: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 15l12-12 6 6-12 12z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
   },
 ];
-
-const MOCK_MEASURES: Record<MeasureMode, string> = {
-  distance: '3.50 m',
-  angle: '90°',
-  area: '12.25 m²',
-};
 
 export const MOCK_VIEWS: ViewNode[] = [
   { id: 'mock-3d', name: '{3D}', role: '3d', current: true },
@@ -346,8 +339,6 @@ export class MockViewerAdapter implements ViewerAdapter {
   private loaded = false;
   private destroyed = false;
   private explodeScale = 0;
-  private measurements: MeasurementInfo[] = [];
-  private readonly measureListeners = new Set<() => void>();
   private view = 'mock-3d';
   private hiddenControls = new Set<string>();
   private displaySettings: DisplaySettings | null = null;
@@ -428,35 +419,8 @@ export class MockViewerAdapter implements ViewerAdapter {
     );
   }
 
-  listMeasurements(): MeasurementInfo[] {
-    return this.measurements.map((entry) => ({ ...entry }));
-  }
-
-  async startMeasure(mode: MeasureMode): Promise<boolean> {
-    if (this.destroyed) return false;
-    this.measurements.push({
-      id: String(this.measurements.length + 1),
-      type: mode,
-      value: MOCK_MEASURES[mode],
-    });
-    this.emitMeasurements();
-    return true;
-  }
-
-  clearMeasurements(): void {
-    this.measurements = [];
-    this.emitMeasurements();
-  }
-
-  onMeasurementsChange(cb: () => void): () => void {
-    this.measureListeners.add(cb);
-    return () => {
-      this.measureListeners.delete(cb);
-    };
-  }
-
-  private emitMeasurements(): void {
-    for (const cb of [...this.measureListeners]) cb();
+  async startMeasure(_mode: MeasureMode): Promise<boolean> {
+    return !this.destroyed;
   }
 
   setHiddenControls(ids: readonly string[]): string[] {
@@ -834,7 +798,6 @@ export class MockViewerAdapter implements ViewerAdapter {
     this.loaded = false;
     this.placed = 0;
     this.view = 'mock-3d';
-    this.measurements = [];
     this.placement.reset();
     this.setSelectionKeys([]);
     this.controller?.clearPainted();
@@ -927,8 +890,6 @@ export class MockViewerAdapter implements ViewerAdapter {
     this.destroyed = true;
     this.hub.clear();
     this.visibility.clear();
-    this.measureListeners.clear();
-    this.measurements = [];
     this.models.clear();
     this.models.dispose();
     this.themed.clear();

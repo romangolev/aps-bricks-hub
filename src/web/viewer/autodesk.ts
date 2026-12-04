@@ -326,12 +326,6 @@ export interface AutodeskViewing {
   HIDE_EVENT?: string;
   SHOW_EVENT?: string;
   ISOLATE_EVENT?: string;
-  MeasureCommon?: {
-    Events?: {
-      MEASUREMENT_COMPLETED_EVENT?: string;
-      DELETE_MEASUREMENT_EVENT?: string;
-    };
-  };
 }
 
 interface AutodeskWindow {

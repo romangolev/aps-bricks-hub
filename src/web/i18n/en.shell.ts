@@ -892,9 +892,6 @@ export const EN_SHELL = {
   'pane.dashboard.description': 'Chart the properties of the active model.',
   'pane.models.title': 'Models',
   'pane.models.description': 'Models open in the active viewer.',
-  'pane.measurements.title': 'Measurements',
-  'pane.measurements.description':
-    'Distances, angles and areas measured in the active viewer.',
   'pane.views.title': 'Sheets and views',
   'pane.views.description':
     'Sheets and 3D views of the active model, with favorites and a start view.',
@@ -1056,20 +1053,6 @@ export const EN_SHELL = {
   'export.action': 'Export',
   'export.rows': 'Rows: {total} · first {shown}',
   'export.preview': 'Export preview',
-  'measure.unavailable': 'The Measure tool is not available in this viewer.',
-  'measure.distance': 'Distance',
-  'measure.angle': 'Angle',
-  'measure.area': 'Area',
-  'measure.copied': 'Measurements copied',
-  'measure.title': 'Measurements',
-  'measure.emptyTitle': 'No measurements yet',
-  'measure.emptyMessage':
-    'Pick Distance, Angle or Area, then measure in the viewer.',
-  'measure.copyCsv': 'Copy CSV',
-  'measure.noModelTitle': 'No model loaded',
-  'measure.noModelMessage': 'Open a model to measure it in the viewer.',
-  'measure.note':
-    "Measurements are not saved with the tab, a viewpoint or a share link. Units and precision follow the Measure tool's own settings.",
   'summaryTable.titleFor': 'Title for {property}',
   'summaryTable.property': 'Property',
   'summaryTable.value': 'Value',
