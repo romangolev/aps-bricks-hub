@@ -322,6 +322,7 @@ export interface AutodeskViewing {
   SELECTION_CHANGED_EVENT: string;
   AGGREGATE_SELECTION_CHANGED_EVENT?: string;
   TOOLBAR_CREATED_EVENT: string;
+  MODEL_ROOT_LOADED_EVENT?: string;
   FULLSCREEN_MODE_EVENT?: string;
   HIDE_EVENT?: string;
   SHOW_EVENT?: string;

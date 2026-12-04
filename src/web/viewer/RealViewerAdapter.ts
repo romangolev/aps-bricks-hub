@@ -354,6 +354,13 @@ export class RealViewerAdapter implements ViewerAdapter {
     const viewer = this.viewer;
     if (viewer) this.applyHiddenControls(viewer);
   };
+  private readonly onModelRoot = () => {
+    const viewer = this.viewer;
+    if (!viewer) return;
+    const preset = this.displaySettings?.lightPreset;
+    if (preset != null) viewer.setLightPreset?.(preset);
+    this.applyTheme(viewer);
+  };
 
   constructor(private readonly container: HTMLElement) {}
 
@@ -487,6 +494,12 @@ export class RealViewerAdapter implements ViewerAdapter {
       viewing.TOOLBAR_CREATED_EVENT,
       this.onToolbarCreated,
     );
+    if (viewing.MODEL_ROOT_LOADED_EVENT) {
+      viewer.addEventListener(
+        viewing.MODEL_ROOT_LOADED_EVENT,
+        this.onModelRoot,
+      );
+    }
     let startCode: number | undefined;
     try {
       startCode = viewer.start();
@@ -1293,6 +1306,12 @@ export class RealViewerAdapter implements ViewerAdapter {
         viewing.TOOLBAR_CREATED_EVENT,
         this.onToolbarCreated,
       );
+      if (viewing.MODEL_ROOT_LOADED_EVENT) {
+        viewer.removeEventListener(
+          viewing.MODEL_ROOT_LOADED_EVENT,
+          this.onModelRoot,
+        );
+      }
       if (viewing.FULLSCREEN_MODE_EVENT) {
         viewer.removeEventListener(
           viewing.FULLSCREEN_MODE_EVENT,
@@ -1329,6 +1348,12 @@ export class RealViewerAdapter implements ViewerAdapter {
         viewing.TOOLBAR_CREATED_EVENT,
         this.onToolbarCreated,
       );
+      if (viewing.MODEL_ROOT_LOADED_EVENT) {
+        viewer.removeEventListener(
+          viewing.MODEL_ROOT_LOADED_EVENT,
+          this.onModelRoot,
+        );
+      }
     }
     if (this.viewer === viewer) this.viewer = null;
     this.removeFrame(viewer);
