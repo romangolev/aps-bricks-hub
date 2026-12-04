@@ -113,7 +113,8 @@
 
 .bsh-dock .dv-tab.dv-inactive-tab {
   flex-shrink: 100000;
-  min-width: 4rem;
+  min-width: 3rem;
+  padding: 0 var(--space-2);
 }
 
 .bsh-dock .dv-tab.dv-active-tab {
@@ -157,6 +158,16 @@
   min-width: var(--target-min);
   min-height: var(--target-min);
   border-radius: var(--radius-badge);
+}
+
+.bsh-dock .dv-tab.dv-inactive-tab .dv-default-tab-action {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-graphite);
 }
 
 .bsh-dock .dv-right-actions-container {
@@ -231,6 +242,11 @@
 .bsh-dock .dv-groupview[data-collapsed="width"] .dv-default-tab-action {
   min-width: 0;
   min-height: 0;
+}
+
+.bsh-dock .dv-tab.dv-inactive-tab:hover .dv-default-tab-action,
+.bsh-dock .dv-tab.dv-inactive-tab:focus-within .dv-default-tab-action {
+  display: flex;
 }
 
 .dock-action {
@@ -319,7 +335,7 @@
   white-space: nowrap;
 }
 
-.pane-slot--dock .tree-panel .doc-tree__search {
+.pane-slot--dock .tree-panel .doc-tree__bar {
   margin-top: var(--space-3);
 }
 
