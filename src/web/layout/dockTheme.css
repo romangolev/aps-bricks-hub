@@ -161,7 +161,8 @@
 }
 
 .bsh-dock .dv-tab .dv-default-tab-action {
-  display: none;
+  position: absolute;
+  display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
@@ -172,6 +173,8 @@
   padding: 0;
   border: 0;
   background: transparent;
+  clip-path: inset(50%);
+  overflow: hidden;
 }
 
 .bsh-dock .dv-right-actions-container {
@@ -251,7 +254,8 @@
 .bsh-dock .dv-tab:hover .dv-default-tab-action,
 .bsh-dock .dv-tab:focus-within .dv-default-tab-action,
 .bsh-dock .dv-tab.dv-active-tab .dv-default-tab-action {
-  display: flex;
+  position: static;
+  clip-path: none;
 }
 
 .bsh-dock .dv-tab .dv-default-tab-action:hover {
@@ -260,7 +264,8 @@
 
 @media (hover: none) {
   .bsh-dock .dv-tab .dv-default-tab-action {
-    display: flex;
+    position: static;
+    clip-path: none;
   }
 }
 

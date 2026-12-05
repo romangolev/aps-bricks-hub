@@ -12,10 +12,10 @@ describe('dock tab titles', () => {
     const rule = dockTheme.match(
       /\.bsh-dock \.dv-tab \.dv-default-tab-action \{[^}]*\}/,
     )?.[0];
-    expect(rule).toMatch(/display: none;/);
-    expect(rule).not.toMatch(/position: absolute/);
+    expect(rule).not.toMatch(/display: none/);
+    expect(rule).toMatch(/clip-path: inset\(50%\);/);
     expect(dockTheme).toMatch(
-      /\.bsh-dock \.dv-tab:hover \.dv-default-tab-action,\s*\.bsh-dock \.dv-tab:focus-within \.dv-default-tab-action,\s*\.bsh-dock \.dv-tab\.dv-active-tab \.dv-default-tab-action \{\s*display: flex;/,
+      /\.bsh-dock \.dv-tab:hover \.dv-default-tab-action,\s*\.bsh-dock \.dv-tab:focus-within \.dv-default-tab-action,\s*\.bsh-dock \.dv-tab\.dv-active-tab \.dv-default-tab-action \{\s*position: static;\s*clip-path: none;/,
     );
   });
 
