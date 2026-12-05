@@ -152,10 +152,7 @@ export function ModelsPanel({
         : { ...current, strength: value };
     });
   };
-  const hasQuick =
-    resolved !== null &&
-    models.length > 0 &&
-    (ready.length > 1 || tinted.length > 0 || showAlignment);
+  const hasQuick = resolved !== null && models.length > 0;
   return (
     <Card
       ref={sectionRef}
@@ -186,17 +183,21 @@ export function ModelsPanel({
             open={quick.open}
             onToggle={quick.toggle}
           >
-            {ready.length > 1 ? (
-              <label className="bsh-models__ghost">
-                <Checkbox checked={tints.ghostOthers} onChange={toggleGhost} />
-                {t('models.ghostOthers')}
-              </label>
-            ) : null}
-            {tinted.length > 0 ? (
-              <Button size="small" onClick={resetTints}>
-                {t('models.resetTints')}
-              </Button>
-            ) : null}
+            <label className="bsh-models__ghost">
+              <Checkbox
+                checked={tints.ghostOthers}
+                onChange={toggleGhost}
+                disabled={ready.length < 2}
+              />
+              {t('models.ghostOthers')}
+            </label>
+            <Button
+              size="small"
+              onClick={resetTints}
+              disabled={tinted.length === 0}
+            >
+              {t('models.resetTints')}
+            </Button>
             {showAlignment ? (
               <section
                 className="bsh-models__alignment-list"

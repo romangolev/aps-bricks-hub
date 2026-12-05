@@ -95,6 +95,10 @@
   font-weight: var(--weight-ui);
 }
 
+.bsh-models__ghost:has(input:disabled) {
+  opacity: 0.5;
+}
+
 .bsh-models__header {
   flex-wrap: wrap;
   justify-content: flex-start;

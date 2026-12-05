@@ -80,8 +80,8 @@ export function QuickSettings({
   if (part === 'toggle') return toggle;
   return (
     <>
-      {panel}
       {toggle}
+      {panel}
     </>
   );
 }
