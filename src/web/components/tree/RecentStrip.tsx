@@ -17,6 +17,8 @@ import {
 import { modelTabTitle } from '../../api/modelTitles.js';
 import { useT } from '../../i18n/i18n.js';
 import { useSettings } from '../../settings/SettingsContext.js';
+import { Button } from '../../ui/Button.js';
+import { IconButton } from '../../ui/IconButton.js';
 import { Icon } from '../icons.js';
 import type { AddTarget } from './DocumentTree.js';
 import { MAX_PINS, type Pin, sanitizePins, usePins } from './pins.js';
@@ -154,48 +156,46 @@ export function RecentStrip({
         data-added={added || undefined}
         {...rowMenu.bind(entries, '.recent-strip__open')}
       >
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="small"
           className="recent-strip__open"
           title={title.tooltip}
           aria-current={entry.urn === selectedUrn ? 'true' : undefined}
           onClick={() => onOpen(entry.urn, entry.context)}
         >
-          {title.label}
-        </button>
+          <span className="recent-strip__label">{title.label}</span>
+        </Button>
         {added && addTarget ? (
-          <button
-            type="button"
+          <IconButton
             className="recent-strip__remove"
-            aria-label={t('docTree.removeFromViewerNamed', {
-              name: title.label,
-            })}
-            title={t('docTree.removeFromViewer')}
+            label={t('docTree.removeFromViewerNamed', { name: title.label })}
+            tooltip={t('docTree.removeFromViewer')}
             onClick={() => addTarget.onRemove(entry.urn)}
           >
             <Icon name="close" size={13} />
-          </button>
+          </IconButton>
         ) : null}
-        <button
-          type="button"
+        <IconButton
           className="recent-strip__pin"
           aria-pressed={isPinned}
-          aria-label={t(isPinned ? 'recent.unpinNamed' : 'recent.pinNamed', {
+          label={t(isPinned ? 'recent.unpinNamed' : 'recent.pinNamed', {
             name: title.label,
           })}
+          tooltip={t(isPinned ? 'rowMenu.unpin' : 'rowMenu.pin')}
           onClick={() => toggle(entry.urn, entry.context)}
         >
           <Icon name="star" size={14} />
-        </button>
-        <button
-          type="button"
+        </IconButton>
+        <IconButton
           className="recent-strip__more"
           aria-haspopup="menu"
-          aria-label={t('recent.actionsFor', { name: title.label })}
+          label={t('recent.actionsFor', { name: title.label })}
+          tooltip={t('ui.more')}
           onClick={(event) => rowMenu.showAt(entries(), event.currentTarget)}
         >
           <Icon name="more" size={14} />
-        </button>
+        </IconButton>
       </li>
     );
   };
@@ -274,8 +274,9 @@ export function RecentStrip({
         }
       }}
     >
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="small"
         className="recent-strip__toggle"
         aria-expanded={open}
         aria-controls={panelId}
@@ -293,7 +294,7 @@ export function RecentStrip({
           {t('recent.toggle', { count: pinned.length + recent.length })}
         </span>
         <Icon name="chevron" size={12} />
-      </button>
+      </Button>
       <div id={panelId} className="recent-strip__panel" hidden={!open}>
         {section(t('recent.pinned'), pinned, '')}
         {section(t('recent.recent'), recent, '')}
