@@ -355,8 +355,17 @@
   white-space: nowrap;
 }
 
-.pane-slot--dock .tree-panel .doc-tree__bar {
-  margin-top: var(--space-3);
+.pane-slot--dock .tree-panel__head {
+  display: none;
+}
+
+.pane-slot--dock .tree-panel {
+  padding-top: var(--space-2);
+}
+
+.pane-slot--dock .tree-panel .doc-tree__search,
+.pane-slot--dock .tree-panel .docs-home__head {
+  margin-inline-end: calc(var(--space-3) + var(--hit-target) + var(--space-2));
 }
 
 .pane-slot--dock .pane-summary,

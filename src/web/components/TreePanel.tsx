@@ -46,6 +46,13 @@ export function TreePanel({ onNavigate }: TreePanelProps) {
         <h2 className="tree-panel__title">{t('documents.panelTitle')}</h2>
       </div>
       <QuickSettings
+        part="toggle"
+        id={quickId}
+        label={t('documents.controls')}
+        open={quick.open}
+        onToggle={quick.toggle}
+      />
+      <QuickSettings
         part="panel"
         id={quickId}
         label={t('documents.controls')}
@@ -78,15 +85,6 @@ export function TreePanel({ onNavigate }: TreePanelProps) {
         onExportIfc={exportPickedAsIfcBatch}
         ifcBatch={{ active: batchActive, stop: () => ifcBatchMode.set(false) }}
         addTarget={openers.addTarget}
-        barAside={
-          <QuickSettings
-            part="toggle"
-            id={quickId}
-            label={t('documents.controls')}
-            open={quick.open}
-            onToggle={quick.toggle}
-          />
-        }
       />
     </aside>
   );

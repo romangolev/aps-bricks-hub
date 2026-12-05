@@ -27,14 +27,14 @@
 .tree-panel > .bsh-quick .bsh-quick__inner {
   flex-direction: column;
   align-items: stretch;
-  padding-top: 0;
+  padding: 0 calc(var(--hit-target) + var(--space-2)) 0 0;
 }
 
-.doc-tree__bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 var(--space-3) var(--space-2);
+.tree-panel > .bsh-quick__toggle {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  z-index: var(--z-sticky);
 }
 
 .docs-toolbar {
@@ -240,12 +240,6 @@
   position: relative;
   margin: 0 var(--space-3) var(--space-2);
   color: var(--color-ash);
-}
-
-.doc-tree__bar .doc-tree__search {
-  flex: 1 1 0;
-  min-width: 0;
-  margin: 0;
 }
 
 .doc-tree__search > svg {

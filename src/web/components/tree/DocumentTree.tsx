@@ -10,7 +10,6 @@ import {
   type DragEvent,
   type KeyboardEvent,
   type MouseEvent,
-  type ReactNode,
   useEffect,
   useRef,
   useState,
@@ -90,7 +89,6 @@ export interface DocumentTreeProps {
   ifcBatch?: { active: boolean; stop: () => void };
   onOpenModal?: (urn: string, context: ModelContext) => void;
   addTarget?: AddTarget | null;
-  barAside?: ReactNode;
   root?: TreeRoot;
   pollMs?: number;
 }
@@ -193,7 +191,6 @@ export function DocumentTree({
   ifcBatch,
   onOpenModal,
   addTarget,
-  barAside,
   root = DEFAULT_TREE_ROOT,
   pollMs = VERSION_POLL_MS,
 }: DocumentTreeProps) {
@@ -1118,63 +1115,60 @@ export function DocumentTree({
       onKeyDownCapture={onTreeKeyDown}
     >
       <PersonalHubNotice onCheckAgain={() => refresh(rootId)} />
-      <div className="doc-tree__bar">
-        <div className="doc-tree__search">
-          <Icon name="search" size={14} />
-          <Input
-            ref={searchRef}
-            type="search"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-            onKeyDown={(event) => {
-              if (
-                event.key === 'Enter' &&
-                view.searchScope === 'project' &&
-                crawlRootId
-              ) {
-                event.preventDefault();
-                searchProject();
-              }
-              if (event.key === 'Escape' && (filter || searching)) {
-                event.stopPropagation();
-                clearSearch();
-              }
-            }}
-            disabled={filterDisabled}
-            placeholder={t('docTree.filter')}
-            aria-label={t('docTree.filter')}
-            autoComplete="off"
-            spellCheck={false}
-          />
-          {filter ? (
-            <button
-              type="button"
-              className="doc-tree__clear"
-              aria-label={t('docTree.clearFilter')}
-              title={t('docTree.clearFilter')}
-              onClick={() => setFilter('')}
-            >
-              <Icon name="close" size={14} />
-            </button>
-          ) : null}
-          <Menu
-            label={t('docTree.viewLabel')}
-            title={t('docTree.viewTitle')}
-            trigger={<Icon name="filter" size={14} />}
-            triggerClassName="doc-tree__view"
-            items={viewEntries}
-          />
+      <div className="doc-tree__search">
+        <Icon name="search" size={14} />
+        <Input
+          ref={searchRef}
+          type="search"
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+          onKeyDown={(event) => {
+            if (
+              event.key === 'Enter' &&
+              view.searchScope === 'project' &&
+              crawlRootId
+            ) {
+              event.preventDefault();
+              searchProject();
+            }
+            if (event.key === 'Escape' && (filter || searching)) {
+              event.stopPropagation();
+              clearSearch();
+            }
+          }}
+          disabled={filterDisabled}
+          placeholder={t('docTree.filter')}
+          aria-label={t('docTree.filter')}
+          autoComplete="off"
+          spellCheck={false}
+        />
+        {filter ? (
           <button
             type="button"
-            className="doc-tree__refresh"
-            aria-label={t('docTree.refresh')}
-            title={t('docTree.refresh')}
-            onClick={refreshAll}
+            className="doc-tree__clear"
+            aria-label={t('docTree.clearFilter')}
+            title={t('docTree.clearFilter')}
+            onClick={() => setFilter('')}
           >
-            <Icon name="refresh" size={14} />
+            <Icon name="close" size={14} />
           </button>
-        </div>
-        {barAside}
+        ) : null}
+        <Menu
+          label={t('docTree.viewLabel')}
+          title={t('docTree.viewTitle')}
+          trigger={<Icon name="filter" size={14} />}
+          triggerClassName="doc-tree__view"
+          items={viewEntries}
+        />
+        <button
+          type="button"
+          className="doc-tree__refresh"
+          aria-label={t('docTree.refresh')}
+          title={t('docTree.refresh')}
+          onClick={refreshAll}
+        >
+          <Icon name="refresh" size={14} />
+        </button>
       </div>
       {searching || crawl?.status === 'running' ? (
         <div className="doc-tree__crawl" role="status" aria-live="polite">
