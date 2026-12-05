@@ -4,6 +4,7 @@ export interface AggregateSelectionEntry {
 }
 
 export interface ViewerEvent {
+  model?: ViewerModel;
   dbIdArray?: number[];
   selections?: AggregateSelectionEntry[];
 }
@@ -227,6 +228,7 @@ export interface GuiViewer3D {
   explode?(scale: number): void;
   getExplodeScale?(): number;
   setLightPreset?(preset: number): void;
+  setEnvMapBackground?(value: boolean): void;
   setGroundShadow?(value: boolean): void;
   setGroundReflection?(value: boolean): void;
   setDisplayEdges?(value: boolean): void;
@@ -321,16 +323,11 @@ export interface AutodeskViewing {
   SELECTION_CHANGED_EVENT: string;
   AGGREGATE_SELECTION_CHANGED_EVENT?: string;
   TOOLBAR_CREATED_EVENT: string;
+  MODEL_ROOT_LOADED_EVENT?: string;
   FULLSCREEN_MODE_EVENT?: string;
   HIDE_EVENT?: string;
   SHOW_EVENT?: string;
   ISOLATE_EVENT?: string;
-  MeasureCommon?: {
-    Events?: {
-      MEASUREMENT_COMPLETED_EVENT?: string;
-      DELETE_MEASUREMENT_EVENT?: string;
-    };
-  };
 }
 
 interface AutodeskWindow {

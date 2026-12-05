@@ -152,47 +152,52 @@ export function ModelsPanel({
         : { ...current, strength: value };
     });
   };
+  const hasQuick = resolved !== null && models.length > 0;
   return (
     <Card
       ref={sectionRef}
       className="bsh-models"
       aria-labelledby={titleId}
-      data-compact={!(resolved && models.length > 0 && quick.open)}
+      data-compact={!(hasQuick && quick.open)}
     >
       <CardHeader className="bsh-models__header">
         <CardTitle id={titleId}>{t('models.title')}</CardTitle>
         {onAdd ? (
           <Button size="small" onClick={onAdd}>
             <Icon name="plus" size={14} />
-            {t('models.add')}
+            <span className="bsh-models__add-label">{t('models.add')}</span>
           </Button>
         ) : null}
-        {resolved && models.length > 0 ? (
+        {onOpenSettings ? (
+          <IconButton
+            label={t('models.settings')}
+            tooltip
+            onClick={onOpenSettings}
+          >
+            <Icon name="settings" size={16} />
+          </IconButton>
+        ) : null}
+        {hasQuick ? (
           <QuickSettings
             label={t('models.controls')}
             open={quick.open}
             onToggle={quick.toggle}
           >
-            {ready.length > 1 ? (
-              <label className="bsh-models__ghost">
-                <Checkbox checked={tints.ghostOthers} onChange={toggleGhost} />
-                {t('models.ghostOthers')}
-              </label>
-            ) : null}
-            {tinted.length > 0 ? (
-              <Button size="small" onClick={resetTints}>
-                {t('models.resetTints')}
-              </Button>
-            ) : null}
-            {onOpenSettings ? (
-              <IconButton
-                label={t('models.settings')}
-                className="bsh-models__settings"
-                onClick={onOpenSettings}
-              >
-                <Icon name="settings" size={16} />
-              </IconButton>
-            ) : null}
+            <label className="bsh-models__ghost">
+              <Checkbox
+                checked={tints.ghostOthers}
+                onChange={toggleGhost}
+                disabled={ready.length < 2}
+              />
+              {t('models.ghostOthers')}
+            </label>
+            <Button
+              size="small"
+              onClick={resetTints}
+              disabled={tinted.length === 0}
+            >
+              {t('models.resetTints')}
+            </Button>
             {showAlignment ? (
               <section
                 className="bsh-models__alignment-list"

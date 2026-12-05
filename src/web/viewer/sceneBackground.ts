@@ -14,9 +14,13 @@ const FALLBACK_BOTTOM: Channels = [11, 12, 14];
 
 function parseColor(value: string, fallback: Channels): Channels {
   const text = value.trim();
-  const hex = /^#([0-9a-f]{6})$/i.exec(text);
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
   if (hex?.[1]) {
-    const n = Number.parseInt(hex[1], 16);
+    const digits =
+      hex[1].length === 3
+        ? [...hex[1]].map((digit) => digit + digit).join('')
+        : hex[1];
+    const n = Number.parseInt(digits, 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
   const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(text);

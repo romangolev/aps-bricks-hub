@@ -123,7 +123,7 @@ describe('layoutReducer', () => {
   it('starts with the dashboard collapsed and the optional panes closed', () => {
     expect(defaultModel().collapsed).toEqual(['dashboard']);
     expect(defaultModel().dock).toBeNull();
-    expect(defaultModel().dismissed).toEqual(['measurements', 'views']);
+    expect(defaultModel().dismissed).toEqual(['views']);
   });
 
   it('keeps the Documents width the user resized to, within limits', () => {
@@ -149,12 +149,12 @@ describe('layoutReducer', () => {
       id: 'summary',
       dismissed: true,
     });
-    expect(twice.dismissed).toEqual(['measurements', 'views', 'summary']);
+    expect(twice.dismissed).toEqual(['views', 'summary']);
     expect(twice).toBe(once);
     expect(
       layoutReducer(twice, { type: 'dismiss', id: 'summary', dismissed: false })
         .dismissed,
-    ).toEqual(['measurements', 'views']);
+    ).toEqual(['views']);
   });
 });
 
@@ -201,6 +201,22 @@ describe('serialize and parse', () => {
     ]);
     expect(JSON.stringify(dock?.grid)).not.toContain('versions');
     expect(model?.collapsed).toEqual([]);
+    expect(model?.dismissed).toEqual(['views']);
+  });
+
+  it('drops the removed Measurements pane from a saved layout', () => {
+    const model = parseLayout(
+      JSON.stringify({
+        version: JSON.parse(serializeLayout(defaultModel())).version,
+        layout: {
+          dock: null,
+          collapsed: ['measurements', 'dashboard'],
+          dismissed: ['measurements', 'views'],
+          treeWidth: 320,
+        },
+      }),
+    );
+    expect(model?.collapsed).toEqual(['dashboard']);
     expect(model?.dismissed).toEqual(['views']);
   });
 

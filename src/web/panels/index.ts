@@ -4,10 +4,6 @@ export { ColorsPanel, type ColorsPanelProps } from './ColorsPanel.js';
 export { DashboardPanel, type DashboardPanelProps } from './DashboardPanel.js';
 export { ExportPanel, type ExportPanelProps } from './ExportPanel.js';
 export {
-  MeasurementsPanel,
-  type MeasurementsPanelProps,
-} from './MeasurementsPanel.js';
-export {
   ModelSummaryPanel,
   type ModelSummaryPanelProps,
 } from './ModelSummaryPanel.js';

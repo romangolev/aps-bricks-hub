@@ -726,6 +726,7 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'models.statusReady': 'Listo',
   'models.title': 'Modelos',
   'models.add': 'Añadir modelo',
+  'documents.controls': 'Hubs y modelos recientes',
   'models.controls': 'Controles de modelos',
   'models.ghostOthers': 'Atenuar los demás',
   'models.resetTints': 'Restablecer tintes',
@@ -1035,14 +1036,45 @@ export const ES: Partial<Record<CatalogKey, string>> = {
     'La lista de propiedades se detuvo antes de terminar.',
   'propertyPicker.noMatch': 'Ninguna propiedad coincide.',
   'propertyPicker.more': '{num} más, afina la búsqueda',
+  'setup.open': 'Guía de configuración',
+  'setup.title': 'Primeros pasos',
+  'setup.intro':
+    'Tus archivos personales funcionan de inmediato. Los hubs de equipo en ACC, BIM 360 o Forma requieren un paso único de un administrador de la cuenta.',
+  'setup.stepDone': 'Hecho',
+  'setup.signedInTitle': 'Inicia sesión con Autodesk',
+  'setup.signedInBody': 'Sesión iniciada como {name}.',
+  'setup.personalTitle': 'Hub personal',
+  'setup.personalBody':
+    'Los modelos de tu hub personal se abren sin configuración.',
+  'setup.teamTitle': 'Hubs de equipo: añade esta aplicación',
+  'setup.teamBody':
+    'Lo hace un administrador de la cuenta, una sola vez por cuenta. Entrégale este Client ID.',
+  'setup.illustration':
+    'Esquema de la página Custom Integrations con tres puntos numerados: la entrada de menú Custom Integrations, el botón Add custom integration y el campo Client ID.',
+  'setup.legend1':
+    'Abre Account Admin, luego Settings y después Custom Integrations. En Forma es Hub Admin, Settings, Custom Integrations.',
+  'setup.legend2': 'Elige Add custom integration.',
+  'setup.legend3':
+    'Pega el Client ID de arriba, añade un nombre y una descripción y guarda.',
+  'setup.adminOnly':
+    'Solo un administrador de la cuenta puede hacerlo. Si no eres tú, envíale esta página. Los cambios pueden tardar unos minutos y la integración debe estar en la misma región que tu cuenta.',
+  'setup.checkTitle': 'Comprobar acceso',
+  'setup.checkBody':
+    'Cuando el administrador haya añadido la aplicación, comprueba de nuevo.',
+  'setup.result.teamHubs': 'Se encontraron hubs de equipo. Todo listo.',
+  'setup.result.personalOnly':
+    'Por ahora solo está disponible tu hub personal.',
+  'setup.result.empty': 'Todavía no se encontró ningún hub para tu cuenta.',
+  'setup.result.notProvisioned':
+    'La aplicación aún no está añadida a tu cuenta.',
+  'setup.result.failed': 'No se pudo comprobar. Inténtalo de nuevo.',
   'noHubs.copy': 'Copiar',
   'noHubs.copied': 'Copiado',
   'noHubs.copyFailed':
     'No se pudo copiar. Selecciona {field} y cópialo manualmente.',
   'noHubs.clientId': 'Client ID',
-  'noHubs.callbackUrl': 'Callback URL',
   'noHubs.adminStep':
-    'Un administrador del hub ha añadido esta aplicación en Custom Integrations, usando el Client ID y la Callback URL indicados abajo. En Forma Hub Admin está en Settings, Custom Integrations. En ACC y BIM 360 está en Account Admin, Settings, Custom Integrations.',
+    'Un administrador del hub ha añadido esta aplicación en Custom Integrations, usando el Client ID indicado abajo. En Forma Hub Admin está en Settings, Custom Integrations. En ACC y BIM 360 está en Account Admin, Settings, Custom Integrations.',
   'noHubs.title': 'Aún no hay proyectos que mostrar',
   'noHubs.intro':
     'Los proyectos aparecen aquí cuando se cumplen dos condiciones.',
@@ -1064,9 +1096,6 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'pane.dashboard.description': 'Grafica las propiedades del modelo activo.',
   'pane.models.title': 'Modelos',
   'pane.models.description': 'Modelos abiertos en el visor activo.',
-  'pane.measurements.title': 'Mediciones',
-  'pane.measurements.description':
-    'Distancias, ángulos y áreas medidos en el visor activo.',
   'pane.views.title': 'Planos y vistas',
   'pane.views.description':
     'Planos y vistas 3D del modelo activo, con favoritas y una vista inicial.',
@@ -1235,18 +1264,6 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'export.action': 'Exportar',
   'export.rows': 'Filas: {total} · primeras {shown}',
   'export.preview': 'Vista previa de la exportación',
-  'measure.unavailable':
-    'La herramienta de medición no está disponible en este visor.',
-  'measure.distance': 'Distancia',
-  'measure.angle': 'Ángulo',
-  'measure.area': 'Área',
-  'measure.copied': 'Mediciones copiadas',
-  'measure.title': 'Mediciones',
-  'measure.emptyTitle': 'Aún no hay mediciones',
-  'measure.emptyMessage': 'Elige Distancia, Ángulo o Área y mide en el visor.',
-  'measure.copyCsv': 'Copiar CSV',
-  'measure.noModelTitle': 'Ningún modelo cargado',
-  'measure.noModelMessage': 'Abre un modelo para medirlo en el visor.',
   'summaryTable.titleFor': 'Título de {property}',
   'summaryTable.property': 'Propiedad',
   'summaryTable.value': 'Valor',
@@ -1644,8 +1661,8 @@ export const ES: Partial<Record<CatalogKey, string>> = {
     'Iluminación, sombras, aristas y calidad de renderizado del visor activo. Las opciones que esta versión del visor no ofrece no cambian.',
   'tools.display.lightPreset': 'Preajuste de luz',
   'tools.display.lightPresetHint':
-    'Un preajuste de luz trae su propio fondo, así que el tema de la aplicación sigue controlando la página alrededor del visor.',
-  'tools.display.modelDefault': 'Predeterminado del modelo',
+    'Por defecto el visor sigue el tema de la aplicación: Dark Sky sin la imagen del entorno en oscuro y Photo Booth en claro. Un preajuste elegido trae su propia iluminación.',
+  'tools.display.followTheme': 'Seguir el tema',
   'tools.display.not2d': 'No disponible en planos 2D.',
   'tools.display.performance': 'Optimizar la navegación',
   'tools.display.performanceHint':
@@ -2129,8 +2146,6 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'properties.error': 'No se pudieron leer las propiedades de este elemento.',
   'propertyPicker.error':
     'No se pudieron enumerar las propiedades de este modelo.',
-  'measure.note':
-    'Las mediciones no se guardan con la pestaña, un punto de vista ni un enlace para compartir. Las unidades y la precisión siguen los ajustes propios de la herramienta Medir.',
   'error.generic': 'Algo salió mal. Inténtalo de nuevo.',
   'error.sessionExpired':
     'Tu sesión ha caducado. Inicia sesión de nuevo para continuar.',

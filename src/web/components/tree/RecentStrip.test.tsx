@@ -49,6 +49,26 @@ function renderStrip(onOpen = vi.fn()) {
 }
 
 describe('RecentStrip', () => {
+  it('builds rows from the shared button primitives', async () => {
+    renderStrip();
+    expect(stripToggle()).toHaveAttribute('data-slot', 'button');
+    const open = screen.getByRole('button', { name: 'A.rvt · 1' });
+    expect(open).toHaveAttribute('data-slot', 'button');
+    expect(open).toHaveAttribute('title');
+    const pin = screen.getByRole('button', { name: 'Pin A.rvt · 1' });
+    const more = screen.getByRole('button', { name: 'Actions for A.rvt · 1' });
+    expect(pin).toHaveAttribute('data-slot', 'icon-button');
+    expect(more).toHaveAttribute('data-slot', 'icon-button');
+    await act(async () => {
+      pin.focus();
+      fireEvent.focus(pin);
+    });
+    expect(await screen.findByText('Pin')).toHaveAttribute(
+      'data-slot',
+      'tooltip-popup',
+    );
+  });
+
   it('lists recent models newest first and opens one with its context', () => {
     const onOpen = renderStrip();
     const recent = screen.getByRole('region', { name: 'Recent' });
@@ -413,14 +433,20 @@ describe('RecentStrip row menu', () => {
     );
   });
 
-  it('shows a remove button on rows already in the viewer', () => {
+  it('shows a remove button on rows already in the viewer', async () => {
     const added = target({ has: (urn) => urn === 'urn-b' });
     renderCollapsed(added);
     fireEvent.click(stripToggle());
     const button = screen.getByRole('button', {
       name: 'Remove B.rvt · 2 from the open viewer',
     });
-    expect(button).toHaveAttribute('title', 'Remove from the open viewer');
+    await act(async () => {
+      button.focus();
+      fireEvent.focus(button);
+    });
+    expect(
+      await screen.findByText('Remove from the open viewer'),
+    ).toHaveAttribute('data-slot', 'tooltip-popup');
     fireEvent.click(button);
     expect(added.onRemove).toHaveBeenCalledWith('urn-b');
     expect(screen.queryByRole('button', { name: /Remove A\.rvt/ })).toBeNull();

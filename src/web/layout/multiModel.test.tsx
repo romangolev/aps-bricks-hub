@@ -548,7 +548,6 @@ describe('Documents first', () => {
     );
     await waitFor(() =>
       expect(parseLayout(storage.getItem(LAYOUT_KEY))?.dismissed).toEqual([
-        'measurements',
         'views',
         'summary',
       ]),
@@ -569,7 +568,6 @@ describe('Documents first', () => {
     await screen.findByRole('tab', { name: 'Model summary' });
     await waitFor(() =>
       expect(parseLayout(storage.getItem(LAYOUT_KEY))?.dismissed).toEqual([
-        'measurements',
         'views',
       ]),
     );
@@ -579,7 +577,6 @@ describe('Documents first', () => {
     await waitFor(() => expect(handle().openPanes()).toContain('summary'));
     await waitFor(() =>
       expect(parseLayout(storage.getItem(LAYOUT_KEY))?.dismissed).toEqual([
-        'measurements',
         'views',
       ]),
     );

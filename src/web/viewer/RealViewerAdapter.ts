@@ -4,13 +4,13 @@ import { translateNow } from '../i18n/i18n.js';
 import type { IfcSourceRead } from '../ifc/types.js';
 import type { ThemeScheme } from '../theme/theme.js';
 import {
-  type AutodeskViewing,
   autodeskWindow,
   type BulkPropertyItem,
   type GuiViewer3D,
   getViewing,
   type InstanceTree,
   type PlacementMatrix,
+  type ViewerEvent,
   type ViewerModel,
   type ViewingDocument,
 } from './autodesk.js';
@@ -29,11 +29,6 @@ import {
 } from './federation.js';
 import { fullscreenElementOf, watchFullscreen } from './fullscreen.js';
 import type { GeometryRead } from './geometryTypes.js';
-import {
-  MEASURE_EXTENSION_ID,
-  type MeasureExtensionLike,
-  toMeasurements,
-} from './measurements.js';
 import {
   CANCELLED_MESSAGE,
   checkCapacity,
@@ -76,6 +71,7 @@ import {
 import { createResizeScheduler } from './resizeScheduler.js';
 import { readSceneBackground } from './sceneBackground.js';
 import { SelectionHub } from './selectionHub.js';
+import { crossfadeTheme } from './themeCrossfade.js';
 import { ToolGroupController } from './toolGroupController.js';
 import type {
   CameraState,
@@ -84,7 +80,6 @@ import type {
   ElementSearchResult,
   LoadStage,
   MeasureMode,
-  MeasurementInfo,
   RestoreReport,
   Rgba,
   ToolGroupSpec,
@@ -112,6 +107,11 @@ export const SCREEN_MODE_SETTLE_MS = 400;
 const FILL_BROWSER_CLASS = 'viewer-fill-browser';
 
 type TaggedContainer = HTMLElement & { bshViewer?: GuiViewer3D };
+
+const THEME_LIGHT_PRESETS: Record<ThemeScheme, number> = {
+  dark: 2,
+  light: 4,
+};
 
 const VIEWER_THEMES: Record<ThemeScheme, string> = {
   dark: 'dark-theme',
@@ -272,12 +272,10 @@ function visibilityEvents(viewing: {
   );
 }
 
-function measureEvents(viewing: AutodeskViewing): string[] {
-  const events = viewing.MeasureCommon?.Events;
-  return [
-    events?.MEASUREMENT_COMPLETED_EVENT,
-    events?.DELETE_MEASUREMENT_EVENT,
-  ].filter((event): event is string => typeof event === 'string');
+const MEASURE_EXTENSION_ID = 'Autodesk.Measure';
+
+interface MeasureExtensionLike {
+  activate?(mode: string): boolean;
 }
 
 function sharedCoordinatesOf(model: ViewerModel | undefined): boolean | null {
@@ -321,10 +319,9 @@ export class RealViewerAdapter implements ViewerAdapter {
   private anchor: FederationAnchor | null = null;
   private api = '';
   private selectionEvent = '';
-  private measureEventIds: string[] = [];
   private hiddenControls: readonly string[] = [];
   private displaySettings: DisplaySettings | null = null;
-  private readonly measureListeners = new Set<() => void>();
+  private presetPinned = false;
   private readonly documents = new Map<string, ViewingDocument>();
   private readonly loadedNodes = new Map<string, unknown>();
   private settling: Promise<void> = Promise.resolve();
@@ -355,12 +352,16 @@ export class RealViewerAdapter implements ViewerAdapter {
     }
     this.onFullscreenChange();
   };
-  private readonly onMeasureChange = () => {
-    this.emitMeasurements();
-  };
   private readonly onToolbarCreated = () => {
     const viewer = this.viewer;
     if (viewer) this.applyHiddenControls(viewer);
+  };
+  private readonly onModelRoot = (ev?: ViewerEvent) => {
+    const viewer = this.viewer;
+    if (!viewer) return;
+    const preset = this.displaySettings?.lightPreset;
+    if (preset != null) viewer.setLightPreset?.(preset);
+    this.applyTheme(viewer, ev?.model);
   };
 
   constructor(private readonly container: HTMLElement) {}
@@ -491,14 +492,16 @@ export class RealViewerAdapter implements ViewerAdapter {
     for (const event of visibilityEvents(viewing)) {
       viewer.addEventListener(event, this.onVisibility);
     }
-    this.measureEventIds = measureEvents(viewing);
-    for (const event of this.measureEventIds) {
-      viewer.addEventListener(event, this.onMeasureChange);
-    }
     viewer.addEventListener(
       viewing.TOOLBAR_CREATED_EVENT,
       this.onToolbarCreated,
     );
+    if (viewing.MODEL_ROOT_LOADED_EVENT) {
+      viewer.addEventListener(
+        viewing.MODEL_ROOT_LOADED_EVENT,
+        this.onModelRoot,
+      );
+    }
     let startCode: number | undefined;
     try {
       startCode = viewer.start();
@@ -580,10 +583,6 @@ export class RealViewerAdapter implements ViewerAdapter {
     );
   }
 
-  listMeasurements(): MeasurementInfo[] {
-    return toMeasurements(this.measure()?.getMeasurementList?.());
-  }
-
   async startMeasure(mode: MeasureMode): Promise<boolean> {
     const viewer = this.viewer;
     if (!viewer) return false;
@@ -595,27 +594,11 @@ export class RealViewerAdapter implements ViewerAdapter {
     return loaded?.activate?.(mode) === true;
   }
 
-  clearMeasurements(): void {
-    this.measure()?.deleteMeasurements?.();
-    this.emitMeasurements();
-  }
-
-  onMeasurementsChange(cb: () => void): () => void {
-    this.measureListeners.add(cb);
-    return () => {
-      this.measureListeners.delete(cb);
-    };
-  }
-
   private measure(): MeasureExtensionLike | null {
     const extension = this.viewer?.getExtension?.(MEASURE_EXTENSION_ID);
     return extension && typeof extension === 'object'
       ? (extension as MeasureExtensionLike)
       : null;
-  }
-
-  private emitMeasurements(): void {
-    for (const cb of [...this.measureListeners]) cb();
   }
 
   setHiddenControls(ids: readonly string[]): string[] {
@@ -660,12 +643,16 @@ export class RealViewerAdapter implements ViewerAdapter {
   ): string[] {
     const missing: string[] = [];
     if (settings.lightPreset !== null) {
+      this.presetPinned = true;
       if (viewer.setLightPreset) {
         viewer.setLightPreset(settings.lightPreset);
         this.applyTheme(viewer);
       } else {
         missing.push('lightPreset');
       }
+    } else if (this.presetPinned) {
+      this.presetPinned = false;
+      this.applyTheme(viewer);
     }
     if (viewer.setGroundShadow) viewer.setGroundShadow(settings.groundShadow);
     else missing.push('groundShadow');
@@ -1317,14 +1304,16 @@ export class RealViewerAdapter implements ViewerAdapter {
       for (const event of visibilityEvents(viewing)) {
         viewer.removeEventListener(event, this.onVisibility);
       }
-      for (const event of this.measureEventIds) {
-        viewer.removeEventListener(event, this.onMeasureChange);
-      }
-      this.measureEventIds = [];
       viewer.removeEventListener(
         viewing.TOOLBAR_CREATED_EVENT,
         this.onToolbarCreated,
       );
+      if (viewing.MODEL_ROOT_LOADED_EVENT) {
+        viewer.removeEventListener(
+          viewing.MODEL_ROOT_LOADED_EVENT,
+          this.onModelRoot,
+        );
+      }
       if (viewing.FULLSCREEN_MODE_EVENT) {
         viewer.removeEventListener(
           viewing.FULLSCREEN_MODE_EVENT,
@@ -1357,14 +1346,16 @@ export class RealViewerAdapter implements ViewerAdapter {
       for (const event of visibilityEvents(viewing)) {
         viewer.removeEventListener(event, this.onVisibility);
       }
-      for (const event of this.measureEventIds) {
-        viewer.removeEventListener(event, this.onMeasureChange);
-      }
-      this.measureEventIds = [];
       viewer.removeEventListener(
         viewing.TOOLBAR_CREATED_EVENT,
         this.onToolbarCreated,
       );
+      if (viewing.MODEL_ROOT_LOADED_EVENT) {
+        viewer.removeEventListener(
+          viewing.MODEL_ROOT_LOADED_EVENT,
+          this.onModelRoot,
+        );
+      }
     }
     if (this.viewer === viewer) this.viewer = null;
     this.removeFrame(viewer);
@@ -1383,11 +1374,22 @@ export class RealViewerAdapter implements ViewerAdapter {
 
   setTheme(theme: ThemeScheme): void {
     this.theme = theme;
-    if (this.viewer) this.applyTheme(this.viewer);
+    const viewer = this.viewer;
+    if (!viewer) return;
+    crossfadeTheme(viewer, () => {
+      if (!this.destroyed && this.viewer === viewer) this.applyTheme(viewer);
+    });
   }
 
-  private applyTheme(viewer: GuiViewer3D): void {
+  private applyTheme(viewer: GuiViewer3D, loaded?: ViewerModel): void {
     viewer.setTheme(VIEWER_THEMES[this.theme]);
+    if (
+      this.displaySettings?.lightPreset == null &&
+      !(loaded ?? viewer.model)?.is2d?.()
+    ) {
+      viewer.setLightPreset?.(THEME_LIGHT_PRESETS[this.theme]);
+      viewer.setEnvMapBackground?.(false);
+    }
     viewer.setBackgroundColor(...readSceneBackground());
   }
 
@@ -1520,7 +1522,6 @@ export class RealViewerAdapter implements ViewerAdapter {
     this.controller = null;
     this.selection.clear();
     this.visibility.clear();
-    this.measureListeners.clear();
     this.models.dispose();
   }
 

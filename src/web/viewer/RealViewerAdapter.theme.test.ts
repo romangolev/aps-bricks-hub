@@ -4,7 +4,10 @@ import { RealViewerAdapter } from './RealViewerAdapter.js';
 
 type Call = string | { background: number[] };
 
+const handlers = new Map<string, () => void>();
+
 function installFakeViewing() {
+  handlers.clear();
   const calls: Call[] = [];
   class FakeViewer {
     toolbar = undefined;
@@ -23,6 +26,9 @@ function installFakeViewing() {
     setLightPreset(preset: number) {
       calls.push(`lightPreset:${preset}`);
     }
+    setEnvMapBackground(value: boolean) {
+      calls.push(`envBackground:${value}`);
+    }
     setGroundShadow(value: boolean) {
       calls.push(`shadow:${value}`);
     }
@@ -38,8 +44,12 @@ function installFakeViewing() {
     setProgressiveRendering(value: boolean) {
       calls.push(`progressive:${value}`);
     }
-    addEventListener() {}
-    removeEventListener() {}
+    addEventListener(event: string, handler: () => void) {
+      handlers.set(event, handler);
+    }
+    removeEventListener(event: string) {
+      handlers.delete(event);
+    }
     loadDocumentNode() {
       calls.push('loaded');
       return Promise.resolve({});
@@ -60,6 +70,7 @@ function installFakeViewing() {
     },
     UI: {},
     SELECTION_CHANGED_EVENT: 'selection',
+    MODEL_ROOT_LOADED_EVENT: 'root-loaded',
     TOOLBAR_CREATED_EVENT: 'toolbar',
   };
   Object.assign(autodeskWindow(), { Autodesk: { Viewing: viewing } });
@@ -71,6 +82,8 @@ function setTokens(graphite: string, canvas: string) {
   document.documentElement.style.setProperty('--color-void', canvas);
 }
 
+const DARK_DEFAULT = ['dark-theme', 'lightPreset:2', 'envBackground:false'];
+const LIGHT_DEFAULT = ['light-theme', 'lightPreset:4', 'envBackground:false'];
 const DARK_BACKGROUND = { background: [19, 20, 22, 11, 12, 14] };
 const LIGHT_BACKGROUND = { background: [255, 255, 255, 245, 246, 248] };
 
@@ -89,10 +102,10 @@ describe('RealViewerAdapter theme', () => {
     const adapter = new RealViewerAdapter(document.createElement('div'));
     await adapter.load('dXJuOmFkc2s');
     expect(calls).toEqual([
-      'dark-theme',
+      ...DARK_DEFAULT,
       DARK_BACKGROUND,
       'loaded',
-      'dark-theme',
+      ...DARK_DEFAULT,
       DARK_BACKGROUND,
     ]);
     adapter.destroy();
@@ -105,11 +118,11 @@ describe('RealViewerAdapter theme', () => {
     calls.length = 0;
     setTokens('#ffffff', '#f5f6f8');
     adapter.setTheme('light');
-    expect(calls).toEqual(['light-theme', LIGHT_BACKGROUND]);
+    expect(calls).toEqual([...LIGHT_DEFAULT, LIGHT_BACKGROUND]);
     calls.length = 0;
     setTokens('#131416', '#0b0c0e');
     adapter.setTheme('dark');
-    expect(calls).toEqual(['dark-theme', DARK_BACKGROUND]);
+    expect(calls).toEqual([...DARK_DEFAULT, DARK_BACKGROUND]);
     adapter.destroy();
   });
 
@@ -120,7 +133,7 @@ describe('RealViewerAdapter theme', () => {
     adapter.setTheme('light');
     expect(calls).toEqual([]);
     await adapter.load('dXJuOmFkc2s');
-    expect(calls.slice(0, 2)).toEqual(['light-theme', LIGHT_BACKGROUND]);
+    expect(calls.slice(0, 4)).toEqual([...LIGHT_DEFAULT, LIGHT_BACKGROUND]);
     adapter.destroy();
   });
 
@@ -187,6 +200,75 @@ describe('RealViewerAdapter theme', () => {
       'optimize:false',
       'progressive:true',
     ]);
+    adapter.destroy();
+  });
+
+  it('keeps a chosen light preset when the theme changes', async () => {
+    const calls = installFakeViewing();
+    const adapter = new RealViewerAdapter(document.createElement('div'));
+    await adapter.load('dXJuOmFkc2s');
+    adapter.applyDisplaySettings({
+      lightPreset: 5,
+      groundShadow: true,
+      groundReflection: false,
+      edges: true,
+      ambientOcclusion: true,
+      antialiasing: true,
+      performance: false,
+    });
+    calls.length = 0;
+    adapter.setTheme('light');
+    expect(
+      calls.filter((call) => String(call).startsWith('lightPreset')),
+    ).toEqual([]);
+    adapter.destroy();
+  });
+
+  it('returns to the theme default when the chosen preset is cleared', async () => {
+    const calls = installFakeViewing();
+    const adapter = new RealViewerAdapter(document.createElement('div'));
+    await adapter.load('dXJuOmFkc2s');
+    const base = {
+      groundShadow: true,
+      groundReflection: false,
+      edges: true,
+      ambientOcclusion: true,
+      antialiasing: true,
+      performance: false,
+    };
+    adapter.applyDisplaySettings({ ...base, lightPreset: 5 });
+    calls.length = 0;
+    adapter.applyDisplaySettings({ ...base, lightPreset: null });
+    expect(calls.slice(0, 4)).toEqual([...DARK_DEFAULT, DARK_BACKGROUND]);
+    adapter.destroy();
+  });
+
+  it('reapplies the theme as soon as the viewer resets its own lighting', async () => {
+    const calls = installFakeViewing();
+    const adapter = new RealViewerAdapter(document.createElement('div'));
+    await adapter.load('dXJuOmFkc2s');
+    calls.length = 0;
+    handlers.get('root-loaded')?.();
+    expect(calls).toEqual([...DARK_DEFAULT, DARK_BACKGROUND]);
+    adapter.destroy();
+  });
+
+  it('restores a chosen preset when the viewer resets its own lighting', async () => {
+    const calls = installFakeViewing();
+    const adapter = new RealViewerAdapter(document.createElement('div'));
+    await adapter.load('dXJuOmFkc2s');
+    adapter.applyDisplaySettings({
+      lightPreset: 5,
+      groundShadow: true,
+      groundReflection: false,
+      edges: true,
+      ambientOcclusion: true,
+      antialiasing: true,
+      performance: false,
+    });
+    calls.length = 0;
+    handlers.get('root-loaded')?.();
+    expect(calls).toEqual(['lightPreset:5', 'dark-theme', DARK_BACKGROUND]);
     adapter.destroy();
   });
 });
