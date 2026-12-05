@@ -4,6 +4,7 @@ export interface AggregateSelectionEntry {
 }
 
 export interface ViewerEvent {
+  model?: ViewerModel;
   dbIdArray?: number[];
   selections?: AggregateSelectionEntry[];
 }

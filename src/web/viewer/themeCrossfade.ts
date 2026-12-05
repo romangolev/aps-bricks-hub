@@ -10,6 +10,8 @@ function motionReduced(): boolean {
   );
 }
 
+let activeCover: HTMLImageElement | null = null;
+
 export function crossfadeTheme(viewer: GuiViewer3D, apply: () => void): void {
   const container = viewer.container;
   const canvas = viewer.canvas;
@@ -25,7 +27,12 @@ export function crossfadeTheme(viewer: GuiViewer3D, apply: () => void): void {
       apply();
       return;
     }
+    activeCover?.remove();
+    if (getComputedStyle(container).position === 'static') {
+      container.style.position = 'relative';
+    }
     const cover = document.createElement('img');
+    activeCover = cover;
     cover.src = url;
     cover.alt = '';
     cover.setAttribute('aria-hidden', 'true');
@@ -44,13 +51,21 @@ export function crossfadeTheme(viewer: GuiViewer3D, apply: () => void): void {
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         cover.style.opacity = '0';
-        window.setTimeout(() => cover.remove(), FADE_MS + 80);
+        window.setTimeout(() => {
+          cover.remove();
+          if (activeCover === cover) activeCover = null;
+        }, FADE_MS + 80);
       }),
     );
   };
   const timer = window.setTimeout(() => run(), SHOT_TIMEOUT_MS);
-  viewer.getScreenShot(canvas.clientWidth, canvas.clientHeight, (url) => {
+  try {
+    viewer.getScreenShot(canvas.clientWidth, canvas.clientHeight, (url) => {
+      window.clearTimeout(timer);
+      run(url);
+    });
+  } catch {
     window.clearTimeout(timer);
-    run(url);
-  });
+    run();
+  }
 }

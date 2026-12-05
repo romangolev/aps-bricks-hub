@@ -10,6 +10,7 @@ import {
   getViewing,
   type InstanceTree,
   type PlacementMatrix,
+  type ViewerEvent,
   type ViewerModel,
   type ViewingDocument,
 } from './autodesk.js';
@@ -355,12 +356,12 @@ export class RealViewerAdapter implements ViewerAdapter {
     const viewer = this.viewer;
     if (viewer) this.applyHiddenControls(viewer);
   };
-  private readonly onModelRoot = () => {
+  private readonly onModelRoot = (ev?: ViewerEvent) => {
     const viewer = this.viewer;
     if (!viewer) return;
     const preset = this.displaySettings?.lightPreset;
     if (preset != null) viewer.setLightPreset?.(preset);
-    this.applyTheme(viewer);
+    this.applyTheme(viewer, ev?.model);
   };
 
   constructor(private readonly container: HTMLElement) {}
@@ -1380,9 +1381,12 @@ export class RealViewerAdapter implements ViewerAdapter {
     });
   }
 
-  private applyTheme(viewer: GuiViewer3D): void {
+  private applyTheme(viewer: GuiViewer3D, loaded?: ViewerModel): void {
     viewer.setTheme(VIEWER_THEMES[this.theme]);
-    if (this.displaySettings?.lightPreset == null && !viewer.model?.is2d?.()) {
+    if (
+      this.displaySettings?.lightPreset == null &&
+      !(loaded ?? viewer.model)?.is2d?.()
+    ) {
       viewer.setLightPreset?.(THEME_LIGHT_PRESETS[this.theme]);
       viewer.setEnvMapBackground?.(false);
     }
