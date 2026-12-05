@@ -59,7 +59,7 @@ afterEach(() => {
 });
 
 describe('ModelSummaryPanel quick settings', () => {
-  it('hides the header controls, the filter and the actions in a narrow pane', async () => {
+  it('hides the header controls in a narrow pane and keeps the filter', async () => {
     await open();
     expect(toggle()).toHaveAttribute('aria-expanded', 'true');
     expect(refresh()).toBeInTheDocument();
@@ -73,12 +73,10 @@ describe('ModelSummaryPanel quick settings', () => {
       toggle().getAttribute('aria-controls') ?? '',
     );
     expect(panel).toHaveAttribute('inert');
-    expect(panel).toContainElement(
-      screen.getByLabelText('Filter summary rows'),
-    );
+    expect(screen.getByLabelText('Filter summary rows')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Summary actions' }),
-    ).toBeNull();
+      screen.getByRole('button', { name: 'Summary actions' }),
+    ).toBeInTheDocument();
   });
 
   it('shows the controls on demand and moves focus back when they hide', async () => {

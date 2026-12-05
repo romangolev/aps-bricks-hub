@@ -103,8 +103,7 @@
   padding-bottom: var(--space-2);
 }
 
-.bsh-summary__tools > [data-slot="input"],
-.bsh-summary .bsh-quick__inner > [data-slot="input"] {
+.bsh-summary__tools > [data-slot="input"] {
   flex: 1 1 8rem;
   min-width: 0;
 }
