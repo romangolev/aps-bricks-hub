@@ -109,8 +109,8 @@ export function NoHubsHint({ onCheckAgain }: NoHubsHintProps) {
   const modal = useModalApi();
   useEffect(() => {
     if (modal && !GUIDE_SEEN.read()) {
-      GUIDE_SEEN.write(true);
       modal.open('setup.guide');
+      GUIDE_SEEN.write(true);
     }
   }, [modal]);
   const { data: session } = useQuery({

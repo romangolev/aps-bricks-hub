@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { APP_NOT_PROVISIONED } from '../../shared/types.js';
 import { childrenQueryOptions, sessionQueryOptions } from '../api/hooks.js';
 import { ROOT_SCOPE } from '../api/scope.js';
@@ -32,12 +32,20 @@ export function SetupGuide({ close }: ModalBodyProps) {
     enabled: false,
   });
   const [check, setCheck] = useState<Check>('idle');
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const run = async () => {
     setCheck('checking');
-    const result = await hubs.refetch();
-    if (result.isError) {
-      const code = (result.error as { code?: string } | null)?.code;
+    const result = await hubs.refetch().catch(() => null);
+    if (!mounted.current) return;
+    if (!result || result.isError) {
+      const code = (result?.error as { code?: string } | null)?.code;
       setCheck(code === APP_NOT_PROVISIONED ? 'notProvisioned' : 'failed');
       return;
     }
@@ -55,13 +63,15 @@ export function SetupGuide({ close }: ModalBodyProps) {
     <div className="setup">
       <p className="setup__intro">{t('setup.intro')}</p>
       <ol className="setup__steps">
-        <li className="setup__step" data-done="true">
-          <h3>
-            {t('setup.signedInTitle')}{' '}
-            <span className="visually-hidden">{t('setup.stepDone')}</span>
-          </h3>
-          <p>{t('setup.signedInBody', { name: session?.name ?? '' })}</p>
-        </li>
+        {session?.name ? (
+          <li className="setup__step" data-done="true">
+            <h3>
+              {t('setup.signedInTitle')}{' '}
+              <span className="visually-hidden">{t('setup.stepDone')}</span>
+            </h3>
+            <p>{t('setup.signedInBody', { name: session.name })}</p>
+          </li>
+        ) : null}
         <li className="setup__step">
           <h3>{t('setup.personalTitle')}</h3>
           <p>{t('setup.personalBody')}</p>
