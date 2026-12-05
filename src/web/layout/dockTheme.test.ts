@@ -4,13 +4,18 @@ import { describe, expect, it } from 'vitest';
 const dockTheme = readFileSync('src/web/layout/dockTheme.css', 'utf8');
 
 describe('dock tab titles', () => {
-  it('shrinks inactive tabs first and overlays the close button', () => {
+  it('shrinks inactive tabs first and keeps the close button in flow', () => {
     expect(dockTheme).toMatch(/\.bsh-dock \.dv-tab \{[^}]*flex-shrink: 1;/s);
     expect(dockTheme).toMatch(
       /\.bsh-dock \.dv-tab\.dv-inactive-tab \{\s*flex-shrink: 100000;/,
     );
+    const rule = dockTheme.match(
+      /\.bsh-dock \.dv-tab \.dv-default-tab-action \{[^}]*\}/,
+    )?.[0];
+    expect(rule).toMatch(/display: none;/);
+    expect(rule).not.toMatch(/position: absolute/);
     expect(dockTheme).toMatch(
-      /\.bsh-dock \.dv-tab \.dv-default-tab-action \{\s*position: absolute;/,
+      /\.bsh-dock \.dv-tab:hover \.dv-default-tab-action,\s*\.bsh-dock \.dv-tab:focus-within \.dv-default-tab-action,\s*\.bsh-dock \.dv-tab\.dv-active-tab \.dv-default-tab-action \{\s*display: flex;/,
     );
   });
 

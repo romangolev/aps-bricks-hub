@@ -141,7 +141,6 @@ function PaneTab(props: IDockviewPanelHeaderProps) {
   const titles = slot?.titles[id];
   const label = titles?.label || title;
   const closable = isPanelClosable(id) && !slot?.locked;
-  const middleDown = useRef(false);
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: the dockview tab wrapper owns the tab role
     <div
@@ -149,19 +148,6 @@ function PaneTab(props: IDockviewPanelHeaderProps) {
       title={titles?.tooltip || label}
       data-tag={slot?.tags[id]}
       onDoubleClick={() => slot?.onToggleMaximize(id)}
-      onPointerDown={(e) => {
-        middleDown.current = e.button === 1;
-      }}
-      onPointerUp={(e) => {
-        if (middleDown.current && e.button === 1 && closable) {
-          middleDown.current = false;
-          e.preventDefault();
-          close();
-        }
-      }}
-      onPointerLeave={() => {
-        middleDown.current = false;
-      }}
     >
       <span className="dv-default-tab-content">{label}</span>
       {closable ? (
@@ -169,10 +155,7 @@ function PaneTab(props: IDockviewPanelHeaderProps) {
           className="dv-default-tab-action"
           label={t('panes.closePane', { title: label })}
           onPointerDown={(e) => e.preventDefault()}
-          onClick={(e) => {
-            e.preventDefault();
-            close();
-          }}
+          onClick={close}
         >
           <Icon name="close" size={12} />
         </IconButton>
