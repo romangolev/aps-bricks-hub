@@ -1,9 +1,11 @@
 import {
   type ReactNode,
   type RefObject,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
+  useState,
 } from 'react';
 import { Icon } from '../components/icons.js';
 import { useT } from '../i18n/i18n.js';
@@ -45,6 +47,11 @@ export function QuickSettings({
   const ownId = useId();
   const id = idProp ?? ownId;
   const toggleId = `${id}-toggle`;
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const panelRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!open && panelRef.current?.contains(document.activeElement)) {
@@ -56,6 +63,7 @@ export function QuickSettings({
       ref={panelRef}
       id={id}
       className="bsh-quick"
+      data-ready={ready || undefined}
       data-open={open}
       inert={!open}
       aria-hidden={!open || undefined}

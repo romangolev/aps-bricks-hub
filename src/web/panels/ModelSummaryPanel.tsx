@@ -240,6 +240,37 @@ export function ModelSummaryPanel({
               state={state.models}
               label={t('modelSummary.scopeLabel')}
             />
+            {view.layout === 'pivot' || entries.length === 0 ? null : (
+              <Input
+                type="search"
+                aria-label={t('modelSummary.filterRows')}
+                placeholder={t('common.filter')}
+                value={view.text}
+                onChange={(e) => patch({ text: e.target.value })}
+              />
+            )}
+            <PaneActionsMenu
+              label={t('modelSummary.actions')}
+              actions={() => [
+                {
+                  id: 'copy',
+                  label: t('modelSummary.copyTable'),
+                  onSelect: copyTable,
+                },
+                {
+                  id: 'csv',
+                  label: t('modelSummary.downloadCsv'),
+                  onSelect: downloadCsv,
+                },
+                { kind: 'separator', id: 'viewer-sep' },
+                {
+                  id: 'show-all',
+                  label: t('modelSummary.showAllElements'),
+                  disabled: !resolved,
+                  onSelect: () => resolved && showAllElements(resolved),
+                },
+              ]}
+            />
             <Button
               className="bsh-summary__add"
               disabled={full}
@@ -308,37 +339,6 @@ export function ModelSummaryPanel({
             )}
           {entries.length > 0 && (
             <div className="bsh-summary__tools">
-              {view.layout === 'pivot' ? null : (
-                <Input
-                  type="search"
-                  aria-label={t('modelSummary.filterRows')}
-                  placeholder={t('common.filter')}
-                  value={view.text}
-                  onChange={(e) => patch({ text: e.target.value })}
-                />
-              )}
-              <PaneActionsMenu
-                label={t('modelSummary.actions')}
-                actions={() => [
-                  {
-                    id: 'copy',
-                    label: t('modelSummary.copyTable'),
-                    onSelect: copyTable,
-                  },
-                  {
-                    id: 'csv',
-                    label: t('modelSummary.downloadCsv'),
-                    onSelect: downloadCsv,
-                  },
-                  { kind: 'separator', id: 'viewer-sep' },
-                  {
-                    id: 'show-all',
-                    label: t('modelSummary.showAllElements'),
-                    disabled: !resolved,
-                    onSelect: () => resolved && showAllElements(resolved),
-                  },
-                ]}
-              />
               <span role="status" className="bsh-summary__notice">
                 {notice}
               </span>
