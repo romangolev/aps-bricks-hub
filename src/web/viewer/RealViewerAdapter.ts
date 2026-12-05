@@ -70,6 +70,7 @@ import {
 import { createResizeScheduler } from './resizeScheduler.js';
 import { readSceneBackground } from './sceneBackground.js';
 import { SelectionHub } from './selectionHub.js';
+import { crossfadeTheme } from './themeCrossfade.js';
 import { ToolGroupController } from './toolGroupController.js';
 import type {
   CameraState,
@@ -1372,7 +1373,8 @@ export class RealViewerAdapter implements ViewerAdapter {
 
   setTheme(theme: ThemeScheme): void {
     this.theme = theme;
-    if (this.viewer) this.applyTheme(this.viewer);
+    const viewer = this.viewer;
+    if (viewer) crossfadeTheme(viewer, () => this.applyTheme(viewer));
   }
 
   private applyTheme(viewer: GuiViewer3D): void {
