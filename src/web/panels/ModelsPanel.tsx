@@ -152,12 +152,16 @@ export function ModelsPanel({
         : { ...current, strength: value };
     });
   };
+  const hasQuick =
+    resolved !== null &&
+    models.length > 0 &&
+    (ready.length > 1 || tinted.length > 0 || showAlignment);
   return (
     <Card
       ref={sectionRef}
       className="bsh-models"
       aria-labelledby={titleId}
-      data-compact={!(resolved && models.length > 0 && quick.open)}
+      data-compact={!(hasQuick && quick.open)}
     >
       <CardHeader className="bsh-models__header">
         <CardTitle id={titleId}>{t('models.title')}</CardTitle>
@@ -176,7 +180,7 @@ export function ModelsPanel({
             <Icon name="settings" size={16} />
           </IconButton>
         ) : null}
-        {resolved && models.length > 0 ? (
+        {hasQuick ? (
           <QuickSettings
             label={t('models.controls')}
             open={quick.open}
