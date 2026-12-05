@@ -1635,7 +1635,7 @@ export const DE: Partial<Record<CatalogKey, string>> = {
     'Beleuchtung, Schatten, Kanten und Darstellungsqualität des aktiven Viewers. Optionen, die diese Viewer-Version nicht bietet, bleiben unverändert.',
   'tools.display.lightPreset': 'Lichtvorlage',
   'tools.display.lightPresetHint':
-    'Standardmäßig folgt der Viewer dem App-Design: Dark Sky ohne Umgebungsbild im dunklen, Simple White im hellen Design. Eine gewählte Vorlage bringt ihre eigene Beleuchtung mit.',
+    'Standardmäßig folgt der Viewer dem App-Design: Dark Sky ohne Umgebungsbild im dunklen, Photo Booth im hellen Design. Eine gewählte Vorlage bringt ihre eigene Beleuchtung mit.',
   'tools.display.followTheme': 'Dem Design folgen',
   'tools.display.not2d': 'Auf 2D-Plänen nicht verfügbar.',
   'tools.display.performance': 'Navigation optimieren',

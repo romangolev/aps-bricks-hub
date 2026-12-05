@@ -109,7 +109,7 @@ type TaggedContainer = HTMLElement & { bshViewer?: GuiViewer3D };
 
 const THEME_LIGHT_PRESETS: Record<ThemeScheme, number> = {
   dark: 2,
-  light: 7,
+  light: 4,
 };
 
 const VIEWER_THEMES: Record<ThemeScheme, string> = {
@@ -1374,12 +1374,15 @@ export class RealViewerAdapter implements ViewerAdapter {
   setTheme(theme: ThemeScheme): void {
     this.theme = theme;
     const viewer = this.viewer;
-    if (viewer) crossfadeTheme(viewer, () => this.applyTheme(viewer));
+    if (!viewer) return;
+    crossfadeTheme(viewer, () => {
+      if (!this.destroyed && this.viewer === viewer) this.applyTheme(viewer);
+    });
   }
 
   private applyTheme(viewer: GuiViewer3D): void {
     viewer.setTheme(VIEWER_THEMES[this.theme]);
-    if (this.displaySettings?.lightPreset == null) {
+    if (this.displaySettings?.lightPreset == null && !viewer.model?.is2d?.()) {
       viewer.setLightPreset?.(THEME_LIGHT_PRESETS[this.theme]);
       viewer.setEnvMapBackground?.(false);
     }
