@@ -1022,6 +1022,26 @@ describe('RealViewerAdapter initialization', () => {
       setActiveLanguage('en');
     }
   });
+
+  it('switches the running viewer when the app language changes', async () => {
+    setActiveLanguage('de');
+    try {
+      spyOnInitializer();
+      const viewing = autodeskWindow().Autodesk?.Viewing;
+      const setLanguage = vi.fn();
+      if (viewing) viewing.Private = { setLanguage };
+      makeAdapter();
+      await adapter.load('dXJu');
+      setActiveLanguage('de');
+      await Promise.resolve();
+      expect(setLanguage).not.toHaveBeenCalled();
+      setActiveLanguage('ru');
+      await Promise.resolve();
+      expect(setLanguage).toHaveBeenCalledWith('ru');
+    } finally {
+      setActiveLanguage('en');
+    }
+  });
 });
 
 describe('RealViewerAdapter with several viewers', () => {

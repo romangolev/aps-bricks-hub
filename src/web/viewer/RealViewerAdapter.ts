@@ -1,10 +1,14 @@
 import type { PropertyRow } from '../../shared/types.js';
 import { notifyUnauthorized } from '../api/client.js';
-import { getActiveLanguage } from '../i18n/activeLanguage.js';
+import {
+  getActiveLanguage,
+  onActiveLanguageChange,
+} from '../i18n/activeLanguage.js';
 import { translateNow } from '../i18n/i18n.js';
 import type { IfcSourceRead } from '../ifc/types.js';
 import type { ThemeScheme } from '../theme/theme.js';
 import {
+  type AutodeskViewing,
   autodeskWindow,
   type BulkPropertyItem,
   type GuiViewer3D,
@@ -124,6 +128,12 @@ let initialization: {
   viewing: unknown;
   promise: Promise<void>;
 } | null = null;
+
+onActiveLanguageChange((language) => {
+  (
+    initialization?.viewing as AutodeskViewing | undefined
+  )?.Private?.setLanguage?.(language);
+});
 
 function injectStyle(href: string): void {
   if (document.querySelector(`link[href="${href}"]`)) return;

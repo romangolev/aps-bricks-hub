@@ -321,6 +321,7 @@ export interface AutodeskViewing {
     Button: (new (id: string) => ControlButton) & { State: ButtonStates };
     ComboButton: new (id: string) => ComboButton;
   };
+  Private?: { setLanguage?: (language: string, cb?: () => void) => void };
   SELECTION_CHANGED_EVENT: string;
   AGGREGATE_SELECTION_CHANGED_EVENT?: string;
   TOOLBAR_CREATED_EVENT: string;
