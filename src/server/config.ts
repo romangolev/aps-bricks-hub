@@ -8,6 +8,7 @@ export interface ServerConfig {
   production: boolean;
   sessionSecret: string;
   staticDir: string | null;
+  clientOrigin: string;
   aps: {
     clientId: string;
     clientSecret: string;
@@ -43,6 +44,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     sessionSecret,
     staticDir:
       production && env.STATIC_DIR ? path.resolve(env.STATIC_DIR) : null,
+    clientOrigin: env.CLIENT_ORIGIN ? new URL(env.CLIENT_ORIGIN).origin : '',
     aps: {
       clientId: env.APS_CLIENT_ID ?? '',
       clientSecret: env.APS_CLIENT_SECRET ?? '',
