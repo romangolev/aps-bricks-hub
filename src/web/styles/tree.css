@@ -12,7 +12,42 @@
 }
 
 .tree-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   padding: var(--space-3) var(--space-3) var(--space-2);
+}
+
+.tree-panel > .bsh-quick {
+  flex: none;
+  order: 0;
+  margin: 0 var(--space-3);
+}
+
+.tree-panel > .bsh-quick[data-open="true"][data-ready] {
+  overflow: visible;
+  transition:
+    grid-template-rows 160ms ease,
+    opacity 160ms ease,
+    visibility 0s linear 0s,
+    overflow 0s linear 160ms;
+  transition-behavior: allow-discrete;
+}
+
+.tree-panel > .bsh-quick[data-open] > .bsh-quick__inner {
+  flex-direction: column;
+  align-self: start;
+  align-items: stretch;
+  translate: none;
+  padding: 0 0 var(--space-2);
+  padding-inline-end: calc(var(--hit-target) + var(--space-2));
+}
+
+.tree-panel > .bsh-quick__toggle {
+  position: absolute;
+  top: var(--space-2);
+  inset-inline-end: var(--space-3);
+  z-index: var(--z-sticky);
 }
 
 .docs-toolbar {
@@ -21,6 +56,10 @@
   align-items: center;
   gap: var(--space-2);
   margin: 0 var(--space-3) var(--space-2);
+}
+
+.tree-panel > .bsh-quick .docs-toolbar {
+  margin: 0;
 }
 
 .docs-root {
@@ -952,7 +991,6 @@
   position: relative;
   z-index: var(--z-float);
   flex: none;
-  margin: 0 var(--space-3) var(--space-2);
 }
 
 .recent-strip--home {
@@ -961,7 +999,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin: 0;
 }
 
 .recent-strip--home .recent-strip__section {
@@ -971,23 +1008,12 @@
 }
 
 .recent-strip__toggle {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: var(--hit-target);
-  padding: 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius-button);
-  background: transparent;
   color: var(--color-fog);
-  font: inherit;
-  font-size: var(--text-13);
   font-weight: var(--weight-label);
-  cursor: pointer;
 }
 
-.recent-strip__toggle:hover,
 .recent-strip[data-open="true"] .recent-strip__toggle {
   background: var(--color-ghost-fill-hover);
   color: var(--color-snow);
@@ -999,9 +1025,8 @@
 
 .recent-strip__panel {
   position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -1009,9 +1034,9 @@
   padding: var(--space-2);
   overflow-y: auto;
   border: var(--border-hairline);
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-card);
   background: var(--color-graphite);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  box-shadow: var(--shadow-float);
 }
 
 .recent-strip__panel[hidden] {
@@ -1020,6 +1045,7 @@
 
 .recent-strip__heading {
   margin: 0;
+  padding-inline: var(--space-2);
   color: var(--color-fog);
   font-size: var(--text-13);
   font-weight: var(--weight-label);
@@ -1028,6 +1054,7 @@
 .recent-strip__list {
   display: flex;
   flex-direction: column;
+  gap: var(--space-0-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1036,30 +1063,21 @@
 .recent-strip__row {
   display: flex;
   align-items: center;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .recent-strip__open {
   flex: 1;
+  justify-content: flex-start;
   min-width: 0;
-  min-height: var(--hit-target);
-  padding: 0 var(--space-2);
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--radius-button);
-  background: transparent;
   color: var(--color-chalk);
-  font: inherit;
-  font-size: var(--text-13);
-  text-align: start;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
 }
 
-.recent-strip__open:hover,
-.recent-strip__pin:hover {
-  background: var(--color-ghost-fill-hover);
+.recent-strip__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .recent-strip__row[data-selected="true"] .recent-strip__open {
@@ -1071,19 +1089,6 @@
 .recent-strip__more,
 .recent-strip__remove {
   flex: none;
-  width: var(--hit-target);
-  height: var(--hit-target);
-  border: 0;
-  border-radius: var(--radius-button);
-  background: transparent;
-  color: var(--color-ash);
-  cursor: pointer;
-}
-
-.recent-strip__more:hover,
-.recent-strip__remove:hover {
-  background: var(--color-ghost-fill-hover);
-  color: var(--color-snow);
 }
 
 .recent-strip__remove {
@@ -1092,12 +1097,12 @@
 
 .recent-strip__row:hover .recent-strip__remove,
 .recent-strip__row:focus-within .recent-strip__remove {
-  display: block;
+  display: inline-flex;
 }
 
 @media (hover: none) {
   .recent-strip__remove {
-    display: block;
+    display: inline-flex;
   }
 }
 

@@ -177,7 +177,7 @@ describe('named workspaces', () => {
     await waitFor(() =>
       expect(savedLayout()?.dock?.panels).toHaveProperty('dashboard'),
     );
-    expect(savedLayout()?.dismissed).toEqual(['measurements', 'views']);
+    expect(savedLayout()?.dismissed).toEqual(['views']);
     expect(handle().workspaces().canRevert).toBe(false);
   });
 

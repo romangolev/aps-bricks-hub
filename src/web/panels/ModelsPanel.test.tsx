@@ -283,6 +283,21 @@ describe('ModelsPanel', () => {
     expect(onOpenSettings).toHaveBeenCalled();
   });
 
+  it('puts Models settings right after Add model, outside the quick settings', async () => {
+    const adapter = await load(['urn-a', 'urn-b']);
+    render(
+      <ModelsPanel
+        adapter={adapter}
+        onAdd={vi.fn()}
+        onOpenSettings={vi.fn()}
+      />,
+    );
+    const add = screen.getByRole('button', { name: 'Add model' });
+    const settings = screen.getByRole('button', { name: 'Models settings' });
+    expect(add.nextElementSibling).toBe(settings);
+    expect(settings.closest('.bsh-quick')).toBeNull();
+  });
+
   it('puts the alignment under the quick settings toggle', async () => {
     const adapter = await load(['urn-a', 'urn-b']);
     render(<ModelsPanel adapter={adapter} onOffsetsChange={vi.fn()} />);

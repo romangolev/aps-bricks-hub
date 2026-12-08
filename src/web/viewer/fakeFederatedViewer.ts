@@ -284,26 +284,16 @@ export class FakeToolbar {
 }
 
 export interface FakeMeasure {
-  list: unknown[];
   activated: string[];
   activate(mode: string): boolean;
-  getMeasurementList(): unknown[];
-  deleteMeasurements(): void;
 }
 
 export function fakeMeasure(): FakeMeasure {
   const measure: FakeMeasure = {
-    list: [],
     activated: [],
     activate(mode: string): boolean {
       measure.activated.push(mode);
       return true;
-    },
-    getMeasurementList(): unknown[] {
-      return measure.list;
-    },
-    deleteMeasurements(): void {
-      measure.list = [];
     },
   };
   return measure;

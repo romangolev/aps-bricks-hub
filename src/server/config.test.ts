@@ -64,6 +64,23 @@ describe('loadConfig', () => {
     expect(config.aps.scopes).toEqual(['data:read', 'viewables:read']);
   });
 
+  it('uses the preview branch host as the callback when none is set', () => {
+    const preview = {
+      VERCEL_ENV: 'preview',
+      VERCEL_BRANCH_URL: 'app-git-fix-team.vercel.app',
+    };
+    expect(loadConfig(preview).aps.callbackUrl).toBe(
+      'https://app-git-fix-team.vercel.app/api/auth/callback',
+    );
+    expect(
+      loadConfig({ ...preview, APS_CALLBACK_URL: 'https://fixed.test/cb' }).aps
+        .callbackUrl,
+    ).toBe('https://fixed.test/cb');
+    expect(
+      loadConfig({ ...preview, VERCEL_ENV: 'production' }).aps.callbackUrl,
+    ).toBe('http://localhost:3000/api/auth/callback');
+  });
+
   it('resolves a relative STATIC_DIR to an absolute path', () => {
     const config = loadConfig({
       NODE_ENV: 'production',

@@ -1,0 +1,123 @@
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.setup__intro {
+  margin: 0;
+  color: var(--color-ash);
+}
+
+.setup__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: setup;
+}
+
+.setup__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-6);
+  position: relative;
+  counter-increment: setup;
+}
+
+.setup__step::before {
+  content: counter(setup);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: var(--border-hairline);
+  border-radius: 50%;
+  color: var(--color-ash);
+  font-size: var(--text-13);
+}
+
+.setup__step[data-done="true"]::before {
+  border-color: var(--color-mint);
+  color: var(--color-mint);
+}
+
+.setup__step h3 {
+  margin: 0;
+  font-size: var(--text-14);
+}
+
+.setup__step p {
+  margin: 0;
+  color: var(--color-ash);
+}
+
+.setup__legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  color: var(--color-ash);
+}
+
+.setup__step .setup__note {
+  color: var(--color-snow);
+}
+
+.setup__step .setup__status {
+  min-block-size: 1em;
+  color: var(--color-snow);
+}
+
+.setup-art {
+  inline-size: 100%;
+  max-inline-size: 22rem;
+  block-size: auto;
+}
+
+.setup-art__frame,
+.setup-art__side,
+.setup-art__card {
+  fill: none;
+  stroke: var(--color-steel);
+}
+
+.setup-art__bar {
+  fill: var(--color-ghost-fill);
+}
+
+.setup-art__line {
+  fill: var(--color-steel);
+}
+
+.setup-art__input {
+  fill: var(--color-ghost-fill);
+  stroke: var(--color-steel);
+}
+
+.setup-art__button {
+  fill: var(--color-arc-blue);
+}
+
+.setup-art__hot {
+  fill: none;
+  stroke: var(--color-arc-blue);
+  stroke-width: 2;
+}
+
+.setup-art__badge circle {
+  fill: var(--color-arc-blue);
+}
+
+.setup-art__num text {
+  fill: var(--color-ink);
+  font-size: 11px;
+  font-weight: 600;
+}

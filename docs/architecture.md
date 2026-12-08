@@ -155,7 +155,7 @@ Summary, Dashboard and exports read property rows the same way: `useScopedRows` 
 
 `viewer/ViewerAdapter.ts` is the only way panels and tools reach a viewer. It covers:
 
-Groups of methods: lifecycle (`load`, `resize`, `destroy`, `setTheme`), model sets (`loadModels`, `addModel`, `removeModel`, `getModels`), properties (`getLeafProperties`, `discoverProperties`, `searchElements`), selection and actions (`getModelSelection`, `selectModelIds`, `isolateModelIds`, `fitToView`), state (`getState`, `restoreState`, `getScreenshot`), paint, measurements (`listMeasurements`, `startMeasure`, `clearMeasurements`), `registerToolGroup` and export sources (`getGeometryParts`, `getIfcSource`).
+Groups of methods: lifecycle (`load`, `resize`, `destroy`, `setTheme`), model sets (`loadModels`, `addModel`, `removeModel`, `getModels`), properties (`getLeafProperties`, `discoverProperties`, `searchElements`), selection and actions (`getModelSelection`, `selectModelIds`, `isolateModelIds`, `fitToView`), state (`getState`, `restoreState`, `getScreenshot`), paint, measuring (`startMeasure`), `registerToolGroup` and export sources (`getGeometryParts`, `getIfcSource`).
 
 `searchElements(text, { attributes, signal })` asks every shown model for the dbIds whose name or property value matches, returns them as `{ modelId, dbId }` pairs and names in `failedModels` the models whose search threw or is unavailable. Hidden models are skipped, like `getLeafProperties`. A blank search resolves empty without calling the viewer. The Search elements pane caps the list at 5,000 and names the first 200 rows through `getElementsProperties`.
 

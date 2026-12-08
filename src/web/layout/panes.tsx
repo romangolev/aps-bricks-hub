@@ -20,7 +20,6 @@ import {
   ColorsPanel,
   DashboardPanel,
   ExportPanel,
-  MeasurementsPanel,
   ModelSummaryPanel,
   ModelsPanel,
   PropertiesPanel,
@@ -303,14 +302,6 @@ export function PropertiesInstancePane({ instance }: { instance: string }) {
           onChange: (scope) => setSpec({ scope }),
         }}
       />
-    </div>
-  );
-}
-
-export function MeasurementsPane() {
-  return (
-    <div className="pane-measurements">
-      <MeasurementsPanel />
     </div>
   );
 }

@@ -34,8 +34,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   if (production && !mock && (!env.APS_CLIENT_ID || !env.APS_CLIENT_SECRET)) {
     throw new Error('APS_CLIENT_ID and APS_CLIENT_SECRET are required');
   }
+  const previewHost =
+    env.VERCEL_ENV === 'preview' ? env.VERCEL_BRANCH_URL : undefined;
   const callbackUrl =
-    env.APS_CALLBACK_URL ?? 'http://localhost:3000/api/auth/callback';
+    env.APS_CALLBACK_URL ??
+    (previewHost
+      ? `https://${previewHost}/api/auth/callback`
+      : 'http://localhost:3000/api/auth/callback');
   return {
     port: Number(env.PORT ?? 3000),
     mock,
