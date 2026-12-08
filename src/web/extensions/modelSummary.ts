@@ -467,22 +467,45 @@ export function viewPropertyNames(
   ];
 }
 
+export function hasExactProperties(
+  properties: readonly string[],
+  expected: readonly string[],
+): boolean {
+  return (
+    properties.length === expected.length &&
+    expected.every((name, i) => properties[i] === name)
+  );
+}
+
 export function isDefaultSummaryProperties(
   properties: readonly string[],
 ): boolean {
-  return (
-    properties.length === DEFAULT_SUMMARY_PROPERTIES.length &&
-    DEFAULT_SUMMARY_PROPERTIES.every((name, i) => properties[i] === name)
-  );
+  return hasExactProperties(properties, DEFAULT_SUMMARY_PROPERTIES);
 }
 
 export function summaryReadProperties(
   properties: readonly string[],
   columns: readonly ColumnRef[],
+  readIfc = false,
 ): string[] {
   const base = viewPropertyNames(properties, columns);
   if (!isDefaultSummaryProperties(properties)) return base;
-  return [...new Set([...base, ...IFC_SUMMARY_PROPERTIES])];
+  const extra = readIfc
+    ? ['Category', ...IFC_SUMMARY_PROPERTIES]
+    : ['Category'];
+  return [...new Set([...base, ...extra])];
+}
+
+/** True when default-property rows are loaded and show no Revit marker. */
+export function needsIfcSummaryRead(
+  rows: readonly PropertyRow[],
+  properties: readonly string[],
+): boolean {
+  return (
+    rows.length > 0 &&
+    isDefaultSummaryProperties(properties) &&
+    !REVIT_SUMMARY_MARKERS.some((name) => hasAnyValue(rows, name))
+  );
 }
 
 function hasAnyValue(rows: readonly PropertyRow[], property: string): boolean {

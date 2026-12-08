@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/icons.js';
 import { PaneActionsMenu } from '../components/PaneActionsMenu.js';
 import { StateBlock } from '../components/StateBlock.js';
@@ -16,6 +16,7 @@ import {
   formatPercent,
   MAX_SUMMARY_COLUMNS,
   MAX_SUMMARY_ROWS,
+  needsIfcSummaryRead,
   resolveSummaryProperties,
   type SummaryAggregate,
   type SummaryEntry,
@@ -30,6 +31,8 @@ import { useT } from '../i18n/i18n.js';
 import { SUMMARY_PANEL, useSummarySpec } from '../layout/instanceSettings.js';
 import type { PanelId } from '../layout/paneRegistry.js';
 import { useSettings } from '../settings/SettingsContext.js';
+import { readySignature } from '../viewer/modelSet.js';
+import { useModels } from '../viewer/useModels.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { ModelScopeSelect } from './ModelScope.js';
 import { QuickSettings, useQuickSettings } from './QuickSettings.js';
@@ -88,9 +91,10 @@ export function ModelSummaryPanel({
   const { properties: propertyNames, view, action } = spec;
   const setProperties = (properties: readonly string[]) =>
     setSpec((prev) => ({ ...prev, properties }));
+  const [readIfc, setReadIfc] = useState(false);
   const readNames = useMemo(
-    () => summaryReadProperties(propertyNames, view.columns),
-    [propertyNames, view.columns],
+    () => summaryReadProperties(propertyNames, view.columns, readIfc),
+    [propertyNames, view.columns, readIfc],
   );
   const state = useScopedRows(resolved, {
     names: readNames,
@@ -98,6 +102,13 @@ export function ModelSummaryPanel({
     ...(scope ? { models: scope } : {}),
   });
   const sourceRows = state.rows.length > 0 ? state.rows : state.partialRows;
+  const probeIfc =
+    state.status === 'ready' && needsIfcSummaryRead(state.rows, propertyNames);
+  const modelKey = readySignature(useModels(resolved));
+  useEffect(() => setReadIfc(false), [resolved, modelKey]);
+  useEffect(() => {
+    if (probeIfc) setReadIfc(true);
+  }, [probeIfc]);
   const effectiveProperties = useMemo(
     () => resolveSummaryProperties(sourceRows, propertyNames),
     [sourceRows, propertyNames],

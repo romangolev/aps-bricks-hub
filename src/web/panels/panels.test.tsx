@@ -327,6 +327,15 @@ describe('DashboardPanel', () => {
     expect(screen.queryByText('Nothing to chart here')).not.toBeInTheDocument();
   });
 
+  it('disables Add chart while rows are still loading', async () => {
+    const adapter = await loaded();
+    vi.spyOn(adapter, 'getLeafProperties').mockReturnValue(
+      new Promise(() => undefined),
+    );
+    render(<DashboardPanel adapter={adapter} />);
+    expect(screen.getByRole('button', { name: 'Add chart' })).toBeDisabled();
+  });
+
   it('keeps existing IFC fallback charts visible after clicking Add chart', async () => {
     const adapter = await loaded();
     vi.spyOn(adapter, 'getLeafProperties').mockResolvedValue([

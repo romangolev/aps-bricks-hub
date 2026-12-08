@@ -195,7 +195,9 @@ export function sumProgress(
 export function isInternalProperty(
   info: Pick<PropertyInfo, 'name' | 'category'>,
 ): boolean {
-  return info.category.startsWith('__') || info.name.startsWith('__');
+  if (info.category === '__category__' && info.name === 'Category')
+    return false;
+  return info.category.startsWith('__');
 }
 
 export function mergeInfos(

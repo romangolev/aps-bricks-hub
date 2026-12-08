@@ -27,12 +27,11 @@ describe('groupCatalog', () => {
     expect(groupCatalog(catalog, 'zzz')).toEqual([]);
   });
 
-  it('omits internal viewer properties with __ category or name prefixes', () => {
+  it('omits internal viewer properties with __ categories', () => {
     const withInternal = [
       ...catalog,
       { name: 'node_flags', category: '__node_flags__' },
       { name: 'parent', category: '__parent__' },
-      { name: '__internal__', category: 'Other' },
     ];
     expect(groupCatalog(withInternal)).toEqual(groupCatalog(catalog));
     expect(groupCatalog(withInternal, 'node_flags')).toEqual([]);

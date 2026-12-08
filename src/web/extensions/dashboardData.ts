@@ -2,7 +2,11 @@ import type { PropertyRow } from '../../shared/types.js';
 import { lazyLabels } from '../i18n/lazyLabels.js';
 import type { ModelDbId } from '../viewer/modelSet.js';
 import { type ParsedMeasure, parseMeasure } from './measureParse.js';
-import { EMPTY_VALUE_LABEL, formatValue } from './modelSummary.js';
+import {
+  EMPTY_VALUE_LABEL,
+  formatValue,
+  hasExactProperties,
+} from './modelSummary.js';
 import { PAINT_PALETTES } from './paintBrushes.js';
 
 export const DEFAULT_DASHBOARD_PROPERTIES: readonly string[] = [
@@ -375,10 +379,7 @@ const DEFAULT_CHART_PROPERTY = DEFAULT_DASHBOARD_PROPERTIES[0] ?? 'Category';
 export function isDefaultDashboardProperties(
   properties: readonly string[],
 ): boolean {
-  return (
-    properties.length === DEFAULT_DASHBOARD_PROPERTIES.length &&
-    DEFAULT_DASHBOARD_PROPERTIES.every((name, i) => properties[i] === name)
-  );
+  return hasExactProperties(properties, DEFAULT_DASHBOARD_PROPERTIES);
 }
 
 export function isDefaultDashboardCharts(

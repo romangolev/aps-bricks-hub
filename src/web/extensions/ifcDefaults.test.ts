@@ -15,6 +15,7 @@ import {
   COUNT_COLUMN,
   DEFAULT_SUMMARY_PROPERTIES,
   IFC_SUMMARY_PROPERTIES,
+  needsIfcSummaryRead,
   resolveSummaryProperties,
   summaryReadProperties,
 } from './modelSummary.js';
@@ -70,16 +71,22 @@ const REVIT_ROWS: PropertyRow[] = [
 ];
 
 describe('internal viewer property filtering', () => {
-  it('detects __-prefixed categories and names', () => {
+  it('detects __-prefixed categories only', () => {
     expect(
       isInternalProperty({ category: '__node_flags__', name: 'node_flags' }),
     ).toBe(true);
     expect(isInternalProperty({ category: '__parent__', name: 'parent' })).toBe(
       true,
     );
-    expect(isInternalProperty({ category: 'Other', name: '__ref__' })).toBe(
-      true,
+    expect(isInternalProperty({ category: 'Other', name: '__Foo' })).toBe(
+      false,
     );
+    expect(
+      isInternalProperty({ category: 'Identity Data', name: '__Foo' }),
+    ).toBe(false);
+    expect(
+      isInternalProperty({ category: '__category__', name: 'Category' }),
+    ).toBe(false);
     expect(isInternalProperty({ category: 'IFC', name: 'IfcClass' })).toBe(
       false,
     );
@@ -91,11 +98,14 @@ describe('internal viewer property filtering', () => {
         [
           { category: '__node_flags__', name: 'node_flags' },
           { category: '__parent__', name: 'parent' },
-          { category: 'Other', name: '__hidden__' },
+          { category: '__category__', name: 'Category' },
           { category: 'IFC', name: 'IfcClass' },
         ],
       ]),
-    ).toEqual([{ category: 'IFC', name: 'IfcClass' }]);
+    ).toEqual([
+      { category: '__category__', name: 'Category' },
+      { category: 'IFC', name: 'IfcClass' },
+    ]);
   });
 });
 
@@ -254,10 +264,30 @@ describe('Dashboard IFC fallback and addChart', () => {
 });
 
 describe('Model Summary IFC defaults', () => {
-  it('includes IFC candidates in read properties when using defaults', () => {
+  it('does not read IFC properties up front', () => {
+    const names = summaryReadProperties(DEFAULT_SUMMARY_PROPERTIES, [
+      COUNT_COLUMN,
+    ]);
+    expect(names).toContain('Category');
+    for (const name of IFC_SUMMARY_PROPERTIES)
+      expect(names).not.toContain(name);
+  });
+
+  it('adds IFC reads after rows without Revit markers, not on Revit rows', () => {
+    expect(needsIfcSummaryRead(REVIT_ROWS, DEFAULT_SUMMARY_PROPERTIES)).toBe(
+      false,
+    );
+    expect(needsIfcSummaryRead([], DEFAULT_SUMMARY_PROPERTIES)).toBe(false);
+    expect(needsIfcSummaryRead(IFC4_ROWS, DEFAULT_SUMMARY_PROPERTIES)).toBe(
+      true,
+    );
     expect(
-      summaryReadProperties(DEFAULT_SUMMARY_PROPERTIES, [COUNT_COLUMN]),
-    ).toEqual([...DEFAULT_SUMMARY_PROPERTIES, ...IFC_SUMMARY_PROPERTIES]);
+      summaryReadProperties(DEFAULT_SUMMARY_PROPERTIES, [COUNT_COLUMN], true),
+    ).toEqual([
+      ...DEFAULT_SUMMARY_PROPERTIES,
+      'Category',
+      ...IFC_SUMMARY_PROPERTIES,
+    ]);
   });
 
   it('does not add IFC candidates when user customized summary properties', () => {

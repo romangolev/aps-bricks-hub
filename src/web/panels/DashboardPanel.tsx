@@ -387,7 +387,7 @@ export function DashboardPanel({
               </fieldset>
             ) : null}
             <Button
-              disabled={chartSpecs.length >= MAX_CHARTS}
+              disabled={!usable || chartSpecs.length >= MAX_CHARTS}
               onClick={() =>
                 setView((prev) =>
                   addChart(materialize(prev), addChartCandidates),
