@@ -7,7 +7,7 @@ export function setActiveLanguage(language: Language): void {
   if (active === language) return;
   active = language;
   for (const listener of listeners) {
-    queueMicrotask(() => listener(language));
+    queueMicrotask(() => listener(active ?? language));
   }
 }
 

@@ -130,9 +130,12 @@ let initialization: {
 } | null = null;
 
 onActiveLanguageChange((language) => {
-  (
-    initialization?.viewing as AutodeskViewing | undefined
-  )?.Private?.setLanguage?.(language);
+  const current = initialization;
+  current?.promise
+    .then(() => {
+      (current.viewing as AutodeskViewing).Private?.setLanguage?.(language);
+    })
+    .catch(() => undefined);
 });
 
 function injectStyle(href: string): void {
