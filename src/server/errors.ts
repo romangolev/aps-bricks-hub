@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { ApiError, ApiErrorCode } from '../shared/types.js';
+import { APP_VERSION } from './version.js';
 
 export class HttpError extends Error {
   readonly status: number;
@@ -95,7 +96,7 @@ export function errorHandler(
   const status = clientStatus(err);
   if (status === null) {
     const label = err instanceof Error ? err.name : typeof err;
-    console.error(`unhandled error: ${label}`);
+    console.error(`unhandled error (v${APP_VERSION}): ${label}`);
     const body: ApiError = { error: 'Internal server error' };
     res.status(500).json(body);
     return;

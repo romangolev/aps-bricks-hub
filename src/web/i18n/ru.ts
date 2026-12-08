@@ -20,6 +20,7 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'help.restoreOrLeavePresent': 'Восстановить или выйти из полного экрана',
   'help.filterDocuments': 'Фильтр документов',
   'help.showHintsAgain': 'Показать подсказки снова',
+  'help.version': 'Версия {version} (сборка {commit})',
   'help.hintsWillShow': 'Подсказки появятся снова',
   'help.openPane': 'Открыть панель справки',
   'help.openActivity': 'Открыть журнал действий',

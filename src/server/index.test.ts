@@ -5,13 +5,18 @@ import { loadConfig } from './config.js';
 import { FRAME_OPTIONS, REPORT_ONLY_CSP } from './csp.js';
 import { createApp } from './index.js';
 import { createMockDataService } from './mock/index.js';
+import { APP_VERSION } from './version.js';
 
 describe('createApp', () => {
   it('serves the health route', async () => {
     const app = createApp(loadConfig({ MOCK_APS: '1' }));
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: 'ok', mock: true });
+    expect(res.body).toEqual({
+      status: 'ok',
+      mock: true,
+      version: APP_VERSION,
+    });
   });
 });
 

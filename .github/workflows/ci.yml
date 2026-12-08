@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main, dev]
+    tags: ["v*"]
   pull_request:
 
 jobs:
@@ -15,6 +16,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Check version format and tag
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            node scripts/calver.mjs --check-tag "$GITHUB_REF_NAME"
+          else
+            node scripts/calver.mjs --check-tag "v$(node -p "require('./package.json').version")"
+          fi
       - run: npx biome check src
       - run: npm run typecheck
       - run: npm test
