@@ -346,7 +346,7 @@ describe('panes menu in the top bar', () => {
       await screen.findByRole('tab', { name: 'Dashboard' }),
     ).toBeInTheDocument();
 
-    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
     const reset = screen.getByRole('menuitem', { name: 'Reset layout' });
     expect(reset).toHaveAccessibleDescription(
       'Resets the arrangement. Open models stay open; remembered viewer position and closed panes are cleared.',
@@ -359,7 +359,7 @@ describe('panes menu in the top bar', () => {
 
   it('presents the viewer alone and Escape restores the chrome', async () => {
     renderModel();
-    fireEvent.click(await screen.findByRole('button', { name: 'Panes' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Layout' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Present' }));
     expect(document.documentElement).toHaveAttribute('data-presenting');
     expect(
@@ -393,6 +393,7 @@ describe('panes menu in the top bar', () => {
     await screen.findByRole('button', { name: 'Panes' });
     act(() => media.setWidth(800));
     expect(screen.queryByRole('button', { name: 'Panes' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Layout' })).toBeNull();
   });
 });
 

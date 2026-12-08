@@ -118,13 +118,16 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'panes.search': 'Buscar paneles',
   'panes.matching': 'Paneles coincidentes',
   'panes.empty': 'Ningún panel coincide',
-  'panes.open': 'Abiertos',
-  'panes.closed': 'Cerrados',
+  'panes.open': 'Abrir',
+  'panes.close': 'Cerrar',
   'panes.new': 'Nuevo',
+  'panes.goTo': 'Ir a',
   'panes.openPane': 'Abrir {title}',
   'panes.closePane': 'Cerrar {title}',
   'panes.focusPane': 'Enfocar {title}',
-  'panes.hint': 'Abre más paneles, como gráficos y propiedades, desde Paneles.',
+  'panes.hint':
+    'Abre, cierra o añade paneles aquí. Guardar, compartir, Presentar, Bloquear y Restablecer están en el menú Distribución y en la paleta de comandos (Ctrl+K).',
+  'layoutMenu.title': 'Distribución',
   'hints.palette':
     'Pulsa Ctrl+K (Cmd+K en Mac) para encontrar cualquier comando o un archivo cargado.',
   'hints.movePanes':

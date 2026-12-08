@@ -188,9 +188,7 @@ describe('pane title and color tag', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Panes' }));
     const panes = screen.getByRole('dialog', { name: 'Panes' });
     fireEvent.click(
-      within(
-        panes.querySelector('[data-kind="summary"]') as HTMLElement,
-      ).getByRole('menuitemcheckbox', { name: 'Model summary' }),
+      panes.querySelector('[data-kind="summary"]') as HTMLElement,
     );
     expect(
       await screen.findByRole('tab', { name: 'Roof' }),
