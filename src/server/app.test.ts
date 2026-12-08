@@ -252,6 +252,25 @@ describe('session and auth', () => {
     expect((await agent.get('/api/session')).status).toBe(401);
   });
 
+  it('redirects to CLIENT_ORIGIN after sign-in and on errors', async () => {
+    const config = loadConfig({
+      SESSION_SECRET: 'test-secret',
+      CLIENT_ORIGIN: 'http://localhost:5173',
+    });
+    const agent = request.agent(
+      createApp(config, { auth: fakeAuth(), data: createMockDataService() }),
+    );
+    expect((await signIn(agent)).headers.location).toBe(
+      'http://localhost:5173/',
+    );
+    const denied = await request(
+      createApp(config, { auth: fakeAuth(), data: createMockDataService() }),
+    ).get('/api/auth/callback');
+    expect(denied.headers.location).toBe(
+      'http://localhost:5173/?auth_error=invalid_state',
+    );
+  });
+
   it('redirects home when the user denies access', async () => {
     const agent = request.agent(realApp());
     const urlRes = await agent.get('/api/auth/url');

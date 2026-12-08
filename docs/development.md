@@ -12,7 +12,7 @@ npm install
 npm run dev:mock
 ```
 
-`npm run dev` starts the Express server (`tsx watch`, port `PORT`, default 3000) and Vite (port 5173). Vite proxies `/api` to the server. Open http://localhost:5173.
+`npm run dev` starts the Express server (`tsx watch`, port `PORT`, default 3000) and Vite (port 5173). Vite proxies `/api` to the server. Open http://localhost:5173. After sign-in the server sends you back there (`CLIENT_ORIGIN`), not to port 3000.
 
 ## Scripts
 
@@ -44,6 +44,7 @@ Copy `.env.example` to `.env`. `.env` is gitignored.
 | `MOCK_EMPTY_HUBS` | unset | With mock mode: empty hub list, shows the no-hubs hint |
 | `MOCK_PERSONAL_ONLY` | unset | With mock mode: one personal hub, shows the dismissible notice |
 | `VITE_MOCK_APS` | unset | `1` enables the mock viewer in the Vite dev server only |
+| `CLIENT_ORIGIN` | unset | Origin the sign-in callback redirects to. `npm run dev` sets it to `http://localhost:5173`; unset redirects to `/` |
 | `PORT` | `3000` | Server port. Vite reads it to find the server |
 | `NODE_ENV` | `development` | `production` turns on secure cookies, static serving and strict checks |
 | `STATIC_DIR` | `dist/web` | Production only |

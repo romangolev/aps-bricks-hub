@@ -81,6 +81,13 @@ describe('loadConfig', () => {
     ).toBe('http://localhost:3000/api/auth/callback');
   });
 
+  it('keeps redirects relative unless CLIENT_ORIGIN is set', () => {
+    expect(loadConfig({}).clientOrigin).toBe('');
+    expect(
+      loadConfig({ CLIENT_ORIGIN: 'http://localhost:5173/' }).clientOrigin,
+    ).toBe('http://localhost:5173');
+  });
+
   it('resolves a relative STATIC_DIR to an absolute path', () => {
     const config = loadConfig({
       NODE_ENV: 'production',

@@ -35,16 +35,14 @@ function firstString(value: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null;
 }
 
-function authErrorUrl(code: string): string {
-  return `/?auth_error=${code}`;
-}
-
 export function authRouter(
   config: ServerConfig,
   auth: ApsAuth,
   codec: SessionCodec,
 ): Router {
   const router = Router();
+  const home = `${config.clientOrigin}/`;
+  const authErrorUrl = (code: string) => `${home}?auth_error=${code}`;
 
   router.use(['/session', '/viewer/token'], (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -85,7 +83,7 @@ export function authRouter(
 
   router.get('/auth/callback', async (req, res) => {
     if (config.mock) {
-      res.redirect('/');
+      res.redirect(home);
       return;
     }
     const session = sessionOf(req);
@@ -119,7 +117,7 @@ export function authRouter(
       res.redirect(authErrorUrl('upstream_error'));
       return;
     }
-    res.redirect('/');
+    res.redirect(home);
   });
 
   router.post('/auth/signout', async (req, res) => {
