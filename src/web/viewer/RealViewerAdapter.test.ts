@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setActiveLanguage } from '../i18n/activeLanguage.js';
 import { buildToolGroup } from '../test/toolGroup.js';
 import {
   type AutodeskViewing,
@@ -1005,6 +1006,101 @@ describe('RealViewerAdapter initialization', () => {
       'This model is in the EU region',
     );
     expect(initializer).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes the active app language to the initializer', async () => {
+    setActiveLanguage('de');
+    try {
+      const initializer = spyOnInitializer();
+      makeAdapter();
+      await adapter.load('dXJu');
+      expect(initializer).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'de' }),
+        expect.any(Function),
+      );
+    } finally {
+      setActiveLanguage('en');
+    }
+  });
+
+  describe('live language switch', () => {
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+
+    function privateApi(setLanguage: () => void) {
+      const viewing = autodeskWindow().Autodesk?.Viewing;
+      if (viewing) viewing.Private = { setLanguage };
+      return () => {
+        if (viewing) viewing.Private = undefined;
+      };
+    }
+
+    it('switches the running viewer when the app language changes', async () => {
+      setActiveLanguage('de');
+      const setLanguage = vi.fn();
+      const release = privateApi(setLanguage);
+      try {
+        spyOnInitializer();
+        makeAdapter();
+        await adapter.load('dXJu');
+        setActiveLanguage('de');
+        await settle();
+        expect(setLanguage).not.toHaveBeenCalled();
+        setActiveLanguage('ru');
+        await settle();
+        expect(setLanguage).toHaveBeenCalledWith('ru');
+      } finally {
+        release();
+        setActiveLanguage('en');
+        await settle();
+      }
+    });
+
+    it('waits for the viewer to finish starting before switching', async () => {
+      setActiveLanguage('de');
+      const setLanguage = vi.fn();
+      const release = privateApi(setLanguage);
+      try {
+        let finish: () => void = () => undefined;
+        const viewing = autodeskWindow().Autodesk?.Viewing;
+        if (viewing) {
+          viewing.Initializer = (_options: unknown, cb: () => void) => {
+            finish = cb;
+          };
+        }
+        makeAdapter();
+        const loading = adapter.load('dXJu');
+        await settle();
+        setActiveLanguage('ru');
+        await settle();
+        expect(setLanguage).not.toHaveBeenCalled();
+        finish();
+        await loading;
+        await settle();
+        expect(setLanguage).toHaveBeenCalledWith('ru');
+      } finally {
+        release();
+        setActiveLanguage('en');
+        await settle();
+      }
+    });
+
+    it('survives a viewer that throws while switching', async () => {
+      setActiveLanguage('de');
+      const release = privateApi(() => {
+        throw new Error('unsupported');
+      });
+      try {
+        spyOnInitializer();
+        makeAdapter();
+        await adapter.load('dXJu');
+        setActiveLanguage('ru');
+        await settle();
+      } finally {
+        release();
+        setActiveLanguage('en');
+        await settle();
+      }
+    });
   });
 });
 
