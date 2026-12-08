@@ -20,11 +20,11 @@ Set these for Production and for Preview.
 | `SESSION_SECRET` | A long random string, different per environment. Not `change-me`. Changing it signs every user out |
 | `APS_CLIENT_ID` | Client ID of the APS app |
 | `APS_CLIENT_SECRET` | Client secret of the APS app |
-| `APS_CALLBACK_URL` | `https://<host>/api/auth/callback` for that environment |
+| `APS_CALLBACK_URL` | Production: `https://<host>/api/auth/callback`. Leave it unset in Preview, where the server uses the branch alias from `VERCEL_BRANCH_URL` |
 
 Vercel ignores `MOCK_APS`, `VITE_MOCK_APS`, `PORT` and `STATIC_DIR`. Never put secrets in the repository, the docs or `vercel.json`.
 
-A preview URL changes per deployment. Set the Preview `APS_CALLBACK_URL` to the stable branch alias URL, register that URL in the APS app, and open previews through the alias.
+A preview URL changes per deployment. With no Preview `APS_CALLBACK_URL`, each preview uses its own stable branch alias as the callback. Register a wildcard for those aliases in the APS app (see below) and open previews through the alias.
 
 Sessions are sealed cookies, so the function needs no database. See [architecture.md](architecture.md#sessions).
 
@@ -39,7 +39,7 @@ Sessions are sealed cookies, so the function needs no database. See [architectur
 3. Enable Data Management and Model Derivative. The server needs `data:read` and the viewer needs `viewables:read`.
 4. Add one callback URL per environment. Each must match that environment's `APS_CALLBACK_URL` exactly, with no trailing slash:
    - `https://<production-host>/api/auth/callback`
-   - `https://<preview-alias>/api/auth/callback`
+   - `https://<preview-alias>/api/auth/callback`, or one wildcard that covers every preview alias, such as `https://*-<team-slug>.vercel.app/api/auth/callback`. APS allows a `*` only in the leftmost host label and only over HTTPS
    - `http://localhost:3000/api/auth/callback`
 5. Copy the client ID and secret into the Vercel environment variables.
 
