@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { childrenQueryOptions, sessionQueryOptions } from '../../api/hooks.js';
 import { ROOT_SCOPE } from '../../api/scope.js';
 import { useT } from '../../i18n/i18n.js';
+import { useModalApi } from '../../modal/modalApi.js';
 import { BSH_KEYS, defineRecord } from '../../storage.js';
 import { Button } from '../../ui/Button.js';
 import { EmptyDescription } from '../../ui/Empty.js';
@@ -43,7 +44,7 @@ async function writeClipboard(text: string): Promise<boolean> {
   return legacyCopy(text);
 }
 
-function CopyField({ label, value }: { label: string; value: string }) {
+export function CopyField({ label, value }: { label: string; value: string }) {
   const t = useT();
   const id = useId();
   const [status, setStatus] = useState<CopyStatus>('idle');
@@ -86,32 +87,32 @@ function CopyField({ label, value }: { label: string; value: string }) {
   );
 }
 
-function ProvisionFields({
-  clientId,
-  callbackUrl,
-}: {
-  clientId?: string;
-  callbackUrl?: string;
-}) {
+function ProvisionFields({ clientId }: { clientId?: string }) {
   const t = useT();
-  return (
-    <>
-      {clientId ? (
-        <CopyField label={t('noHubs.clientId')} value={clientId} />
-      ) : null}
-      {callbackUrl ? (
-        <CopyField label={t('noHubs.callbackUrl')} value={callbackUrl} />
-      ) : null}
-    </>
-  );
+  return clientId ? (
+    <CopyField label={t('noHubs.clientId')} value={clientId} />
+  ) : null;
 }
 
 export interface NoHubsHintProps {
   onCheckAgain: () => void;
 }
 
+const GUIDE_SEEN = defineRecord<boolean>({
+  key: BSH_KEYS.personal.setupGuideSeen,
+  initial: false,
+  sanitize: (parsed) => parsed === true,
+});
+
 export function NoHubsHint({ onCheckAgain }: NoHubsHintProps) {
   const t = useT();
+  const modal = useModalApi();
+  useEffect(() => {
+    if (modal && !GUIDE_SEEN.read()) {
+      modal.open('setup.guide');
+      GUIDE_SEEN.write(true);
+    }
+  }, [modal]);
   const { data: session } = useQuery({
     ...sessionQueryOptions,
     enabled: false,
@@ -131,14 +132,16 @@ export function NoHubsHint({ onCheckAgain }: NoHubsHintProps) {
         <li>{t('noHubs.adminStep')}</li>
         <li>{t('noHubs.memberStep')}</li>
       </ol>
-      <ProvisionFields
-        clientId={clientId}
-        callbackUrl={session?.appCallbackUrl}
-      />
+      <ProvisionFields clientId={clientId} />
       <div className="no-hubs__actions">
         <Button size="small" onClick={onCheckAgain}>
           {t('noHubs.checkAgain')}
         </Button>
+        {modal ? (
+          <Button size="small" onClick={() => modal.open('setup.guide')}>
+            {t('setup.open')}
+          </Button>
+        ) : null}
         <a
           className="no-hubs__link"
           href={CUSTOM_INTEGRATION_HELP_URL}
@@ -214,10 +217,7 @@ export function PersonalHubNotice({ onCheckAgain }: PersonalHubNoticeProps) {
         <li>{t('noHubs.adminStep')}</li>
         <li>{t('noHubs.memberStep')}</li>
       </ol>
-      <ProvisionFields
-        clientId={clientId}
-        callbackUrl={session?.appCallbackUrl}
-      />
+      <ProvisionFields clientId={clientId} />
       <div className="no-hubs__actions">
         <Button size="small" onClick={onCheckAgain}>
           {t('noHubs.checkAgain')}

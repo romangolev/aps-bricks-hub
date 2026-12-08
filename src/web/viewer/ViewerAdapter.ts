@@ -103,12 +103,6 @@ export interface ElementSearchResult {
 
 export type MeasureMode = 'distance' | 'angle' | 'area';
 
-export interface MeasurementInfo {
-  id: string;
-  type: string;
-  value: string;
-}
-
 export interface ViewNode {
   id: string;
   name: string;
@@ -179,10 +173,7 @@ export interface ViewerAdapter {
   getTogetherOffsets(): Record<string, Vec3>;
   setModelOffsets(offsets: Readonly<Record<string, Vec3>> | null): void;
   getPlacementInfo(): PlacementInfo[];
-  listMeasurements(): MeasurementInfo[];
   startMeasure(mode: MeasureMode): Promise<boolean>;
-  clearMeasurements(): void;
-  onMeasurementsChange(cb: () => void): () => void;
   setHiddenControls(ids: readonly string[]): string[];
   applyDisplaySettings(settings: DisplaySettings): string[];
   listViews(modelId: string): Promise<ViewNode[]>;

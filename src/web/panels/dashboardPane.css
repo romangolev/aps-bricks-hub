@@ -64,6 +64,11 @@
   translate: 0 -100%;
 }
 
+.bsh-quick:not([data-ready]),
+.bsh-quick:not([data-ready]) > .bsh-quick__inner {
+  transition: none;
+}
+
 .bsh-quick__toggle {
   flex: none;
   order: 4;

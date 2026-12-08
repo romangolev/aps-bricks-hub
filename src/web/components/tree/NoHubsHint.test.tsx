@@ -63,24 +63,6 @@ describe('NoHubsHint', () => {
     expect(screen.getByText('client-abc')).toBeInTheDocument();
   });
 
-  it('shows the callback URL from the session', () => {
-    const client = createTestClient();
-    client.setQueryData(sessionQueryKey, {
-      name: 'Sam',
-      picture: null,
-      appClientId: 'client-abc',
-      appCallbackUrl: 'https://example.test/api/auth/callback',
-    });
-    render(
-      <QueryClientProvider client={client}>
-        <NoHubsHint onCheckAgain={vi.fn()} />
-      </QueryClientProvider>,
-    );
-    expect(
-      screen.getByText('https://example.test/api/auth/callback'),
-    ).toBeInTheDocument();
-  });
-
   it('omits the client id block when the session has none', () => {
     renderHint();
     expect(screen.queryByText('Client ID')).toBeNull();

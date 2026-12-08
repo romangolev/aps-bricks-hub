@@ -996,7 +996,7 @@ describe('hidden controls and display settings', () => {
   it('reapplies display settings after a later model load', async () => {
     await adapter.loadModels([{ urn: 'arch' }]);
     const settings = {
-      lightPreset: 2,
+      lightPreset: 5,
       groundShadow: false,
       groundReflection: true,
       edges: true,
@@ -1007,7 +1007,7 @@ describe('hidden controls and display settings', () => {
     expect(adapter.applyDisplaySettings(settings)).toEqual([
       'groundReflection',
     ]);
-    expect(viewer().calls('setLightPreset')).toEqual([[2]]);
+    expect(viewer().calls('setLightPreset')).toEqual([[2], [2], [5]]);
     expect(viewer().calls('setProgressiveRendering')).toEqual([[false]]);
     await adapter.addModel({ urn: 'str' });
     expect(viewer().calls('setDisplayEdges')).toEqual([[true], [true]]);

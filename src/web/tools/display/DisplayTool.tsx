@@ -28,7 +28,7 @@ export const DISPLAY_FORM: FormDefinition<DisplayToolSettings> = {
         {
           value: '',
           get label() {
-            return translateNow('tools.display.modelDefault');
+            return translateNow('tools.display.followTheme');
           },
         },
         ...LIGHT_PRESETS.map((preset) => ({

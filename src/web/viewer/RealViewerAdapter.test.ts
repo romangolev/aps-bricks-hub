@@ -137,20 +137,11 @@ const nativeGroups: FakeGroup[] = [];
 const startPlan: { code?: number; error?: Error } = {};
 
 class FakeMeasure {
-  list: unknown[] = [];
   activated: string[] = [];
 
   activate(mode: string): boolean {
     this.activated.push(mode);
     return true;
-  }
-
-  getMeasurementList(): unknown[] {
-    return this.list;
-  }
-
-  deleteMeasurements(): void {
-    this.list = [];
   }
 }
 
@@ -1418,56 +1409,21 @@ describe('RealViewerAdapter geometry export', () => {
 });
 
 describe('RealViewerAdapter measurements', () => {
-  it('reads measurements from the Measure extension and reports a missing one', async () => {
+  it('activates the Measure extension and reports a missing one', async () => {
     makeAdapter();
     await adapter.load('dXJu');
     const viewer = viewers[0] as FakeViewer;
     const measure = viewer.measure;
     if (!measure) throw new Error('measure extension missing');
-    measure.list = [{ type: 'distance', distance: '2 m' }];
-    expect(adapter.listMeasurements()).toEqual([
-      { id: 'm0', type: 'distance', value: '2 m' },
-    ]);
-    const seen = vi.fn();
-    const off = adapter.onMeasurementsChange(seen);
     expect(await adapter.startMeasure('distance')).toBe(true);
     expect(measure.activated).toEqual(['distance']);
-    expect(seen).not.toHaveBeenCalled();
-    adapter.clearMeasurements();
-    expect(measure.list).toEqual([]);
-    expect(seen).toHaveBeenCalledTimes(1);
-    off();
     viewer.measure = null;
-    expect(adapter.listMeasurements()).toEqual([]);
     expect(await adapter.startMeasure('area')).toBe(false);
-    adapter.clearMeasurements();
-    expect(seen).toHaveBeenCalledTimes(1);
   });
 
   it('refuses to measure without a viewer', async () => {
     makeAdapter();
     expect(await adapter.startMeasure('distance')).toBe(false);
-    expect(adapter.listMeasurements()).toEqual([]);
-  });
-
-  it('notifies when the Measure extension reports an event', async () => {
-    const viewing = autodeskWindow().Autodesk?.Viewing;
-    if (!viewing) throw new Error('no viewing');
-    viewing.MeasureCommon = {
-      Events: {
-        MEASUREMENT_COMPLETED_EVENT: 'measurement-completed',
-        DELETE_MEASUREMENT_EVENT: 'measurement-deleted',
-      },
-    };
-    makeAdapter();
-    await adapter.load('dXJu');
-    const seen = vi.fn();
-    adapter.onMeasurementsChange(seen);
-    const viewer = viewers[0] as FakeViewer;
-    viewer.emit('measurement-completed');
-    viewer.emit('measurement-deleted');
-    delete viewing.MeasureCommon;
-    expect(seen).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -1536,7 +1492,7 @@ describe('RealViewerAdapter display settings', () => {
     const viewer = viewers[0] as FakeViewer;
     expect(
       adapter.applyDisplaySettings({
-        lightPreset: 2,
+        lightPreset: 5,
         groundShadow: false,
         groundReflection: true,
         edges: true,
@@ -1545,7 +1501,7 @@ describe('RealViewerAdapter display settings', () => {
         performance: true,
       }),
     ).toEqual(['groundReflection']);
-    expect(viewer.calls('setLightPreset')).toEqual([[2]]);
+    expect(viewer.calls('setLightPreset')).toEqual([[2], [2], [5]]);
     expect(viewer.calls('setGroundShadow')).toEqual([[false]]);
     expect(viewer.calls('setDisplayEdges')).toEqual([[true]]);
     expect(viewer.calls('setQualityLevel')).toEqual([[false, true]]);
@@ -1569,7 +1525,7 @@ describe('RealViewerAdapter display settings', () => {
     expect(viewer.calls('setDisplayEdges')).toEqual([[false]]);
     await adapter.addModel({ urn: 'dXJuLXR3bw' });
     expect(viewer.calls('setDisplayEdges')).toEqual([[false], [false]]);
-    expect(viewer.calls('setLightPreset')).toEqual([]);
+    expect(viewer.calls('setLightPreset')).toEqual([[2], [2]]);
   });
 
   it('applies nothing before the viewer starts', () => {

@@ -256,21 +256,20 @@ describe('PropertiesPanel', () => {
     act(() => {
       adapter.selectModelIds([{ modelId, dbId: first?.dbId ?? 0 }]);
     });
-    const table = await screen.findByRole('table', {
-      name: 'Identity Data properties',
+    await screen.findByRole('table', { name: 'Identity Data properties' });
+    const current = () =>
+      within(screen.getByRole('table', { name: 'Identity Data properties' }));
+    const valueWidth = () =>
+      current().getByRole('columnheader', { name: 'Value' }).style.width;
+    const handle = () =>
+      current().getByRole('separator', { name: 'Resize Value column' });
+    await waitFor(() => {
+      fireEvent.keyDown(handle(), { key: 'ArrowLeft' });
+      expect(valueWidth()).toBe('136px');
     });
-    const handle = within(table).getByRole('separator', {
-      name: 'Resize Value column',
-    });
-    fireEvent.keyDown(handle, { key: 'ArrowLeft' });
     measure.mockRestore();
-    expect(
-      within(table).getByRole('columnheader', { name: 'Value' }).style.width,
-    ).toBe('136px');
-    fireEvent.keyDown(handle, { key: 'ArrowRight' });
-    expect(
-      within(table).getByRole('columnheader', { name: 'Value' }).style.width,
-    ).toBe('120px');
+    fireEvent.keyDown(handle(), { key: 'ArrowRight' });
+    expect(valueWidth()).toBe('120px');
   });
 
   it('switches the model through the select', async () => {
