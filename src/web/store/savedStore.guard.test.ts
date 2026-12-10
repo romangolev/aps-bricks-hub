@@ -47,7 +47,7 @@ describe('saved store written by a newer build', () => {
     expect(removeSaved('a')).toBe(false);
     expect(moveSaved('a', 1)).toBe(false);
     const result = importSaved(
-      JSON.stringify({ format: 'bsh-saved', version: 1, items: [item('z')] }),
+      JSON.stringify({ format: 'abh-saved', version: 1, items: [item('z')] }),
     );
     expect(result.error).toBeTruthy();
     expect(result.accepted).toBe(0);
@@ -67,7 +67,7 @@ describe('saved store id clashes across kinds', () => {
     upsertSaved(item('a', { kind: 'viewpoint', updatedAt: 1 }));
     const result = importSaved(
       JSON.stringify({
-        format: 'bsh-saved',
+        format: 'abh-saved',
         version: 1,
         items: [
           item('a', { kind: 'selection-set', updatedAt: 9 }),

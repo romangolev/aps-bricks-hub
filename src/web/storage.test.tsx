@@ -6,7 +6,7 @@ import {
 } from './layout/LayoutProvider.js';
 import { defaultModel, LAYOUT_KEY } from './layout/layoutState.js';
 import { readSettings, SETTINGS_STORAGE_KEY } from './settings/settings.js';
-import { BSH_KEYS, forgetPersonal } from './storage.js';
+import { ABH_KEYS, forgetPersonal } from './storage.js';
 import { tasks } from './tasks/taskStore.js';
 import { readJson, writeJson } from './test/storageJson.js';
 import { EXCEL_SETTINGS_KEY } from './tools/excel/excelSettings.js';
@@ -34,22 +34,22 @@ describe('storage helpers', () => {
 
 describe('sign-out', () => {
   it('clears every personal key and keeps preferences', () => {
-    for (const key of Object.values(BSH_KEYS.personal)) {
+    for (const key of Object.values(ABH_KEYS.personal)) {
       window.localStorage.setItem(key, '"x"');
     }
-    window.sessionStorage.setItem(BSH_KEYS.personal.openModels, '"x"');
-    for (const key of Object.values(BSH_KEYS.preference)) {
+    window.sessionStorage.setItem(ABH_KEYS.personal.openModels, '"x"');
+    for (const key of Object.values(ABH_KEYS.preference)) {
       window.localStorage.setItem(key, '"x"');
     }
     forgetPersonal();
-    for (const key of Object.values(BSH_KEYS.personal)) {
+    for (const key of Object.values(ABH_KEYS.personal)) {
       expect(window.localStorage.getItem(key)).toBeNull();
       expect(window.sessionStorage.getItem(key)).toBeNull();
     }
-    expect(window.localStorage.getItem(BSH_KEYS.preference.layoutLocked)).toBe(
+    expect(window.localStorage.getItem(ABH_KEYS.preference.layoutLocked)).toBe(
       '"x"',
     );
-    expect(window.localStorage.getItem(BSH_KEYS.preference.treeView)).toBe(
+    expect(window.localStorage.getItem(ABH_KEYS.preference.treeView)).toBe(
       '"x"',
     );
   });
@@ -75,17 +75,17 @@ describe('sign-out', () => {
   });
 
   it('clears retired personal keys left by older builds', () => {
-    window.localStorage.setItem('bsh.summary.scope.v1', '"set:a"');
-    window.sessionStorage.setItem('bsh.summary.scope.v1', '"set:a"');
+    window.localStorage.setItem('abh.summary.scope.v1', '"set:a"');
+    window.sessionStorage.setItem('abh.summary.scope.v1', '"set:a"');
     forgetPersonal();
-    expect(window.localStorage.getItem('bsh.summary.scope.v1')).toBeNull();
-    expect(window.sessionStorage.getItem('bsh.summary.scope.v1')).toBeNull();
+    expect(window.localStorage.getItem('abh.summary.scope.v1')).toBeNull();
+    expect(window.sessionStorage.getItem('abh.summary.scope.v1')).toBeNull();
   });
 
   it('clears the user pane instances', () => {
-    writeJson(BSH_KEYS.personal.layoutInstances, { chart: [] });
+    writeJson(ABH_KEYS.personal.layoutInstances, { chart: [] });
     forgetPersonal();
-    expect(window.localStorage.getItem('bsh.layout.instances.v1')).toBeNull();
+    expect(window.localStorage.getItem('abh.layout.instances.v1')).toBeNull();
   });
 
   it('resets the Excel model scope', () => {

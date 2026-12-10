@@ -5,7 +5,7 @@ import { readEnabled, type ToolSettings } from '../kernel/ViewerTool.js';
 
 export interface DisplayToolSettings extends ToolSettings, DisplaySettings {}
 
-export const DISPLAY_SETTINGS_KEY = 'bsh.tool.display.v1';
+export const DISPLAY_SETTINGS_KEY = 'abh.tool.display.v1';
 
 export const LIGHT_PRESETS = [
   { value: 0, label: 'Simple Grey' },

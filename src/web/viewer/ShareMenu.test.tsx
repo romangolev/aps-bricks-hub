@@ -420,7 +420,7 @@ describe('Share menu links', () => {
       models: string[];
       view: { camera: unknown; charts: unknown[] };
     };
-    expect(file.kind).toBe('bsh-view');
+    expect(file.kind).toBe('abh-view');
     expect(file.models).toEqual(['urn-a']);
     expect(file.view.camera).toEqual(CAMERA);
     expect(file.view.charts?.length).toBeGreaterThan(0);

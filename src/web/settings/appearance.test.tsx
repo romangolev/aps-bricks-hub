@@ -112,7 +112,7 @@ describe('appearance settings', () => {
 
   it('restores every stored appearance choice on a reload', () => {
     window.localStorage.setItem(
-      'bsh-settings-v1',
+      'abh-settings-v1',
       JSON.stringify({
         theme: 'light',
         density: 'compact',

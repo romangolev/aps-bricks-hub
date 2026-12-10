@@ -21,7 +21,7 @@ export interface PaintSettings extends ToolSettings {
   historyDepth: number;
 }
 
-export const PAINT_SETTINGS_KEY = 'bsh.tool.paint.v1';
+export const PAINT_SETTINGS_KEY = 'abh.tool.paint.v1';
 
 export const DEFAULT_PAINT_SETTINGS: PaintSettings = {
   enabled: true,

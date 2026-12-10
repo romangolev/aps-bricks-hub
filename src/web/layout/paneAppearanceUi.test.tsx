@@ -38,9 +38,9 @@ async function openPaneMenu(title: string) {
 function layoutHandle() {
   return (
     window as unknown as {
-      __bshLayout?: { addInstance: (kind: string) => string | null };
+      __abhLayout?: { addInstance: (kind: string) => string | null };
     }
-  ).__bshLayout;
+  ).__abhLayout;
 }
 
 beforeEach(() => {

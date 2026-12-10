@@ -43,8 +43,8 @@ describe('mock toolbar tool group', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(trigger.title).toBe('Paint selection');
     for (const id of SWATCHES) {
-      expect(button(id).querySelector('.bsh-mock__icon')).not.toBeNull();
-      expect(button(id).className).toContain('bsh-mock__button');
+      expect(button(id).querySelector('.abh-mock__icon')).not.toBeNull();
+      expect(button(id).className).toContain('abh-mock__button');
     }
     expect(button('paint-ef4444').getAttribute('aria-label')).toBe(
       'Paint selected items in red (1)',
@@ -54,12 +54,12 @@ describe('mock toolbar tool group', () => {
     );
     expect(button('export-xlsx').title).toBe('Export to Excel');
     expect(
-      button('export-xlsx').querySelector('.bsh-ico-export'),
+      button('export-xlsx').querySelector('.abh-ico-export'),
     ).not.toBeNull();
     expect(button('export-glb').title).toBe('Export geometry (GLB)');
-    expect(button('export-glb').querySelector('.bsh-ico-glb')).not.toBeNull();
+    expect(button('export-glb').querySelector('.abh-ico-glb')).not.toBeNull();
     expect(button('export-ifc').title).toBe('Export IFC');
-    expect(button('export-ifc').querySelector('.bsh-ico-ifc')).not.toBeNull();
+    expect(button('export-ifc').querySelector('.abh-ico-ifc')).not.toBeNull();
   });
 
   it('sits after the fake native tools in the toolbar', async () => {
@@ -67,7 +67,7 @@ describe('mock toolbar tool group', () => {
     adapter.registerToolGroup(buildToolGroup(adapter));
     const toolbar = host.querySelector('[role="toolbar"]');
     const children = [...(toolbar?.children ?? [])];
-    expect(children.at(-1)?.className).toBe('bsh-mock__group');
+    expect(children.at(-1)?.className).toBe('abh-mock__group');
     expect(
       children.slice(0, 3).map((c) => (c as HTMLElement).dataset.buttonId),
     ).toEqual(['home', 'orbit', 'measure']);
@@ -77,7 +77,7 @@ describe('mock toolbar tool group', () => {
     await setup();
     adapter.registerToolGroup(buildToolGroup(adapter));
     const trigger = button('paint');
-    const flyout = host.querySelector<HTMLElement>('.bsh-mock__flyout');
+    const flyout = host.querySelector<HTMLElement>('.abh-mock__flyout');
     expect(flyout?.hidden).toBe(true);
     trigger.click();
     expect(flyout?.hidden).toBe(false);
@@ -124,7 +124,7 @@ describe('mock toolbar tool group', () => {
       hexToRgba('#3b82f6', 0.5),
     );
     expect(adapter.getModelSelection().map((item) => item.dbId)).toEqual([]);
-    expect(host.querySelector<HTMLElement>('.bsh-mock__flyout')?.hidden).toBe(
+    expect(host.querySelector<HTMLElement>('.abh-mock__flyout')?.hidden).toBe(
       true,
     );
     for (const id of SWATCHES) {
@@ -234,11 +234,11 @@ describe('mock toolbar menu entries', () => {
       exports: [
         {
           id: 'export-menu',
-          icon: 'bsh-ico-ifc',
+          icon: 'abh-ico-ifc',
           tooltip: 'Menu',
           onExport,
           menu: [
-            { id: 'menu-item', icon: 'bsh-ico-ifc', tooltip: 'Item', run },
+            { id: 'menu-item', icon: 'abh-ico-ifc', tooltip: 'Item', run },
           ],
         },
       ],

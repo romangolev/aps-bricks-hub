@@ -209,7 +209,7 @@ export function ModelSummaryPanel({
   return (
     <Card
       ref={sectionRef}
-      className={`bsh-summary ${className ?? ''}`.trim()}
+      className={`abh-summary ${className ?? ''}`.trim()}
       aria-labelledby={titleId}
       data-collapsed={isCollapsed}
       data-compact={!isCollapsed && !quick.open}
@@ -219,12 +219,12 @@ export function ModelSummaryPanel({
         (view.layout === 'pivot' ? false : shown.length > STACKED_ROW_LIMIT)
       }
     >
-      <CardHeader className="bsh-summary__header">
-        <CardTitle id={titleId} className="bsh-summary__title">
+      <CardHeader className="abh-summary__header">
+        <CardTitle id={titleId} className="abh-summary__title">
           {shownTitle}
           {model ? (
-            <span className="bsh-summary__model" title={model.tooltip}>
-              <span className="bsh-sr-only">: </span>
+            <span className="abh-summary__model" title={model.tooltip}>
+              <span className="abh-sr-only">: </span>
               {model.label}
             </span>
           ) : null}
@@ -233,7 +233,7 @@ export function ModelSummaryPanel({
           <IconButton
             label={toggleLabel}
             tooltip
-            className="bsh-summary__toggle"
+            className="abh-summary__toggle"
             aria-expanded={!isCollapsed}
             aria-controls={bodyId}
             onClick={toggle}
@@ -241,7 +241,7 @@ export function ModelSummaryPanel({
             <Icon
               name="chevron"
               size={16}
-              className="bsh-summary__toggle-icon"
+              className="abh-summary__toggle-icon"
               data-expanded={!isCollapsed}
             />
           </IconButton>
@@ -257,7 +257,7 @@ export function ModelSummaryPanel({
               label={t('modelSummary.scopeLabel')}
             />
             <Button
-              className="bsh-summary__add"
+              className="abh-summary__add"
               disabled={full}
               title={
                 full
@@ -270,12 +270,12 @@ export function ModelSummaryPanel({
               onClick={() => openAdd()}
             >
               <Icon name="plus" size={14} />
-              <span className="bsh-summary__add-label">
+              <span className="abh-summary__add-label">
                 {t('modelSummary.addProperty')}
               </span>
             </Button>
             <Button
-              className="bsh-summary__refresh"
+              className="abh-summary__refresh"
               onClick={state.refresh}
               disabled={!resolved}
             >
@@ -295,11 +295,11 @@ export function ModelSummaryPanel({
       </CardHeader>
       <div
         id={bodyId}
-        className="bsh-summary__wrap"
+        className="abh-summary__wrap"
         inert={isCollapsed}
         aria-hidden={isCollapsed || undefined}
       >
-        <div className="bsh-summary__body">
+        <div className="abh-summary__body">
           {!resolved && (
             <StateBlock
               variant="empty"
@@ -323,7 +323,7 @@ export function ModelSummaryPanel({
               />
             )}
           {entries.length > 0 && (
-            <div className="bsh-summary__tools">
+            <div className="abh-summary__tools">
               {view.layout === 'pivot' ? null : (
                 <Input
                   type="search"
@@ -355,12 +355,12 @@ export function ModelSummaryPanel({
                   },
                 ]}
               />
-              <span role="status" className="bsh-summary__notice">
+              <span role="status" className="abh-summary__notice">
                 {notice}
               </span>
               {shares.length > 0 && (
                 <ul
-                  className="bsh-summary__shares"
+                  className="abh-summary__shares"
                   aria-label={t('modelSummary.emptyValues')}
                 >
                   {shares.map((share) => (
@@ -368,7 +368,7 @@ export function ModelSummaryPanel({
                       <Badge
                         variant="chip"
                         render={<button type="button" />}
-                        className="bsh-summary__share"
+                        className="abh-summary__share"
                         title={t('modelSummary.addAsColumn')}
                         onClick={() =>
                           openAdd({
@@ -377,7 +377,7 @@ export function ModelSummaryPanel({
                           })
                         }
                       >
-                        <span className="bsh-sr-only">
+                        <span className="abh-sr-only">
                           {t('modelSummary.addAsColumnPrefix')}
                         </span>
                         {t('modelSummary.emptyShare', {
@@ -392,7 +392,7 @@ export function ModelSummaryPanel({
             </div>
           )}
           {entries.length > 0 && view.columns.length === 0 ? (
-            <p className="bsh-summary__hint">
+            <p className="abh-summary__hint">
               <span>{t('modelSummary.addColumnHint')}</span>
               <Button onClick={() => openAdd()}>
                 {t('modelSummary.addColumn')}

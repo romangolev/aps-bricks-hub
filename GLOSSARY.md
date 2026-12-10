@@ -1,7 +1,7 @@
 # Glossary
 
 - **Layout**: the arrangement of panes on screen, a `LayoutModel` (`src/web/layout/layoutState.ts`) that is persisted and applied through `layoutApply.ts`.
-- **Workspace**: a saved, named layout plus its pane appearances (`bsh.workspaces.v1`), with JSON import and export and a `#layout=` share link.
+- **Workspace**: a saved, named layout plus its pane appearances (`abh.workspaces.v1`), with JSON import and export and a `#layout=` share link.
 - **Preset**: a built-in workspace (`PRESETS` in `workspaces.ts`) given as layout steps rather than a stored layout. It cannot be edited or deleted.
 - **Summary preset**: a saved or built-in Model summary setup (row properties plus the summary view, including its columns), saved kind `summary-preset`. Not a layout Preset; it is managed only in Summary settings.
 - **Summary column**: one user-defined number per summary row, a property with an aggregate (count, filled %, empty %, distinct, sum, average, minimum, maximum) or the element count.

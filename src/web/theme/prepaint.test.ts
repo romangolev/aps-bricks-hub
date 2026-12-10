@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import indexHtml from '../../../index.html?raw';
-import { BSH_KEYS } from '../storage.js';
+import { ABH_KEYS } from '../storage.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import { THEMES } from './theme.js';
 
@@ -50,7 +50,7 @@ describe('pre-paint theme', () => {
 
   it('paints an explicit light choice before React on a dark system', () => {
     window.localStorage.setItem(
-      BSH_KEYS.preference.settings,
+      ABH_KEYS.preference.settings,
       JSON.stringify({ theme: 'light' }),
     );
     runPrepaint(false);
@@ -65,7 +65,7 @@ describe('pre-paint theme', () => {
 
   it('follows the system for a stored system choice', () => {
     window.localStorage.setItem(
-      BSH_KEYS.preference.settings,
+      ABH_KEYS.preference.settings,
       JSON.stringify({ theme: 'system' }),
     );
     runPrepaint(false);
@@ -73,14 +73,14 @@ describe('pre-paint theme', () => {
   });
 
   it('falls back to the media query for a corrupt settings blob', () => {
-    window.localStorage.setItem(BSH_KEYS.preference.settings, '{nope');
+    window.localStorage.setItem(ABH_KEYS.preference.settings, '{nope');
     runPrepaint(true);
     expect(document.documentElement.dataset.theme).toBe('light');
   });
 
   it('applies density, text size and reduced motion before React', () => {
     window.localStorage.setItem(
-      BSH_KEYS.preference.settings,
+      ABH_KEYS.preference.settings,
       JSON.stringify({
         density: 'compact',
         textSize: 125,
@@ -96,7 +96,7 @@ describe('pre-paint theme', () => {
 
   it('migrates the old named text size before paint', () => {
     window.localStorage.setItem(
-      BSH_KEYS.preference.settings,
+      ABH_KEYS.preference.settings,
       JSON.stringify({ textSize: 'large' }),
     );
     runPrepaint(false);
@@ -105,7 +105,7 @@ describe('pre-paint theme', () => {
 
   it('applies the stored language before React', () => {
     window.localStorage.setItem(
-      BSH_KEYS.preference.settings,
+      ABH_KEYS.preference.settings,
       JSON.stringify({ language: 'ru' }),
     );
     runPrepaint(false);
@@ -114,7 +114,7 @@ describe('pre-paint theme', () => {
 
   it('keeps the document language for a language it does not know', () => {
     window.localStorage.setItem(
-      BSH_KEYS.preference.settings,
+      ABH_KEYS.preference.settings,
       JSON.stringify({ language: 'fr' }),
     );
     runPrepaint(false);

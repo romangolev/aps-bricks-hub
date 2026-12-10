@@ -460,23 +460,23 @@ export function ViewerPane({
   const together = Boolean(offsetsKey);
   return (
     <ModelViewerContext.Provider value={adapter}>
-      <div className="bsh-viewer-pane" data-state={state.status}>
-        <div ref={hostRef} className="bsh-viewer-surface" />
+      <div className="abh-viewer-pane" data-state={state.status}>
+        <div ref={hostRef} className="abh-viewer-surface" />
         {state.status === 'loading' && (
-          <div className="bsh-viewer-overlay">
+          <div className="abh-viewer-overlay">
             <StateBlock
               variant="loading"
               message={t('viewer.loadingModel')}
               rows={3}
-              className="bsh-viewer-skeleton"
+              className="abh-viewer-skeleton"
             />
-            <p className="bsh-viewer-stage" role="status">
+            <p className="abh-viewer-stage" role="status">
               {STAGE_TEXT[stage]}
             </p>
           </div>
         )}
         {state.status === 'region' && (
-          <div className="bsh-viewer-overlay">
+          <div className="abh-viewer-overlay">
             <StateBlock
               variant="error"
               title={t('viewer.otherRegionTitle')}
@@ -489,12 +489,12 @@ export function ViewerPane({
                     }
                   : undefined
               }
-              className="bsh-viewer-error"
+              className="abh-viewer-error"
             />
           </div>
         )}
         {state.status === 'error' && (
-          <div className="bsh-viewer-overlay">
+          <div className="abh-viewer-overlay">
             <StateBlock
               variant="error"
               title={explainFailure(state.reason).title}
@@ -508,7 +508,7 @@ export function ViewerPane({
                     }
                   : undefined
               }
-              className="bsh-viewer-error"
+              className="abh-viewer-error"
             />
           </div>
         )}
@@ -561,11 +561,11 @@ export function ViewerPane({
           />
         ) : null}
         {setNotice ? (
-          <div className="bsh-viewer-models__notice" role="alert">
+          <div className="abh-viewer-models__notice" role="alert">
             <span>{setNotice}</span>
             <button
               type="button"
-              className="bsh-viewer-models__notice-dismiss"
+              className="abh-viewer-models__notice-dismiss"
               onClick={() => setSetNotice(null)}
             >
               {t('ui.dismiss')}

@@ -38,7 +38,7 @@ afterEach(() => {
 
 function themed(modelId: string): number {
   const group = host.querySelector(`[data-model-id="${modelId}"]`);
-  return group?.querySelectorAll('.bsh-mock__el--themed').length ?? 0;
+  return group?.querySelectorAll('.abh-mock__el--themed').length ?? 0;
 }
 
 const EXTRA = buildMockElements().length;
@@ -139,12 +139,12 @@ describe('model tint on the viewer', () => {
 
   it('ghosts every other model and resets', async () => {
     await applyGhostOthers(adapter, 'urn-a');
-    expect(host.querySelectorAll('.bsh-mock__el--dim')).toHaveLength(EXTRA);
-    expect(host.querySelectorAll('.bsh-mock__el--hidden')).toHaveLength(0);
+    expect(host.querySelectorAll('.abh-mock__el--dim')).toHaveLength(EXTRA);
+    expect(host.querySelectorAll('.abh-mock__el--hidden')).toHaveLength(0);
     expect(adapter.getIsolated()).toHaveLength(EXTRA);
     resetGhostOthers(adapter);
-    expect(host.querySelectorAll('.bsh-mock__el--dim')).toHaveLength(0);
-    expect(host.querySelectorAll('.bsh-mock__el--hidden')).toHaveLength(0);
+    expect(host.querySelectorAll('.abh-mock__el--dim')).toHaveLength(0);
+    expect(host.querySelectorAll('.abh-mock__el--hidden')).toHaveLength(0);
     expect(adapter.getIsolated()).toEqual([]);
   });
 });

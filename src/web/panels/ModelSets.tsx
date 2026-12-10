@@ -127,7 +127,7 @@ function SaveSetDialog({
             count: Math.min(drafts.length, MAX_SET_MEMBERS),
           })}
         </p>
-        <div className="bsh-presets">
+        <div className="abh-presets">
           <Button onClick={onDone}>{t('common.cancel')}</Button>
           <Button disabled={!name.trim()} onClick={save}>
             {t('modelSets.saveTitle')}

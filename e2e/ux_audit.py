@@ -20,9 +20,9 @@ from common import (
     watch,
 )
 
-SETTINGS_KEY = "bsh-settings-v1"
+SETTINGS_KEY = "abh-settings-v1"
 STACKED_MAX = int(re.search(r"STACKED_MAX_WIDTH = (\d+)", (ROOT.parent / "src/web/layout/breakpoint.ts").read_text()).group(1))
-COMPACT = ".inline-action, .dv-default-tab-action, .dock-action, .bsh-models__swatch, .tree-row__action, .bsh-chart__tools [data-slot=icon-button], .bsh-table-block__toggle"
+COMPACT = ".inline-action, .dv-default-tab-action, .dock-action, .abh-models__swatch, .tree-row__action, .abh-chart__tools [data-slot=icon-button], .abh-table-block__toggle"
 WIDTHS = {320: 640, 768: 1024, 1440: 900}
 THEMES = ("dark", "light")
 WINDOWS = [
@@ -157,7 +157,7 @@ TARGETS = "(args) => {" + COLOR + """
   let checked = 0;
   for (const el of root.querySelectorAll('button, a[href], input:not([type=hidden]), select, [role=tab], [role=menuitem], [role=option], [role=switch], summary')) {
     if (!visible(el) || el.closest('.adsk-viewing-viewer')) continue;
-    if (el.matches('.bsh-row-pick, .skip-link, .visually-hidden') || el.clientWidth <= 1) continue;
+    if (el.matches('.abh-row-pick, .skip-link, .visually-hidden') || el.clientWidth <= 1) continue;
     if (el.matches('input[type=checkbox], input[type=radio]') && el.closest('label')) continue;
     const wrapped = el.matches('input[type=checkbox], input[type=radio]') ? el.closest('label') : null;
     const box = wrapped ? wrapped.getBoundingClientRect() : el.getBoundingClientRect();
@@ -202,12 +202,12 @@ STRUCTURE = """() => {
   return {
     headings: sig('h3, legend', ['fontSize', 'fontWeight', 'color']),
     labels: sig('label, [data-slot=field-title]', ['fontSize', 'color']),
-    hints: sig('.settings__hint, [data-slot=field-hint], .bsh-muted, small', ['fontSize', 'color']),
+    hints: sig('.settings__hint, [data-slot=field-hint], .abh-muted, small', ['fontSize', 'color']),
     selects: sig('select', ['height', 'borderRadius', 'backgroundColor', 'fontSize']),
     textInputs: sig('input[type=text], input[type=number], input[type=search], input:not([type])', ['height', 'borderRadius', 'backgroundColor', 'fontSize']),
     buttons: sig('[data-slot=dialog-body] button:not([role=switch]):not([role=tab])', ['height', 'borderRadius', 'backgroundColor', 'fontSize', 'fontWeight']),
     sectionGap: body ? getComputedStyle(body).rowGap : '',
-    classes: [...new Set([...dialog.querySelectorAll('[class]')].flatMap((el) => [...el.classList]).filter((c) => /^(settings|bsh-|btn|field|switch-row|item-list|inline-action)/.test(c)))].sort(),
+    classes: [...new Set([...dialog.querySelectorAll('[class]')].flatMap((el) => [...el.classList]).filter((c) => /^(settings|abh-|btn|field|switch-row|item-list|inline-action)/.test(c)))].sort(),
   };
 }"""
 

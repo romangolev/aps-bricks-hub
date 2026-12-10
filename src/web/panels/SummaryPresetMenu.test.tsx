@@ -34,7 +34,7 @@ async function saveAs(name: string) {
 
 function seed(name: string, data: unknown) {
   window.localStorage.setItem(
-    'bsh.saved.v1',
+    'abh.saved.v1',
     JSON.stringify({
       version: 1,
       items: [
@@ -67,11 +67,11 @@ describe('summary preset menu in settings', () => {
     const triggers = screen.getAllByRole('button', { name: 'Summary presets' });
     expect(triggers).toHaveLength(1);
     expect(
-      document.querySelector('.bsh-summary')?.contains(triggers[0] ?? null),
+      document.querySelector('.abh-summary')?.contains(triggers[0] ?? null),
     ).toBe(false);
     expect(screen.queryByRole('button', { name: 'Presets' })).toBeNull();
     expect(screen.queryByLabelText('Summary preset name')).toBeNull();
-    const value = document.querySelector('.bsh-presets-trigger__value');
+    const value = document.querySelector('.abh-presets-trigger__value');
     expect(value?.getAttribute('title')).toBe(value?.textContent);
   });
 

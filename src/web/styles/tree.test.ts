@@ -11,7 +11,7 @@ const rule = (selector: string) => {
 describe('documents quick settings', () => {
   it('reveals its content in place instead of reflowing it', () => {
     const inner = rule(
-      '.tree-panel > .bsh-quick[data-open] > .bsh-quick__inner',
+      '.tree-panel > .abh-quick[data-open] > .abh-quick__inner',
     );
     expect(inner).toMatch(/align-self: start;/);
     expect(inner).toMatch(/translate: none;/);
@@ -19,7 +19,7 @@ describe('documents quick settings', () => {
   });
 
   it('stops clipping once open so the recent strip overlay shows', () => {
-    const open = rule('.tree-panel > .bsh-quick[data-open="true"][data-ready]');
+    const open = rule('.tree-panel > .abh-quick[data-open="true"][data-ready]');
     expect(open).toMatch(/overflow: visible;/);
     expect(open).toMatch(/overflow 0s linear 160ms/);
     expect(open).toMatch(/transition-behavior: allow-discrete;/);

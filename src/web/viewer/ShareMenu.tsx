@@ -482,12 +482,12 @@ export function ShareMenu({
     ];
   };
   return (
-    <div className="bsh-viewer-share">
+    <div className="abh-viewer-share">
       <Menu
         label={t('share.menu.label')}
         title={t('share.menu.title')}
         hint={t('share.accessHint')}
-        triggerClassName="bsh-viewer-models__trigger"
+        triggerClassName="abh-viewer-models__trigger"
         trigger={<span>{t('share.menu.label')}</span>}
         items={items}
       />

@@ -13,7 +13,7 @@ export interface ExcelToolSettings extends ExcelSettings, ToolSettings {
   properties: readonly string[];
 }
 
-export const EXCEL_SETTINGS_KEY = 'bsh.tool.excel.v1';
+export const EXCEL_SETTINGS_KEY = 'abh.tool.excel.v1';
 
 export const DEFAULT_EXCEL_TOOL_SETTINGS: ExcelToolSettings = {
   enabled: true,

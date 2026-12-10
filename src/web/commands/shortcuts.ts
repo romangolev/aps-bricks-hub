@@ -101,7 +101,7 @@ export function isEditableTarget(target: EventTarget | null): boolean {
   );
 }
 
-export const VIEWER_CONTEXT_SELECTOR = '.bsh-viewer-pane, .pane-model';
+export const VIEWER_CONTEXT_SELECTOR = '.abh-viewer-pane, .pane-model';
 export const FLOATING_PANE_SELECTOR = '.dv-resize-container';
 
 export function isViewerContext(target: EventTarget | null): boolean {
@@ -113,7 +113,7 @@ export function isViewerContext(target: EventTarget | null): boolean {
   return target === document.body || target === document.documentElement;
 }
 
-export const DOCK_CONTEXT_SELECTOR = '.bsh-dock';
+export const DOCK_CONTEXT_SELECTOR = '.abh-dock';
 
 export function isDockContext(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;

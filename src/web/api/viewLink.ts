@@ -40,7 +40,7 @@ export const MAX_VIEW_CHARS = 4000;
 export const MAX_LINK_PANES = 12;
 export const MAX_LINK_CHARTS = 4;
 export const MAX_LINK_NODES = 400;
-export const VIEW_FILE_KIND = 'bsh-view';
+export const VIEW_FILE_KIND = 'abh-view';
 export const VIEW_FILE_VERSION = 1;
 
 const SEPARATOR = '~';

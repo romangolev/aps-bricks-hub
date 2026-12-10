@@ -275,7 +275,7 @@ function ExportPanel() {
           <StaticPaintChip key={preset.id} preset={preset} />
         ))}
         <span
-          className={cn(iconButtonClasses, 'bsh-paint__reset')}
+          className={cn(iconButtonClasses, 'abh-paint__reset')}
           role="img"
           aria-label={t('landing.resetAppearance')}
           title={t('landing.resetAppearance')}

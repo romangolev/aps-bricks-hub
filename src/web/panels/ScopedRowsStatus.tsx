@@ -28,7 +28,7 @@ export function ScopedRowsStatus({
         />
       ) : null}
       {resolved && state.status === 'loading' ? (
-        <div className="bsh-summary__progress">
+        <div className="abh-summary__progress">
           <Progress
             label={t('rowsStatus.reading')}
             max={state.progress?.total || 100}
@@ -76,7 +76,7 @@ export function ScopedRowsStatus({
         />
       ) : null}
       {state.status === 'ready' && state.stale ? (
-        <div className="bsh-summary__partial" role="status">
+        <div className="abh-summary__partial" role="status">
           <span>{t('rowsStatus.stale')}</span>
           <Button onClick={state.refresh}>{t('common.refresh')}</Button>
         </div>
@@ -91,7 +91,7 @@ export function ScopedRowsStatus({
         />
       ) : null}
       {state.status === 'cancelled' ? (
-        <div className="bsh-summary__partial" role="status">
+        <div className="abh-summary__partial" role="status">
           <span>
             {state.total > 0
               ? t('rowsStatus.cancelledPartial')

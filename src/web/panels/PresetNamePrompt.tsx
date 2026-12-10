@@ -69,7 +69,7 @@ function PresetNameDialog({
             }}
           />
         </FieldLabel>
-        <div className="bsh-presets">
+        <div className="abh-presets">
           <Button onClick={onDone}>{t('common.cancel')}</Button>
           <Button disabled={!name.trim()} onClick={submit}>
             {confirm}

@@ -1,25 +1,25 @@
-.bsh-summary {
+.abh-summary {
   transition: gap 160ms ease;
 }
 
-.bsh-summary__header {
+.abh-summary__header {
   flex-wrap: wrap;
   justify-content: flex-start;
   row-gap: 0;
 }
 
-.bsh-summary__header [data-slot="card-title"] {
+.abh-summary__header [data-slot="card-title"] {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.bsh-summary__title {
+.abh-summary__title {
   display: flex;
   flex-direction: column;
   gap: var(--space-0-5);
 }
 
-.bsh-summary__model {
+.abh-summary__model {
   overflow: hidden;
   color: var(--color-fog);
   font-size: var(--text-13);
@@ -27,28 +27,28 @@
   white-space: nowrap;
 }
 
-.bsh-summary__toggle {
+.abh-summary__toggle {
   flex: none;
   color: var(--color-fog);
 }
 
-.bsh-summary__toggle:hover {
+.abh-summary__toggle:hover {
   color: var(--color-snow);
 }
 
-.bsh-summary__toggle-icon {
+.abh-summary__toggle-icon {
   transition: transform 160ms ease;
 }
 
-.bsh-summary__toggle-icon[data-expanded="true"] {
+.abh-summary__toggle-icon[data-expanded="true"] {
   transform: rotate(-90deg);
 }
 
-.bsh-summary__toggle-icon[data-expanded="false"] {
+.abh-summary__toggle-icon[data-expanded="false"] {
   transform: rotate(90deg);
 }
 
-.bsh-summary__wrap {
+.abh-summary__wrap {
   display: grid;
   flex: 1 1 auto;
   grid-template-columns: minmax(0, 1fr);
@@ -59,7 +59,7 @@
     visibility 0s linear 0s;
 }
 
-.bsh-summary__body {
+.abh-summary__body {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -68,11 +68,11 @@
   overflow-clip-margin: 4px;
 }
 
-.bsh-summary[data-collapsed="true"] {
+.abh-summary[data-collapsed="true"] {
   gap: 0;
 }
 
-.bsh-summary[data-collapsed="true"] .bsh-summary__wrap {
+.abh-summary[data-collapsed="true"] .abh-summary__wrap {
   grid-template-rows: minmax(0, 0fr);
   visibility: hidden;
   transition:
@@ -85,17 +85,17 @@
   align-self: flex-start;
 }
 
-.bsh-scope [data-slot="select"] {
+.abh-scope [data-slot="select"] {
   max-width: 11.25rem;
 }
 
-.bsh-scope__notice {
+.abh-scope__notice {
   margin: 0 0 var(--space-2);
   color: var(--color-coral);
   font-size: var(--text-13);
 }
 
-.bsh-summary__tools {
+.abh-summary__tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -103,17 +103,17 @@
   padding-bottom: var(--space-2);
 }
 
-.bsh-summary__tools > [data-slot="input"] {
+.abh-summary__tools > [data-slot="input"] {
   flex: 1 1 8rem;
   min-width: 0;
 }
 
-.bsh-summary__notice {
+.abh-summary__notice {
   color: var(--color-fog);
   font-size: var(--text-13);
 }
 
-.bsh-summary__shares {
+.abh-summary__shares {
   display: flex;
   flex-basis: 100%;
   flex-wrap: wrap;
@@ -123,12 +123,12 @@
   list-style: none;
 }
 
-.bsh-number--narrow {
+.abh-number--narrow {
   width: 5.5rem;
 }
 
-.bsh-fieldset,
-.bsh-picker__group {
+.abh-fieldset,
+.abh-picker__group {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -137,7 +137,7 @@
   border: 0;
 }
 
-.bsh-row-pick {
+.abh-row-pick {
   all: unset;
   display: block;
   max-width: 100%;
@@ -146,21 +146,21 @@
   text-underline-offset: 3px;
 }
 
-.bsh-row-pick:focus-visible {
+.abh-row-pick:focus-visible {
   outline: 2px solid var(--color-ring-blue);
   outline-offset: 2px;
 }
 
-.bsh-table tr[data-active="true"] td {
+.abh-table tr[data-active="true"] td {
   background: var(--color-hairline-faint);
 }
 
-.bsh-summary[data-density="compact"] .bsh-table td,
-.bsh-summary[data-density="compact"] .bsh-table th {
+.abh-summary[data-density="compact"] .abh-table td,
+.abh-summary[data-density="compact"] .abh-table th {
   padding-block: var(--space-0-5);
 }
 
-.bsh-chart__tools {
+.abh-chart__tools {
   display: flex;
   flex: none;
   align-items: center;
@@ -170,17 +170,17 @@
   height: var(--target-min);
 }
 
-.bsh-chart__tools [data-slot="icon-button"] {
+.abh-chart__tools [data-slot="icon-button"] {
   width: var(--target-min);
   height: var(--target-min);
   padding: 0;
 }
 
-.bsh-chart canvas {
+.abh-chart canvas {
   cursor: pointer;
 }
 
-.bsh-chart-frame {
+.abh-chart-frame {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -188,12 +188,12 @@
   height: 100%;
 }
 
-.bsh-chart-frame > .bsh-chart {
+.abh-chart-frame > .abh-chart {
   flex: 1;
   height: auto;
 }
 
-.bsh-presets {
+.abh-presets {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);

@@ -132,7 +132,7 @@ describe('typed saved kinds', () => {
     expect(
       importSaved(
         JSON.stringify({
-          format: 'bsh-saved',
+          format: 'abh-saved',
           version: 2,
           items: [oldItem({ version: 3 })],
         }),
@@ -172,5 +172,10 @@ describe('typed saved kinds', () => {
     };
     expect(upsertSaved(item)).toBe(true);
     expect(importSaved(exportSaved())).toMatchObject({ accepted: 1 });
+  });
+
+  it('still imports a file exported under the old format name', () => {
+    const legacy = exportSaved().replace('"abh-saved"', '"bsh-saved"');
+    expect(importSaved(legacy)).not.toHaveProperty('error');
   });
 });

@@ -8,7 +8,7 @@ Documents is the main pane. With no model open it shows Home and fills the dock 
 
 The tree of hubs, projects, folders, items and versions, with the shortcuts around it: `src/web/components/tree` and `TreePanel.tsx`.
 
-- The hub menu and, once a hub is chosen, the project menu above the tree choose its root: one hub and one project. The choice is saved in `bsh.pane.docs.root.v1`; a hub or project that disappears falls back to All hubs.
+- The hub menu and, once a hub is chosen, the project menu above the tree choose its root: one hub and one project. The choice is saved in `abh.pane.docs.root.v1`; a hub or project that disappears falls back to All hubs.
 - With no model open the panel shows Home: pinned models, recent models, saved selection sets and saved model sets. The Home menu hides any of the four. When all four are empty, Home shows a short welcome instead, telling the user to choose a hub, a project and a folder.
 - With a model open, a pinned and recent strip sits above the tree.
 - The filter matches loaded nodes only, so expanding more folders widens it. Sort and columns are in the Documents view menu. **Search whole project** in the same row reads every folder of the project instead (at most 400 folders, 10,000 nodes and 90 seconds, three at a time), and the chips beside it narrow the result by file type, "Has a viewable" and a date range. The crawl can be cancelled; the status row and the Task Center report the same count.
@@ -43,7 +43,7 @@ Everything lives in `src/web/layout`.
 | `workspaces.ts` | Built-in presets, saved workspaces, their storage and JSON |
 | `WorkspaceSwitcher.tsx` | The top bar Workspaces menu, its save, rename and import dialogs, Revert and the JSON and share actions |
 | `layoutShare.ts` | The `#layout=` share encoding |
-| `dockTheme.css` | The `bsh-dock` theme, see [design-system.md](design-system.md#dock-theme) |
+| `dockTheme.css` | The `abh-dock` theme, see [design-system.md](design-system.md#dock-theme) |
 
 Layouts never render pane content. They attach host elements to slots, so React never sees a move. A pane is unmounted only when it is closed. A viewer is destroyed only when its tab closes, when it is paused for the loaded-model budget, or on sign-out.
 
@@ -81,7 +81,7 @@ The top bar Panes menu is a searchable dialog over every pane. It only opens, cl
 - Colors (Analysis) and Export (Data) are opt-in viewer followers: they are left out of the companions that follow a model (`opensWithModel: false`) and open from the menu or the palette. They are dock panes, not part of the stacked column.
 - Models is a Viewer pane beside Documents. It lists the models of the active tab with Show/Hide, Isolate, tint and Remove, with **Add model** in its header. The settings gear sits right after **Add model**. Ghost others, Reset tints and Alignment sit in the shared `QuickSettings` panel, which collapses on a narrow pane like the Summary and Dashboard ones. Documents has one too: the hubs switcher and recent models sit behind a toggle in the search row. **Models settings** (the gear, the pane menu or the palette) holds **Save as model set**.
 - With two or more ready models, the quick settings list an expandable **Alignment** row per model: its unit, whether its data carries shared coordinates, and its distance from the anchor. Every model but the anchor gets **0.1 m**, **1 m** and **10 m** steps on X, Y and Z, **Snap centre to anchor** and **Reset**. The moves are visual only: the files and their coordinates do not change, and the row says so. Offsets are saved with the tab.
-- Sheets and views is a Viewer pane next to Models. It is not part of the default arrangement: it starts closed, opens from the Panes menu or the palette, and lists the views of the active model with Favorites first, then 3D views, then sheets; hidden views sit behind **Show hidden (N)**. A row offers Open, Favorite, Hide and Set as start view. Open asks first, because switching resets the selection and colours of that model, and a combined tab only offers views of the same dimension as the model it starts with. The start view is what the tab loads next time and is stored per document in `bsh.models.views.v1` ([development.md](development.md#storage-keys)); a model select appears when the tab holds several models.
+- Sheets and views is a Viewer pane next to Models. It is not part of the default arrangement: it starts closed, opens from the Panes menu or the palette, and lists the views of the active model with Favorites first, then 3D views, then sheets; hidden views sit behind **Show hidden (N)**. A row offers Open, Favorite, Hide and Set as start view. Open asks first, because switching resets the selection and colours of that model, and a combined tab only offers views of the same dimension as the model it starts with. The start view is what the tab loads next time and is stored per document in `abh.models.views.v1` ([development.md](development.md#storage-keys)); a model select appears when the tab holds several models.
 - Search elements (Data) is another opt-in viewer follower, placed beside the right edge of the viewer: it opens from the Panes menu, the palette or its own command, never as a companion of a new model.
 
 ## Rename and colour
@@ -90,7 +90,7 @@ The pane header menu has **Rename pane…** and **Color tag…** before the move
 
 - Rename sets a title of up to 48 characters with whitespace collapsed; an empty title, or Reset title in the dialog, restores the registry title.
 - Color tag offers red, orange, yellow, green, blue or purple and shows a dot on the pane's tab; Remove tag clears it.
-- Both are keyed by panel id: `summary` for a plain pane, `chart:1` for a copy, so each instance keeps its own and a reopened copy gets its title back. They survive closing the pane and reload, are personal in `bsh.pane.appearance.v1`, and travel with a saved workspace.
+- Both are keyed by panel id: `summary` for a plain pane, `chart:1` for a copy, so each instance keeps its own and a reopened copy gets its title back. They survive closing the pane and reload, are personal in `abh.pane.appearance.v1`, and travel with a saved workspace.
 
 ## User pane families
 
@@ -98,7 +98,7 @@ Panes with `instances.source: 'user'` and `creatable: true` can be added many ti
 
 - Each copy is a panel `<kind>:<n>`, such as `chart:1`. At most 12 per kind (`MAX_PER_KIND`).
 - Add them from the Panes menu or the palette. This is off when the layout is locked, no model is open, or the layout is stacked.
-- The instance list is saved in `bsh.layout.instances.v1`. Each spec is saved in `bsh.pane.<kind>.<n>.v1`. Closing a pane removes its spec.
+- The instance list is saved in `abh.layout.instances.v1`. Each spec is saved in `abh.pane.<kind>.<n>.v1`. Closing a pane removes its spec.
 
 ## Add a pane
 
@@ -143,7 +143,7 @@ The default layout, menus, persistence and stack read the registry.
 
 ## Persistence
 
-One layout per browser in `localStorage` under `bsh.layout.v2`: `{ version: 2, layout: { dock, collapsed, treeWidth, dismissed, lastViewerArrangement } }`.
+One layout per browser in `localStorage` under `abh.layout.v2`: `{ version: 2, layout: { dock, collapsed, treeWidth, dismissed, lastViewerArrangement } }`.
 
 - `dock` is dockview's `toJSON()`.
 - `collapsed` lists collapsed pane kinds.
@@ -153,7 +153,7 @@ One layout per browser in `localStorage` under `bsh.layout.v2`: `{ version: 2, l
 
 A corrupt record or a dock with no known pane falls back to the default layout. Model tabs are reconciled with the open-models store on restore.
 
-Open tabs are in `sessionStorage` under `bsh.models.open` as `{ models, active }`. Each model holds its context plus optional offsets, spread, a capped `state`, `remember: false` and `pinned: true`. Sign-out clears them with recent and pinned models. Other keys are in [development.md](development.md#storage-keys).
+Open tabs are in `sessionStorage` under `abh.models.open` as `{ models, active }`. Each model holds its context plus optional offsets, spread, a capped `state`, `remember: false` and `pinned: true`. Sign-out clears them with recent and pinned models. Other keys are in [development.md](development.md#storage-keys).
 
 Reset layout (every pane menu and the Layout menu) rebuilds the default arrangement without remounting any pane. Open models stay open.
 
@@ -168,7 +168,7 @@ The Workspaces menu in the top bar switches the whole arrangement. It renders on
 
 A preset is a list of pane placements, so it tolerates whichever models are open. Applying any workspace keeps the open models: model tabs are rebuilt in the new arrangement and the viewers are attached again, never reloaded. A preset does not touch pane titles or colours.
 
-Saved workspaces live in `bsh.workspaces.v1` (`{ version: 1, items }`) and are personal: sign-out clears them like the layout. A workspace stores the full arrangement — `dock`, `collapsed`, `treeWidth`, `dismissed`, `lastViewerArrangement` — plus the pane appearance map (custom titles and colour tags). Applying a saved or imported workspace replaces the titles and colours when the payload carries any; built-in presets and payloads without appearances leave them alone. The payload is read through `parseLayout` and `sanitizeDock`, so a corrupt entry or a newer version reads as no workspaces, and one broken entry is dropped without losing the rest. Names are trimmed to 40 characters, at most 20 workspaces are kept, and saving an existing name updates it.
+Saved workspaces live in `abh.workspaces.v1` (`{ version: 1, items }`) and are personal: sign-out clears them like the layout. A workspace stores the full arrangement — `dock`, `collapsed`, `treeWidth`, `dismissed`, `lastViewerArrangement` — plus the pane appearance map (custom titles and colour tags). Applying a saved or imported workspace replaces the titles and colours when the payload carries any; built-in presets and payloads without appearances leave them alone. The payload is read through `parseLayout` and `sanitizeDock`, so a corrupt entry or a newer version reads as no workspaces, and one broken entry is dropped without losing the rest. Names are trimmed to 40 characters, at most 20 workspaces are kept, and saving an existing name updates it.
 
 Applying a workspace is undoable once: the previous arrangement is snapshotted and the menu offers **Revert layout**. Revert also puts back the titles and colours the workspace replaced. Revert is disabled while the layout is locked; the wider undo history below records the apply as well.
 
@@ -193,8 +193,8 @@ Limits:
 
 The Layout menu, the Workspaces menu and the palette can export and import arrangements. There is no server: a layout travels as JSON or in the URL.
 
-- **Download layout** writes `{ kind: 'bsh.workspace', version: 1, name, layout, appearances }` as a slug of the active workspace name, or `layout.json`. **Copy layout JSON** puts the same text on the clipboard.
-- **Import layout…** accepts pasted JSON, a chosen file or a dropped file. It validates with `parseLayout` and `sanitizeDock`; invalid JSON, a payload that is not a `bsh.workspace`, another version, and an import while the layout is locked are rejected with a message, and the layout is unchanged.
+- **Download layout** writes `{ kind: 'abh.workspace', version: 1, name, layout, appearances }` as a slug of the active workspace name, or `layout.json`. **Copy layout JSON** puts the same text on the clipboard.
+- **Import layout…** accepts pasted JSON, a chosen file or a dropped file. It validates with `parseLayout` and `sanitizeDock`; invalid JSON, a payload that is not a `abh.workspace`, another version, and an import while the layout is locked are rejected with a message, and the layout is unchanged.
 - **Copy share link** builds `<current URL>#layout=<payload>`. The payload is base64url with `deflate-raw` compression when the browser has `CompressionStream` (prefix `z`) and plain base64url otherwise (prefix `j`). A payload longer than 6,000 characters is not made into a link; the JSON is copied instead and the notice says so.
 - The hash is read once at startup, applied like an imported workspace and removed from the URL before it is decoded. Failure and a locked layout therefore drop it with a notice instead of retrying. Later navigation does not re-read it, and a stored layout is replaced only by that one application.
 
@@ -208,7 +208,7 @@ Every drag has a menu path.
 - Panes menu: typing filters, Arrow keys, Home and End move between entries, Enter runs the highlighted one, and Escape closes it and returns focus to the top bar button. Layout and Workspaces menus: Arrow keys, Home and End move, Escape closes.
 - Maximize (also a double click on a tab) fills the dock. Escape restores. It is not saved.
 - Present (Layout menu, palette or Share menu) shows the viewer alone. Arrows and Space step through saved viewpoints and Escape leaves. Present needs an open model (the entries are disabled with a reason otherwise), restores the pane it maximized, and ends when the layout switches between wide and narrow. A Float request waits for its model to attach, per model, and is dropped if that model closes first.
-- Lock layout (`bsh.layout.locked`) turns off dragging, floating and closing. It does not apply to the stacked layout.
+- Lock layout (`abh.layout.locked`) turns off dragging, floating and closing. It does not apply to the stacked layout.
 - Resize mode: arrow keys change size by 16 px (64 px with Shift). Escape, Enter or Tab finish.
 - `F6` and `Shift+F6` move focus between pane groups.
 - In Documents, `/` focuses the filter and typing letters moves focus to the next matching row. Enter opens the focused version and Space picks it. Shift+F10 or the context menu key opens the row menu.
@@ -227,7 +227,7 @@ Below 876 px (`STACKED_QUERY`, `src/web/layout/breakpoint.ts`) the dock is not r
 
 ## Hints
 
-Three one-line notes appear on first use and stay until dismissed: how to move panes (above the dock), the palette at Home, and the Panes menu, whose note also points to the Layout menu and the palette for layout actions. They are stored as personal ids in `bsh.hint.onboarding.v1`, so sign-out clears them. Settings > Defaults, the Help pane and the Help menu's **Show hints again** put them back.
+Three one-line notes appear on first use and stay until dismissed: how to move panes (above the dock), the palette at Home, and the Panes menu, whose note also points to the Layout menu and the palette for layout actions. They are stored as personal ids in `abh.hint.onboarding.v1`, so sign-out clears them. Settings > Defaults, the Help pane and the Help menu's **Show hints again** put them back.
 
 ## Limits
 

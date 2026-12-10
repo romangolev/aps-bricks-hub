@@ -18,13 +18,13 @@
   padding: var(--space-3) var(--space-3) var(--space-2);
 }
 
-.tree-panel > .bsh-quick {
+.tree-panel > .abh-quick {
   flex: none;
   order: 0;
   margin: 0 var(--space-3);
 }
 
-.tree-panel > .bsh-quick[data-open="true"][data-ready] {
+.tree-panel > .abh-quick[data-open="true"][data-ready] {
   overflow: visible;
   transition:
     grid-template-rows 160ms ease,
@@ -34,7 +34,7 @@
   transition-behavior: allow-discrete;
 }
 
-.tree-panel > .bsh-quick[data-open] > .bsh-quick__inner {
+.tree-panel > .abh-quick[data-open] > .abh-quick__inner {
   flex-direction: column;
   align-self: start;
   align-items: stretch;
@@ -43,7 +43,7 @@
   padding-inline-end: calc(var(--hit-target) + var(--space-2));
 }
 
-.tree-panel > .bsh-quick__toggle {
+.tree-panel > .abh-quick__toggle {
   position: absolute;
   top: var(--space-2);
   inset-inline-end: var(--space-3);
@@ -58,7 +58,7 @@
   margin: 0 var(--space-3) var(--space-2);
 }
 
-.tree-panel > .bsh-quick .docs-toolbar {
+.tree-panel > .abh-quick .docs-toolbar {
   margin: 0;
 }
 

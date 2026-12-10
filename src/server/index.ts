@@ -38,7 +38,7 @@ export function createApp(
   }
   app.use(
     cookieSession({
-      name: 'bim-hub-session',
+      name: 'aps-bricks-session',
       keys: [config.sessionSecret],
       maxAge: SESSION_MAX_AGE_MS,
       httpOnly: true,

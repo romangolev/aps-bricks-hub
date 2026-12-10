@@ -21,7 +21,7 @@ COLORS = ("Red", "Orange", "Yellow", "Green", "Blue", "Purple")
 TOLERANCE = 1.0
 
 TAB_BOX = """(title) => {
-    const tab = [...document.querySelectorAll('.bsh-dock .dv-tab')]
+    const tab = [...document.querySelectorAll('.abh-dock .dv-tab')]
         .find((el) => el.querySelector('.dv-default-tab-content')?.textContent.trim().startsWith(title));
     if (!tab) return null;
     const content = tab.querySelector('.dv-default-tab-content');

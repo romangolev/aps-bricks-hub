@@ -68,43 +68,43 @@ Helpers:
 
 ## Storage keys
 
-All browser storage goes through `src/web/storage.ts`. `BSH_KEYS` lists the fixed keys and `BSH_PERSONAL_PREFIXES` the personal families (`bsh.pane.`, `bsh.paint.`). Personal keys are cleared on sign-out. Preference keys stay.
+All browser storage goes through `src/web/storage.ts`. `ABH_KEYS` lists the fixed keys and `ABH_PERSONAL_PREFIXES` the personal families (`abh.pane.`, `abh.paint.`). Personal keys are cleared on sign-out. Preference keys stay.
 
 | Key | Class | Holds |
 |---|---|---|
-| `bsh.layout.v2` | personal | Dock arrangement (see [layout.md](layout.md#persistence)) |
-| `bsh.layout.instances.v1` | personal | Added pane instances |
-| `bsh.models.open` | personal | Open model tabs (`sessionStorage`): the URN and context of each tab, the active one, and per-tab offsets, spread, view state, `remember: false` and `pinned: true` |
-| `bsh.models.session.v1` | personal | Tabs from the last visit (`localStorage`) without view state. Read at start when "Reopen my tabs after the browser restarts" is on; removed when the switch turns off or on sign-out |
-| `bsh.models.owner`, `bsh.models.recent`, `bsh.models.hidden` | personal | Owner id, recent models, hidden models |
-| `bsh.models.tints.v1` | personal | Per-model tint colour and strength, the global tint palette, a palette per model set, and ghost others |
-| `bsh.models.views.v1` | personal | Per-document view preferences: the start view, favorite view ids and hidden view ids. Holds up to 200 documents; the least recently changed is dropped |
-| `bsh.docs.pinned` | personal | Pinned model URNs |
-| `bsh.summary.*`, `bsh.dashboard.*` | personal | View, properties, scope and click action of the main panes. The dashboard view includes its property list |
-| `bsh.pane.<kind>.<n>.v1` | personal | Spec of a chart, summary or properties pane instance. A chart spec includes its property list |
-| `bsh.pane.docs.root.v1` | personal | Documents root: the hub and project the tree starts at |
-| `bsh.pane.appearance.v1` | personal | Pane titles and colour tags, keyed by panel id (`summary`, `chart:1`). Under the `bsh.pane.` prefix |
-| `bsh.pane.colors.v1` | personal | Colors pane: mode, property or rules, top N, overrides and the working rule set |
-| `bsh.pane.search.v1` | personal | Search elements pane: the last text and the attribute names it searches. Under the `bsh.pane.` prefix |
-| `bsh.hint.onboarding.v1` | personal | Onboarding hints dismissed |
-| `bsh.topbar.v1` | preference | Top bar: whether the model breadcrumb shows the full path, the file name only or nothing |
-| `bsh.saved.v1` | personal | Saved items: dashboard presets, export presets, summary presets, report templates, colour rules, selection sets, viewpoints, model sets, document searches |
-| `bsh.workspaces.v1` | personal | Named workspaces: `{ version: 1, items }`, each with a name, a layout and pane appearances |
-| `bsh.commands.recent.v1` | personal | Recent palette commands |
-| `bsh.paint.<hash>` | personal | One paint record per model version: an ordered, bounded list of paint actions and the undo cursor. The hash covers the URN and the model version |
-| `bsh.hint.hubs.dismissed.v1` | personal | No-hubs notice dismissed |
-| `bsh-settings-v1` | preference | App settings, version 4: theme (`system`, `light`, `dark`), density, text size (100, 112, 125), reduced motion, reopen last session, language (`en`, `ru`), units (`metric`, `imperial`), session warning, recents length |
-| `bsh.layout.locked` | preference | Layout lock |
-| `bsh.tree.view` | preference | Tree sort and metadata columns, the open mode, what a click on a file does (`itemOpen`: expand, latest, last opened), whether thumbnails load and whether rows are a list or thumbnails (`thumbnails`, `rows`), whether a filter search covers the loaded folders or the whole project (`searchScope`), and which Home sections show |
-| `bsh.snapshot.v1` | preference | Snapshot and Present options |
-| `bsh.notify.v1` | preference | Toast position, duration and quiet mode |
-| `bsh.charts.v1` | preference | Chart palette, pattern fills and whether the data table starts open |
-| `bsh.share.v1` | preference | Which parts a Share link carries (selection, panes and charts, hidden and isolated). The camera is always included |
-| `bsh.commands.pinned.v1` | preference | Pinned palette commands |
-| `bsh.commands.viewer.keys.v1` | preference | Rebound viewer shortcuts, keyed by command id. Commands missing here use the defaults |
-| `bsh.tool.<id>.v1` | preference | Per-tool settings (`paint`, `excel`, `glb`, `ifc`, `toolbar`, `display`). Excel stores its chosen columns in `properties`, the column format per property in `columnFormats`, the colour toggles, the group-by, the empty label and the confirmation threshold; paint stores the palette, restore-on-open and history depth; toolbar stores the profile and its custom hidden-control list; display stores the light preset and the rendering toggles |
+| `abh.layout.v2` | personal | Dock arrangement (see [layout.md](layout.md#persistence)) |
+| `abh.layout.instances.v1` | personal | Added pane instances |
+| `abh.models.open` | personal | Open model tabs (`sessionStorage`): the URN and context of each tab, the active one, and per-tab offsets, spread, view state, `remember: false` and `pinned: true` |
+| `abh.models.session.v1` | personal | Tabs from the last visit (`localStorage`) without view state. Read at start when "Reopen my tabs after the browser restarts" is on; removed when the switch turns off or on sign-out |
+| `abh.models.owner`, `abh.models.recent`, `abh.models.hidden` | personal | Owner id, recent models, hidden models |
+| `abh.models.tints.v1` | personal | Per-model tint colour and strength, the global tint palette, a palette per model set, and ghost others |
+| `abh.models.views.v1` | personal | Per-document view preferences: the start view, favorite view ids and hidden view ids. Holds up to 200 documents; the least recently changed is dropped |
+| `abh.docs.pinned` | personal | Pinned model URNs |
+| `abh.summary.*`, `abh.dashboard.*` | personal | View, properties, scope and click action of the main panes. The dashboard view includes its property list |
+| `abh.pane.<kind>.<n>.v1` | personal | Spec of a chart, summary or properties pane instance. A chart spec includes its property list |
+| `abh.pane.docs.root.v1` | personal | Documents root: the hub and project the tree starts at |
+| `abh.pane.appearance.v1` | personal | Pane titles and colour tags, keyed by panel id (`summary`, `chart:1`). Under the `abh.pane.` prefix |
+| `abh.pane.colors.v1` | personal | Colors pane: mode, property or rules, top N, overrides and the working rule set |
+| `abh.pane.search.v1` | personal | Search elements pane: the last text and the attribute names it searches. Under the `abh.pane.` prefix |
+| `abh.hint.onboarding.v1` | personal | Onboarding hints dismissed |
+| `abh.topbar.v1` | preference | Top bar: whether the model breadcrumb shows the full path, the file name only or nothing |
+| `abh.saved.v1` | personal | Saved items: dashboard presets, export presets, summary presets, report templates, colour rules, selection sets, viewpoints, model sets, document searches |
+| `abh.workspaces.v1` | personal | Named workspaces: `{ version: 1, items }`, each with a name, a layout and pane appearances |
+| `abh.commands.recent.v1` | personal | Recent palette commands |
+| `abh.paint.<hash>` | personal | One paint record per model version: an ordered, bounded list of paint actions and the undo cursor. The hash covers the URN and the model version |
+| `abh.hint.hubs.dismissed.v1` | personal | No-hubs notice dismissed |
+| `abh-settings-v1` | preference | App settings, version 4: theme (`system`, `light`, `dark`), density, text size (100, 112, 125), reduced motion, reopen last session, language (`en`, `ru`), units (`metric`, `imperial`), session warning, recents length |
+| `abh.layout.locked` | preference | Layout lock |
+| `abh.tree.view` | preference | Tree sort and metadata columns, the open mode, what a click on a file does (`itemOpen`: expand, latest, last opened), whether thumbnails load and whether rows are a list or thumbnails (`thumbnails`, `rows`), whether a filter search covers the loaded folders or the whole project (`searchScope`), and which Home sections show |
+| `abh.snapshot.v1` | preference | Snapshot and Present options |
+| `abh.notify.v1` | preference | Toast position, duration and quiet mode |
+| `abh.charts.v1` | preference | Chart palette, pattern fills and whether the data table starts open |
+| `abh.share.v1` | preference | Which parts a Share link carries (selection, panes and charts, hidden and isolated). The camera is always included |
+| `abh.commands.pinned.v1` | preference | Pinned palette commands |
+| `abh.commands.viewer.keys.v1` | preference | Rebound viewer shortcuts, keyed by command id. Commands missing here use the defaults |
+| `abh.tool.<id>.v1` | preference | Per-tool settings (`paint`, `excel`, `glb`, `ifc`, `toolbar`, `display`). Excel stores its chosen columns in `properties`, the column format per property in `columnFormats`, the colour toggles, the group-by, the empty label and the confirmation threshold; paint stores the palette, restore-on-open and history depth; toolbar stores the profile and its custom hidden-control list; display stores the light preset and the rendering toggles |
 
-To reset the layout, run `localStorage.removeItem('bsh.layout.v2')` or use Reset layout in the Layout menu or Settings > General > Defaults. In mock mode `window.__bshLayout` exposes the layout API for tests and `window.__bshMeasureRows()` returns the current adapter's cached leaf rows for `e2e/measure_rows.py`. Neither exists in production builds.
+To reset the layout, run `localStorage.removeItem('abh.layout.v2')` or use Reset layout in the Layout menu or Settings > General > Defaults. In mock mode `window.__abhLayout` exposes the layout API for tests and `window.__abhMeasureRows()` returns the current adapter's cached leaf rows for `e2e/measure_rows.py`. Neither exists in production builds.
 
 ## CSP
 

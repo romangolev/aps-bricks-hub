@@ -164,7 +164,7 @@ class HarnessServer:
 READY = """mw: () => {
     const viewer = window.viewer;
     const model = viewer && viewer.model;
-    if (!window.__bshViewerReady || !model) return null;
+    if (!window.__abhViewerReady || !model) return null;
     const fragments = model.getFragmentList();
     const count = fragments.getCount();
     let geometry = 0;

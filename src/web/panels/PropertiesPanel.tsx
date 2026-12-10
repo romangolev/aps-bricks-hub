@@ -110,7 +110,7 @@ function PropertyGrid({
         },
         meta: {
           label: t('properties.property'),
-          className: 'bsh-props__key-cell',
+          className: 'abh-props__key-cell',
         },
       },
       {
@@ -119,11 +119,11 @@ function PropertyGrid({
         cell: ({ row }) => {
           const text = valueText(row.original.property.value);
           return (
-            <span className="bsh-props__value-row">
-              <span className="bsh-props__value">{text}</span>
+            <span className="abh-props__value-row">
+              <span className="abh-props__value">{text}</span>
               <button
                 type="button"
-                className="bsh-props__copy"
+                className="abh-props__copy"
                 aria-label={t('properties.copyAria', {
                   name: row.original.property.name,
                 })}
@@ -136,7 +136,7 @@ function PropertyGrid({
         },
         meta: {
           label: t('properties.value'),
-          className: 'bsh-props__value-cell',
+          className: 'abh-props__value-cell',
         },
       },
     ],
@@ -163,7 +163,7 @@ function PropertyGrid({
   const { sized, tableStyle, headStyle, resizeProps } = useColumnResize(table);
   return (
     <Table
-      className="bsh-table bsh-props__table"
+      className="abh-table abh-props__table"
       aria-label={label}
       fixed={sized}
       style={tableStyle}
@@ -302,7 +302,7 @@ export function PropertiesPanel({
   const matches = sections.some((section) => section.groups.length > 0);
 
   return (
-    <Card className="bsh-props" aria-label={shownTitle}>
+    <Card className="abh-props" aria-label={shownTitle}>
       <CardHeader>
         <CardTitle>{shownTitle}</CardTitle>
       </CardHeader>
@@ -315,10 +315,10 @@ export function PropertiesPanel({
         />
       ) : (
         <>
-          <div className="bsh-props__tools">
+          <div className="abh-props__tools">
             {ready.length > 1 && (
               <Select
-                className="bsh-select"
+                className="abh-select"
                 aria-label={t('properties.model')}
                 value={model.id}
                 onValueChange={(value) => scope?.onChange(value)}
@@ -337,7 +337,7 @@ export function PropertiesPanel({
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
             />
-            <span role="status" className="bsh-props__notice">
+            <span role="status" className="abh-props__notice">
               {notice}
             </span>
           </div>
@@ -376,16 +376,16 @@ export function PropertiesPanel({
               compact
             />
           )}
-          <div className="bsh-props__body">
+          <div className="abh-props__body">
             {sections.map(({ element, groups }) =>
               groups.length === 0 ? null : (
-                <div key={element.dbId} className="bsh-props__element">
+                <div key={element.dbId} className="abh-props__element">
                   {elements.length > 1 && (
-                    <h3 className="bsh-props__name">{element.name}</h3>
+                    <h3 className="abh-props__name">{element.name}</h3>
                   )}
                   {groups.map((group) => (
                     <details key={group.category} open>
-                      <summary className="bsh-props__category">
+                      <summary className="abh-props__category">
                         {group.category}
                       </summary>
                       <PropertyGrid
@@ -408,7 +408,7 @@ export function PropertiesPanel({
               ),
             )}
             {ids.length > MAX_SELECTED && (
-              <p className="bsh-muted">
+              <p className="abh-muted">
                 {t('properties.moreSelected', {
                   count: ids.length - MAX_SELECTED,
                 })}

@@ -77,7 +77,7 @@ describe('recents', () => {
   });
 
   it('ignores corrupt storage', () => {
-    window.localStorage.setItem('bsh.commands.recent.v1', '{"x":1}');
+    window.localStorage.setItem('abh.commands.recent.v1', '{"x":1}');
     expect(readRecents()).toEqual([]);
   });
 });

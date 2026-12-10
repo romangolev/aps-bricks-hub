@@ -50,8 +50,8 @@ function renderPath(path = '/model/abc123') {
 }
 
 function handle(): LayoutHandle {
-  const value = (window as unknown as { __bshLayout?: LayoutHandle })
-    .__bshLayout;
+  const value = (window as unknown as { __abhLayout?: LayoutHandle })
+    .__abhLayout;
   if (!value) throw new Error('layout handle missing');
   return value;
 }
@@ -230,7 +230,7 @@ describe('named workspaces', () => {
     await screen.findByLabelText('Mock building model');
     const current = handle().workspaces();
     const older = JSON.stringify({
-      kind: 'bsh.workspace',
+      kind: 'abh.workspace',
       version: 0,
       name: 'Old',
       layout: defaultModel(),

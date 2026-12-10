@@ -8,11 +8,11 @@ import { readViewerSource } from '../../src/web/viewer/viewerSource.js';
 declare global {
   interface Window {
     viewer?: GuiViewer3D;
-    __bshViewerReady?: boolean;
-    __bshStatus?: unknown;
-    __bshExportGlb?: (fileName?: string) => Promise<unknown>;
-    __bshExportIfc?: (fileName?: string) => Promise<unknown>;
-    __bshIfcStatus?: unknown;
+    __abhViewerReady?: boolean;
+    __abhStatus?: unknown;
+    __abhExportGlb?: (fileName?: string) => Promise<unknown>;
+    __abhExportIfc?: (fileName?: string) => Promise<unknown>;
+    __abhIfcStatus?: unknown;
   }
 }
 
@@ -45,9 +45,9 @@ function adapter(): ViewerAdapter {
   } as unknown as ViewerAdapter;
 }
 
-window.__bshExportGlb = async (fileName = 'revit-sample-geometry.glb') => {
+window.__abhExportGlb = async (fileName = 'revit-sample-geometry.glb') => {
   const status = await exportGeometryToGlb(adapter(), { fileName });
-  window.__bshStatus = status;
+  window.__abhStatus = status;
   return status;
 };
 
@@ -55,15 +55,15 @@ const button = document.getElementById('export');
 if (button) {
   button.addEventListener('click', () => {
     button.setAttribute('aria-busy', 'true');
-    void window.__bshExportGlb?.().finally(() => {
+    void window.__abhExportGlb?.().finally(() => {
       button.setAttribute('aria-busy', 'false');
     });
   });
 }
 
-window.__bshExportIfc = async (fileName = 'revit-sample.ifc') => {
+window.__abhExportIfc = async (fileName = 'revit-sample.ifc') => {
   const status = await exportToIfc(adapter(), { fileName });
-  window.__bshIfcStatus = status;
+  window.__abhIfcStatus = status;
   return status;
 };
 
@@ -71,7 +71,7 @@ const ifcButton = document.getElementById('export-ifc');
 if (ifcButton) {
   ifcButton.addEventListener('click', () => {
     ifcButton.setAttribute('aria-busy', 'true');
-    void window.__bshExportIfc?.().finally(() => {
+    void window.__abhExportIfc?.().finally(() => {
       ifcButton.setAttribute('aria-busy', 'false');
     });
   });

@@ -109,7 +109,7 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
         {resolved ? (
           <>
             <RadioGroup
-              className="bsh-kinds"
+              className="abh-kinds"
               aria-label={t('colors.colorBy')}
               name={uid}
               value={rulesMode ? 'rules' : 'property'}
@@ -135,7 +135,7 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
             ) : (
               <>
                 <Select
-                  className="bsh-select"
+                  className="abh-select"
                   aria-label={t('colors.property')}
                   value={settings.spec.property}
                   onValueChange={(next) =>
@@ -151,7 +151,7 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
                   ))}
                 </Select>
                 <Select
-                  className="bsh-select"
+                  className="abh-select"
                   aria-label={t('colors.mode')}
                   value={settings.spec.mode}
                   onValueChange={(next) =>
@@ -180,13 +180,13 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
                       onValueCommitted={(topN) =>
                         update({ spec: { ...settings.spec, topN } })
                       }
-                      className="bsh-number--narrow"
+                      className="abh-number--narrow"
                     />
                   </FieldLabel>
                 ) : null}
               </>
             )}
-            <div className="bsh-presets">
+            <div className="abh-presets">
               <Button onClick={() => setRequested(true)}>
                 {t('colors.colorModel')}
               </Button>

@@ -225,9 +225,9 @@ describe('matchShortcut', () => {
 describe('scopeAllows', () => {
   it('runs dock commands only inside the dock and outside the viewer surface', () => {
     document.body.innerHTML = `
-      <div class="bsh-dock">
+      <div class="abh-dock">
         <button id="tab">Summary</button>
-        <div class="bsh-viewer-pane"><canvas id="canvas" tabindex="0"></canvas></div>
+        <div class="abh-viewer-pane"><canvas id="canvas" tabindex="0"></canvas></div>
         <input id="field" />
       </div>`;
     const by = (id: string) => document.getElementById(id);
@@ -242,10 +242,10 @@ describe('scopeAllows', () => {
 
   it('treats the whole viewer pane body as the viewer, not the dock', () => {
     document.body.innerHTML = `
-      <div class="bsh-dock">
+      <div class="abh-dock">
         <button id="tab">Summary</button>
         <section class="pane-main pane-model" tabindex="-1">
-          <div class="bsh-viewer-pane"><svg id="svg"></svg></div>
+          <div class="abh-viewer-pane"><svg id="svg"></svg></div>
         </section>
       </div>`;
     const by = (id: string) => document.getElementById(id);

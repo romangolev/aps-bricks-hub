@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { BSH_KEYS, forgetPersonal } from '../storage.js';
+import { ABH_KEYS, forgetPersonal } from '../storage.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import { buildToolGroup } from '../test/toolGroup.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
@@ -13,7 +13,7 @@ import { modelKey } from './kernel/modelKey.js';
 import { PAINT_SETTINGS_KEY } from './paint/paintSettings.js';
 import { TOOLBAR_SETTINGS_KEY } from './toolbar/ToolbarProfileTool.js';
 
-const APP = BSH_KEYS.preference.settings;
+const APP = ABH_KEYS.preference.settings;
 const adapter = {} as ViewerAdapter;
 
 beforeEach(() => {
@@ -41,7 +41,7 @@ describe('the default tool registry', () => {
   });
 
   it('keeps tool settings out of the app settings key and the personal keys', () => {
-    const personal = Object.values(BSH_KEYS.personal) as string[];
+    const personal = Object.values(ABH_KEYS.personal) as string[];
     for (const tool of TOOLS.all()) {
       expect(tool.settings.key).not.toBe(APP);
       expect(personal).not.toContain(tool.settings.key);
@@ -70,7 +70,7 @@ describe('the toolbar group', () => {
 
   it('keeps the plain ids without a key', () => {
     const spec = buildToolGroup(adapter);
-    expect(spec.id).toBe('bim-showcase-hub-tools');
+    expect(spec.id).toBe('aps-bricks-hub-tools');
     expect(spec.paint?.id).toBe('paint');
     expect(spec.paint?.reset.id).toBe('paint-reset');
     expect(spec.exports.map((entry) => entry.id)).toEqual([
@@ -94,12 +94,12 @@ describe('the toolbar group', () => {
     const a = ids(modelKey('urn-a'));
     const b = ids(modelKey('urn-b'));
     expect(a.filter((id) => b.includes(id))).toEqual([]);
-    expect(a[0]).toMatch(/^bim-showcase-hub-tools-/);
+    expect(a[0]).toMatch(/^aps-bricks-hub-tools-/);
     expect(
       buildToolGroup(adapter, { suffix: 'a' }).exports.map(
         (entry) => entry.icon,
       ),
-    ).toEqual(['bsh-ico-export', 'bsh-ico-glb', 'bsh-ico-ifc']);
+    ).toEqual(['abh-ico-export', 'abh-ico-glb', 'abh-ico-ifc']);
   });
 
   it.each([

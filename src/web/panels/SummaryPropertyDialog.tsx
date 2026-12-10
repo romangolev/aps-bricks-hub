@@ -145,7 +145,7 @@ function SummaryPropertyDialog({
 
   return (
     <Dialog
-      className="bsh-add-property"
+      className="abh-add-property"
       onClose={onDone}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
@@ -153,7 +153,7 @@ function SummaryPropertyDialog({
         onDone();
       }}
     >
-      <form className="bsh-add-property__form" noValidate onSubmit={submit}>
+      <form className="abh-add-property__form" noValidate onSubmit={submit}>
         <DialogHeader>
           <DialogTitle>
             {editing ? t('summaryProperty.edit') : t('summaryProperty.add')}
@@ -162,7 +162,7 @@ function SummaryPropertyDialog({
             <Icon name="close" size={16} />
           </DialogClose>
         </DialogHeader>
-        <DialogBody className="bsh-add-property__body">
+        <DialogBody className="abh-add-property__body">
           <FieldLabel layout="inline" variant="quiet">
             <span>{t('summaryProperty.search')}</span>
             <Input
@@ -212,7 +212,7 @@ function SummaryPropertyDialog({
             />
           ) : null}
           {catalog.status === 'ready' ? (
-            <p role="status" className="bsh-picker__none">
+            <p role="status" className="abh-picker__none">
               {t('summaryProperty.matches', { count: matches })}
             </p>
           ) : null}
@@ -226,9 +226,9 @@ function SummaryPropertyDialog({
               {t('summaryProperty.use', { name: typed })}
             </Button>
           ) : null}
-          <div className="bsh-picker__groups bsh-add-property__results">
+          <div className="abh-picker__groups abh-add-property__results">
             {groups.map((group) => (
-              <fieldset key={group.category} className="bsh-picker__group">
+              <fieldset key={group.category} className="abh-picker__group">
                 <legend>{group.category}</legend>
                 {group.properties.slice(0, GROUP_CAP).map((info) => (
                   <FieldLabel
@@ -250,7 +250,7 @@ function SummaryPropertyDialog({
                   </FieldLabel>
                 ))}
                 {group.properties.length > GROUP_CAP ? (
-                  <p className="bsh-picker__none">
+                  <p className="abh-picker__none">
                     {t('summaryProperty.more', {
                       count: group.properties.length - GROUP_CAP,
                     })}
@@ -263,7 +263,7 @@ function SummaryPropertyDialog({
             <p className="settings__hint">
               {t('summaryProperty.chosen')} <strong>{property.trim()}</strong>
               {known && !known.has(property.trim()) ? (
-                <span className="bsh-add-property__missing">
+                <span className="abh-add-property__missing">
                   <Icon name="alert" size={12} />
                   <span>{t('summaryProperty.notInModel')}</span>
                 </span>
@@ -271,7 +271,7 @@ function SummaryPropertyDialog({
             </p>
           ) : null}
           <RadioGroup
-            className="bsh-add-property__roles"
+            className="abh-add-property__roles"
             disabled={editing !== undefined}
             name={`${uid}-role`}
             value={role}
@@ -280,7 +280,7 @@ function SummaryPropertyDialog({
             }
           >
             <legend>{t('summaryProperty.showAs')}</legend>
-            <div className="bsh-kinds">
+            <div className="abh-kinds">
               <label className={buttonClasses({})}>
                 <Radio value="rows" />
                 {t('summaryProperty.rows')}
@@ -360,7 +360,7 @@ function SummaryPropertyDialog({
               {problem}
             </p>
           ) : null}
-          <div className="bsh-presets">
+          <div className="abh-presets">
             <Button onClick={onDone}>{t('common.cancel')}</Button>
             <Button
               type="submit"

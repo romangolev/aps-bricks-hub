@@ -38,7 +38,7 @@ function cleanAttributes(raw: unknown): string[] {
 
 export const SEARCH_SPEC: PersistedRecord<SearchSpec> =
   defineRecord<SearchSpec>({
-    key: 'bsh.pane.search.v1',
+    key: 'abh.pane.search.v1',
     initial: { text: '', attributes: [] },
     sanitize: (raw) => {
       const source = (

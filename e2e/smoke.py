@@ -67,14 +67,14 @@ FRAME_STATE_SCRIPT = """mw:() => {
     };
     const full = document.fullscreenElement || document.webkitFullscreenElement || null;
     const active = document.querySelector("[data-active='true']") || document;
-    const viewer = active.querySelector('.bsh-viewer-surface > .adsk-viewing-viewer');
-    const canvas = active.querySelector('.bsh-viewer-surface .canvas-wrap canvas');
+    const viewer = active.querySelector('.abh-viewer-surface > .adsk-viewing-viewer');
+    const canvas = active.querySelector('.abh-viewer-surface .canvas-wrap canvas');
     const toolbar = viewer && viewer.querySelector('.adsk-toolbar');
     return {
         fullscreen: Boolean(full),
         viewerIsFullscreen: Boolean(full && full === viewer),
         frame: rect(full),
-        host: rect(active.querySelector('.bsh-viewer-surface')),
+        host: rect(active.querySelector('.abh-viewer-surface')),
         canvas: rect(canvas),
         toolbar: rect(toolbar),
         window: { width: window.innerWidth, height: window.innerHeight },
@@ -427,7 +427,7 @@ VIEWER_STATE_SCRIPT = """mw:() => {
         canvas: box(canvas),
         kept: active.querySelector('.adsk-viewing-viewer')?.dataset.e2eTag === 'kept',
         loaded: Boolean(model && (typeof model.isLoadDone !== 'function' || model.isLoadDone())),
-        ready: active.querySelector('.bsh-viewer-pane')?.dataset.state === 'ready',
+        ready: active.querySelector('.abh-viewer-pane')?.dataset.state === 'ready',
         floating: Boolean(document.querySelector(".dv-resize-container [data-active='true'] .model-viewer")),
     };
 }"""
@@ -569,7 +569,7 @@ def open_model_for_layout(page, checks, found):
         page.goto(f"{BASE_URL}/model/{found['urn']}", wait_until="domcontentloaded")
     try:
         page.wait_for_selector(".adsk-viewing-viewer", timeout=VIEWER_TIMEOUT_MS)
-        page.locator(".pane-model[data-active='true'] .bsh-viewer-pane[data-state='ready']").first.wait_for(timeout=VIEWER_TIMEOUT_MS)
+        page.locator(".pane-model[data-active='true'] .abh-viewer-pane[data-state='ready']").first.wait_for(timeout=VIEWER_TIMEOUT_MS)
         checks.add("autodesk viewer is mounted", True)
         return True
     except Exception:
@@ -720,7 +720,7 @@ MULTI_STATE_SCRIPT = """mw:() => [...document.querySelectorAll('.pane-model')].m
         label: body.getAttribute('aria-label') || '',
         active: body.dataset.active === 'true',
         live: body.dataset.live === 'true',
-        state: body.querySelector('.bsh-viewer-pane')?.dataset.state || '',
+        state: body.querySelector('.abh-viewer-pane')?.dataset.state || '',
         host: box(body.querySelector('.model-viewer')),
         canvas: box(canvas),
         viewers: body.querySelectorAll('.adsk-viewing-viewer').length,
@@ -728,7 +728,7 @@ MULTI_STATE_SCRIPT = """mw:() => [...document.querySelectorAll('.pane-model')].m
 })"""
 
 SUMMARY_SCRIPT = """() => ({
-    model: (document.querySelector('.bsh-summary__model')?.textContent || '').replace(/^:\\s*/, ''),
+    model: (document.querySelector('.abh-summary__model')?.textContent || '').replace(/^:\\s*/, ''),
     tooltip: document.querySelector('.dv-tab[aria-label="Model summary"] [title]')?.getAttribute('title') || '',
     rows: [...document.querySelectorAll('.pane-summary tbody tr')].map((row) => row.innerText).join('|'),
 })"""
@@ -948,7 +948,7 @@ def check_multi_model(page, checks, revit, notes):
         page.on("request", lambda request: manifests.append(request.url))
         page.reload(wait_until="domcontentloaded")
         views = wait_models(page, lambda vs: any(v["active"] and loaded(v) for v in vs))
-        page.locator(".pane-model[data-active='true'][data-live='true'] .bsh-viewer-pane[data-state='ready']").first.wait_for(timeout=VIEWER_TIMEOUT_MS)
+        page.locator(".pane-model[data-active='true'][data-live='true'] .abh-viewer-pane[data-state='ready']").first.wait_for(timeout=VIEWER_TIMEOUT_MS)
         restored = [label for label in open_tabs if tab_of(page, label).count()]
         checks.add("multi: reload restores the tabs", restored == open_tabs, f"{restored} vs {open_tabs}")
         checks.add("multi: reload loads the active model", any(v["active"] and loaded(v) for v in views) and active_tab_label(page) == active_label, views)
@@ -1082,8 +1082,8 @@ COMBINED_CALL_BUDGET = 120
 NO_GEOMETRY_TEXT = "No viewable geometry"
 
 COMBINED_STATE_SCRIPT = """mw:() => {
-    const host = document.querySelector("[data-active='true'] [data-bsh-viewer]");
-    const viewer = host?.bshViewer;
+    const host = document.querySelector("[data-active='true'] [data-abh-viewer]");
+    const viewer = host?.abhViewer;
     if (!viewer) return null;
     const boxOf = (b) => b ? { min: [b.min.x, b.min.y, b.min.z], max: [b.max.x, b.max.y, b.max.z] } : null;
     const models = viewer.getAllModels().map((model) => ({
@@ -1104,7 +1104,7 @@ COMBINED_STATE_SCRIPT = """mw:() => {
 }"""
 
 COMBINED_SELECT_SCRIPT = """mw:() => new Promise((resolve) => {
-    const viewer = document.querySelector("[data-active='true'] [data-bsh-viewer]")?.bshViewer;
+    const viewer = document.querySelector("[data-active='true'] [data-abh-viewer]")?.abhViewer;
     const models = viewer ? viewer.getAllModels() : [];
     const model = models[models.length - 1];
     if (!model) return resolve(null);
@@ -1195,7 +1195,7 @@ def union_box(boxes):
 
 
 def check_far_apart_live(page, checks, notes, count):
-    warning = page.locator("[data-active='true'] .bsh-viewer-models__far")
+    warning = page.locator("[data-active='true'] .abh-viewer-models__far")
     try:
         warning.wait_for(timeout=VIEWER_TIMEOUT_MS)
     except Exception:
@@ -1269,7 +1269,7 @@ def check_combined(page, context, checks, notes):
     selection = page.evaluate(COMBINED_SELECT_SCRIPT)
     picked = bool(selection) and any(s["modelId"] == selection["modelId"] and selection["leaf"] in s["ids"] for s in selection["selected"])
     checks.add("combined: selecting an object in a later model works", picked, selection)
-    page.evaluate("mw:() => document.querySelector(\"[data-active='true'] [data-bsh-viewer]\")?.bshViewer?.clearSelection()")
+    page.evaluate("mw:() => document.querySelector(\"[data-active='true'] [data-abh-viewer]\")?.abhViewer?.clearSelection()")
 
     show_controls(page, "Summary controls")
     scope = page.get_by_role("combobox", name="Summarize models")
@@ -1290,7 +1290,7 @@ def check_combined(page, context, checks, notes):
     page.screenshot(path=str(OUTPUT_DIR / "combined-01-loaded.png"))
     check_far_apart_live(page, checks, notes, len(good))
 
-    page.locator("[data-active='true'] .bsh-viewer-models__trigger").click()
+    page.locator("[data-active='true'] .abh-viewer-models__trigger").click()
     remove = page.get_by_role("menuitem", name=re.compile(r"^Remove ")).last
     removed_label = remove.inner_text()
     remove.click()

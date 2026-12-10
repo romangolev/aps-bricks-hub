@@ -161,7 +161,7 @@ describe('ViewerPane', () => {
     await waitFor(() => expect(onReady).toHaveBeenCalled());
     unmount();
     expect(destroyed).toEqual(created);
-    expect(document.querySelector('.bsh-mock')).toBeNull();
+    expect(document.querySelector('.abh-mock')).toBeNull();
   });
 
   it('is StrictMode safe and leaves a single live viewer', async () => {
@@ -174,7 +174,7 @@ describe('ViewerPane', () => {
     );
     await waitFor(() => expect(onReady).toHaveBeenCalled());
     await waitFor(() => expect(created.length - destroyed.length).toBe(1));
-    expect(container.querySelectorAll('.bsh-mock')).toHaveLength(1);
+    expect(container.querySelectorAll('.abh-mock')).toHaveLength(1);
   });
 
   it('shows an error state with retry when loading fails', async () => {
@@ -254,7 +254,7 @@ describe('ViewerPane resize wiring', () => {
   it('observes the viewer container, resizes on size and window changes but not on a parent transitionend', async () => {
     const { view, spy } = await mounted();
     const observer = FakeResizeObserver.instances[0];
-    expect(observer?.observed[0]).toHaveClass('bsh-viewer-surface');
+    expect(observer?.observed[0]).toHaveClass('abh-viewer-surface');
     observer?.trigger();
     expect(spy).toHaveBeenCalledTimes(1);
     observer?.trigger();
@@ -393,7 +393,7 @@ describe('ViewerPane export tasks', () => {
   it('reports an Excel export to the task center and keeps no live region in the pane', async () => {
     stubDownload();
     const { view } = await mountedPane();
-    expect(view.container.querySelector('.bsh-viewer-status')).toBeNull();
+    expect(view.container.querySelector('.abh-viewer-status')).toBeNull();
     expect(view.container.querySelector('[role="status"]')).toBeNull();
     fireEvent.click(
       await screen.findByRole('button', { name: 'Export to Excel' }),
@@ -516,14 +516,14 @@ describe('ViewerPane theme propagation', () => {
     const adapter = adapters[0];
     expect(adapter?.setTheme).toHaveBeenCalledWith('dark');
     expect(
-      document.querySelector('.bsh-mock')?.getAttribute('data-viewer-theme'),
+      document.querySelector('.abh-mock')?.getAttribute('data-viewer-theme'),
     ).toBe('dark');
     fireEvent.click(screen.getByRole('button', { name: 'switch theme' }));
     await waitFor(() =>
       expect(adapter?.setTheme).toHaveBeenLastCalledWith('light'),
     );
     expect(
-      document.querySelector('.bsh-mock')?.getAttribute('data-viewer-theme'),
+      document.querySelector('.abh-mock')?.getAttribute('data-viewer-theme'),
     ).toBe('light');
     fireEvent.click(screen.getByRole('button', { name: 'switch theme' }));
     await waitFor(() =>
@@ -676,7 +676,7 @@ describe('ViewerPane tool settings', () => {
       [{ modelId, dbId }],
       [1, 0, 0, 1],
     );
-    const themed = () => document.querySelectorAll('.bsh-mock__el--themed');
+    const themed = () => document.querySelectorAll('.abh-mock__el--themed');
     expect(themed().length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'flip excel' }));
     await waitFor(() =>

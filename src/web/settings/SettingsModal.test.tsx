@@ -107,7 +107,7 @@ describe('SettingsBody', () => {
       target: { value: 'ru' },
     });
     const stored = JSON.parse(
-      window.localStorage.getItem('bsh-settings-v1') ?? '{}',
+      window.localStorage.getItem('abh-settings-v1') ?? '{}',
     );
     expect(stored).toMatchObject({ language: 'ru', units: 'imperial' });
   });
@@ -120,24 +120,24 @@ describe('SettingsBody', () => {
     fireEvent.change(warn, { target: { value: '500' } });
     fireEvent.blur(warn);
     expect(
-      JSON.parse(window.localStorage.getItem('bsh-settings-v1') ?? '{}'),
+      JSON.parse(window.localStorage.getItem('abh-settings-v1') ?? '{}'),
     ).toMatchObject({ sessionWarnMinutes: 120 });
     fireEvent.change(warn, { target: { value: '10.5' } });
     fireEvent.blur(warn);
     expect(
-      JSON.parse(window.localStorage.getItem('bsh-settings-v1') ?? '{}'),
+      JSON.parse(window.localStorage.getItem('abh-settings-v1') ?? '{}'),
     ).toMatchObject({ sessionWarnMinutes: 11 });
     section('Documents');
     const recents = screen.getByLabelText('Recent models to list');
     fireEvent.change(recents, { target: { value: '2.8' } });
     fireEvent.blur(recents);
     expect(
-      JSON.parse(window.localStorage.getItem('bsh-settings-v1') ?? '{}'),
+      JSON.parse(window.localStorage.getItem('abh-settings-v1') ?? '{}'),
     ).toMatchObject({ recentsLength: 3 });
     fireEvent.change(recents, { target: { value: '99' } });
     fireEvent.blur(recents);
     expect(
-      JSON.parse(window.localStorage.getItem('bsh-settings-v1') ?? '{}'),
+      JSON.parse(window.localStorage.getItem('abh-settings-v1') ?? '{}'),
     ).toMatchObject({ recentsLength: 20 });
   });
 
@@ -203,9 +203,9 @@ describe('SettingsBody', () => {
   });
 
   it('shows the storage readout and clears personal data only after a confirm', () => {
-    window.localStorage.setItem('bsh.saved.v1', JSON.stringify([{ id: 'x' }]));
+    window.localStorage.setItem('abh.saved.v1', JSON.stringify([{ id: 'x' }]));
     window.localStorage.setItem(
-      'bsh.tree.view',
+      'abh.tree.view',
       JSON.stringify({ sort: 'name' }),
     );
     renderBody();
@@ -225,8 +225,8 @@ describe('SettingsBody', () => {
     fireEvent.click(
       within(group).getByRole('button', { name: 'Clear all local data' }),
     );
-    expect(window.localStorage.getItem('bsh.saved.v1')).toBeNull();
-    expect(window.localStorage.getItem('bsh.tree.view')).toBe(
+    expect(window.localStorage.getItem('abh.saved.v1')).toBeNull();
+    expect(window.localStorage.getItem('abh.tree.view')).toBe(
       JSON.stringify({ sort: 'name' }),
     );
     expect(screen.getByText(/Cleared 1 key/)).toBeTruthy();
@@ -235,7 +235,7 @@ describe('SettingsBody', () => {
 
   it('resets preferences only when the confirm box says so', () => {
     window.localStorage.setItem(
-      'bsh.tree.view',
+      'abh.tree.view',
       JSON.stringify({ sort: 'name' }),
     );
     renderBody();
@@ -252,7 +252,7 @@ describe('SettingsBody', () => {
     fireEvent.click(
       within(group).getByRole('button', { name: 'Clear all local data' }),
     );
-    expect(window.localStorage.getItem('bsh.tree.view')).toBeNull();
+    expect(window.localStorage.getItem('abh.tree.view')).toBeNull();
     expect(
       screen.getByText(/Preferences are back to their defaults/),
     ).toBeTruthy();
@@ -311,7 +311,7 @@ describe('SettingsBody', () => {
 
   it('switches a tool on and off from the main settings and persists it', () => {
     window.localStorage.setItem(
-      'bsh.tool.paint.v1',
+      'abh.tool.paint.v1',
       JSON.stringify({ enabled: false }),
     );
     renderBody();
@@ -325,10 +325,10 @@ describe('SettingsBody', () => {
     expect(paint).toBeChecked();
     expect(excel).not.toBeChecked();
     expect(
-      JSON.parse(window.localStorage.getItem('bsh.tool.paint.v1') ?? '{}'),
+      JSON.parse(window.localStorage.getItem('abh.tool.paint.v1') ?? '{}'),
     ).toMatchObject({ enabled: true });
     expect(
-      JSON.parse(window.localStorage.getItem('bsh.tool.excel.v1') ?? '{}'),
+      JSON.parse(window.localStorage.getItem('abh.tool.excel.v1') ?? '{}'),
     ).toMatchObject({ enabled: false });
   });
 
@@ -404,7 +404,7 @@ describe('SettingsBody', () => {
 
   it('stops restoring the last session and drops the stored record', () => {
     window.localStorage.setItem(
-      'bsh.models.session.v1',
+      'abh.models.session.v1',
       JSON.stringify({
         models: [{ urn: 'a', context: {} }],
         active: 'a',
@@ -417,9 +417,9 @@ describe('SettingsBody', () => {
     expect(restore).toBeChecked();
     fireEvent.click(restore);
     expect(restore).not.toBeChecked();
-    expect(window.localStorage.getItem('bsh.models.session.v1')).toBeNull();
+    expect(window.localStorage.getItem('abh.models.session.v1')).toBeNull();
     expect(
-      JSON.parse(window.localStorage.getItem('bsh-settings-v1') ?? '{}'),
+      JSON.parse(window.localStorage.getItem('abh-settings-v1') ?? '{}'),
     ).toMatchObject({ restoreSession: false });
   });
 });

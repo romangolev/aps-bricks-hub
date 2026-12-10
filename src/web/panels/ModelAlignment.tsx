@@ -64,7 +64,7 @@ export function ModelAlignment({
     onOffsetsChange(next);
   };
   return (
-    <div className="bsh-models__alignment">
+    <div className="abh-models__alignment">
       <Button
         size="small"
         aria-expanded={open}
@@ -74,7 +74,7 @@ export function ModelAlignment({
         {t('alignment.for', { name: model.name })}
       </Button>
       {open ? (
-        <div id={bodyId} className="bsh-models__alignment-body">
+        <div id={bodyId} className="abh-models__alignment-body">
           <p id={noteId} className="settings__hint">
             {t('alignment.visualOnly')}
           </p>
@@ -98,7 +98,7 @@ export function ModelAlignment({
           </p>
           {anchor ? null : (
             <>
-              <div className="bsh-models__tools">
+              <div className="abh-models__tools">
                 {ALIGNMENT_STEPS.map((meters) => (
                   <ToggleButton
                     size="small"
@@ -111,9 +111,9 @@ export function ModelAlignment({
                   </ToggleButton>
                 ))}
               </div>
-              <div className="bsh-models__tools">
+              <div className="abh-models__tools">
                 {AXES.map(({ axis, name }) => (
-                  <span key={name} className="bsh-models__tools">
+                  <span key={name} className="abh-models__tools">
                     <Button
                       size="small"
                       aria-label={t('alignment.moveNegative', {
@@ -161,7 +161,7 @@ export function ModelAlignment({
                   </span>
                 ))}
               </div>
-              <div className="bsh-models__tools">
+              <div className="abh-models__tools">
                 <Button
                   size="small"
                   aria-describedby={noteId}

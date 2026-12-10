@@ -62,19 +62,19 @@ export function QuickSettings({
     <div
       ref={panelRef}
       id={id}
-      className="bsh-quick"
+      className="abh-quick"
       data-ready={ready || undefined}
       data-open={open}
       inert={!open}
       aria-hidden={!open || undefined}
     >
-      <div className="bsh-quick__inner">{children}</div>
+      <div className="abh-quick__inner">{children}</div>
     </div>
   );
   const toggle = (
     <IconButton
       id={toggleId}
-      className="bsh-quick__toggle"
+      className="abh-quick__toggle"
       label={label}
       aria-expanded={open}
       aria-controls={id}

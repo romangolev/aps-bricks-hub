@@ -181,6 +181,15 @@ describe('workspace store', () => {
 });
 
 describe('workspace JSON', () => {
+  it('still reads a workspace exported under the old kind', () => {
+    const text = serializeWorkspace({
+      name: 'House',
+      layout: model,
+      appearances: {},
+    }).replace('"abh.workspace"', '"bsh.workspace"');
+    expect(parseWorkspace(text)).toHaveProperty('workspace');
+  });
+
   it('round-trips a workspace with its appearances', () => {
     const text = serializeWorkspace({
       name: 'House',
@@ -207,7 +216,7 @@ describe('workspace JSON', () => {
     });
     const old = parseWorkspace(
       JSON.stringify({
-        kind: 'bsh.workspace',
+        kind: 'abh.workspace',
         version: 0,
         name: 'Old',
         layout: model,
@@ -219,7 +228,7 @@ describe('workspace JSON', () => {
   it('rejects a workspace without a readable layout', () => {
     const parsed = parseWorkspace(
       JSON.stringify({
-        kind: 'bsh.workspace',
+        kind: 'abh.workspace',
         version: 1,
         name: 'Broken',
         layout: { dock: { panels: {} } },

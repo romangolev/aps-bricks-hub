@@ -50,7 +50,7 @@ describe('appCommands', () => {
         ?.title;
     expect(title()).toBe('Settings: Shortcuts');
     window.localStorage.setItem(
-      'bsh-settings-v1',
+      'abh-settings-v1',
       JSON.stringify({ language: 'ru' }),
     );
     expect(title()).toMatch(/^Настройки: /);

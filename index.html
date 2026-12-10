@@ -12,7 +12,7 @@
       (() => {
         let stored = null;
         try {
-          const raw = localStorage.getItem("bsh-settings-v1");
+          const raw = localStorage.getItem("abh-settings-v1") ?? localStorage.getItem("bsh-settings-v1");
           const parsed = raw === null ? null : JSON.parse(raw);
           if (parsed && typeof parsed === "object") stored = parsed;
         } catch {

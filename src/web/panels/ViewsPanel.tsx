@@ -67,7 +67,7 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
 
   if (!adapter || !model) {
     return (
-      <Card className="bsh-views" aria-labelledby={titleId}>
+      <Card className="abh-views" aria-labelledby={titleId}>
         <CardHeader>
           <CardTitle id={titleId}>{t('views.title')}</CardTitle>
         </CardHeader>
@@ -118,20 +118,20 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
     const hidden = prefsForModel.hidden.includes(view.id);
     const start = startView === view.id;
     return (
-      <li key={view.id} className="bsh-models__row" data-current={view.current}>
-        <span className="bsh-muted">{view.role === '2d' ? '2D' : '3D'}</span>
-        <span className="bsh-models__main">
-          <span className="bsh-models__name">
-            <span className="bsh-models__label">{view.name}</span>
+      <li key={view.id} className="abh-models__row" data-current={view.current}>
+        <span className="abh-muted">{view.role === '2d' ? '2D' : '3D'}</span>
+        <span className="abh-models__main">
+          <span className="abh-models__name">
+            <span className="abh-models__label">{view.name}</span>
             {view.current ? (
-              <span className="bsh-muted">{t('views.current')}</span>
+              <span className="abh-muted">{t('views.current')}</span>
             ) : null}
             {start ? (
-              <span className="bsh-muted">{t('views.start')}</span>
+              <span className="abh-muted">{t('views.start')}</span>
             ) : null}
           </span>
         </span>
-        <span className="bsh-models__actions">
+        <span className="abh-models__actions">
           <Button
             aria-label={t('views.openAria', { name: view.name })}
             disabled={view.current || hidden}
@@ -183,15 +183,15 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
   ];
 
   return (
-    <Card className="bsh-views" aria-labelledby={titleId}>
+    <Card className="abh-views" aria-labelledby={titleId}>
       <CardHeader>
         <CardTitle id={titleId}>{t('views.title')}</CardTitle>
       </CardHeader>
       {ready.length > 1 ? (
-        <label className="bsh-models__ghost">
+        <label className="abh-models__ghost">
           <span>{t('views.model')}</span>
           <Select
-            className="bsh-select"
+            className="abh-select"
             aria-label={t('views.model')}
             value={model.id}
             onValueChange={(next) => {
@@ -209,8 +209,8 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
         </label>
       ) : null}
       {pending ? (
-        <div className="bsh-models__tools">
-          <p className="bsh-muted" role="alert">
+        <div className="abh-models__tools">
+          <p className="abh-muted" role="alert">
             {t('views.switchConfirm', { name: pending.name })}
           </p>
           <Button onClick={() => void confirm()}>
@@ -220,7 +220,7 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
         </div>
       ) : null}
       {notice ? (
-        <p className="bsh-error" role="status">
+        <p className="abh-error" role="status">
           {notice}
         </p>
       ) : null}
@@ -238,14 +238,14 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
           {sections.map((section) =>
             section.views.length > 0 ? (
               <div key={section.key}>
-                <h3 className="bsh-models__subtitle">{section.title}</h3>
-                <ul className="bsh-models__list">{section.views.map(row)}</ul>
+                <h3 className="abh-models__subtitle">{section.title}</h3>
+                <ul className="abh-models__list">{section.views.map(row)}</ul>
               </div>
             ) : null,
           )}
           {ordered.hidden.length > 0 ? (
             <>
-              <div className="bsh-models__tools">
+              <div className="abh-models__tools">
                 <Button
                   aria-expanded={showHidden}
                   onClick={() => setShowHidden((on) => !on)}
@@ -256,13 +256,13 @@ export function ViewsPanel({ adapter: override }: ViewsPanelProps) {
                 </Button>
               </div>
               {showHidden ? (
-                <ul className="bsh-models__list">{ordered.hidden.map(row)}</ul>
+                <ul className="abh-models__list">{ordered.hidden.map(row)}</ul>
               ) : null}
             </>
           ) : null}
         </>
       )}
-      <p className="bsh-muted">{t('views.footer')}</p>
+      <p className="abh-muted">{t('views.footer')}</p>
     </Card>
   );
 }

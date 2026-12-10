@@ -52,7 +52,7 @@ describe('QuickSettings', () => {
     );
     const toggle = screen.getByRole('button', { name: 'Dashboard controls' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    const panel = toggle.parentElement?.querySelector('.bsh-quick');
+    const panel = toggle.parentElement?.querySelector('.abh-quick');
     expect(panel).toHaveAttribute('inert');
     expect(panel).toHaveAttribute('data-open', 'false');
     fireEvent.click(toggle);

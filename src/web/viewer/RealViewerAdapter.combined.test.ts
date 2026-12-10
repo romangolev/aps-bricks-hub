@@ -620,12 +620,12 @@ describe('federated selection, paint and properties', () => {
 
   it('tags its container so scripts find this viewer', async () => {
     await adapter.loadModels([{ urn: 'a' }]);
-    const tagged = host as HTMLElement & { bshViewer?: unknown };
-    expect(host.dataset.bshViewer).toBe('');
-    expect(tagged.bshViewer).toBe(viewer());
+    const tagged = host as HTMLElement & { abhViewer?: unknown };
+    expect(host.dataset.abhViewer).toBe('');
+    expect(tagged.abhViewer).toBe(viewer());
     adapter.destroy();
-    expect(host.dataset.bshViewer).toBeUndefined();
-    expect(tagged.bshViewer).toBeUndefined();
+    expect(host.dataset.abhViewer).toBeUndefined();
+    expect(tagged.abhViewer).toBeUndefined();
   });
 
   it('returns an error entry when adding to a viewer that cannot load', async () => {

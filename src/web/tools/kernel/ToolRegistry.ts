@@ -10,7 +10,7 @@ import type { ToolContext, ToolSettings, ViewerTool } from './ViewerTool.js';
 export type AnyViewerTool = ViewerTool<ToolSettings>;
 export type ToolSnapshot = Readonly<Record<string, ToolSettings>>;
 
-export const TOOL_GROUP_ID = 'bim-showcase-hub-tools';
+export const TOOL_GROUP_ID = 'aps-bricks-hub-tools';
 export const TOOL_GROUP_TITLE = 'APS Bricks Hub tools';
 
 export class ToolRegistry {

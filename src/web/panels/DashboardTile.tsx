@@ -165,7 +165,7 @@ export function ChartTile({
   const heading = renaming ? (
     <Input
       type="text"
-      className="bsh-chart__rename"
+      className="abh-chart__rename"
       aria-label={t('dashboard.chartName')}
       maxLength={MAX_CHART_NAME}
       defaultValue={title}
@@ -186,7 +186,7 @@ export function ChartTile({
       }}
     />
   ) : (
-    <h3 className="bsh-chart__title" title={title}>
+    <h3 className="abh-chart__title" title={title}>
       {title}
     </h3>
   );
@@ -223,8 +223,8 @@ export function ChartTile({
               text: t('dashboard.noValuesText', { property: spec.property }),
             };
     return (
-      <div className="bsh-tile">
-        <div className="bsh-chart__tools">
+      <div className="abh-tile">
+        <div className="abh-chart__tools">
           {heading}
           <TileMenu items={items} label={title} />
         </div>
@@ -239,7 +239,7 @@ export function ChartTile({
   }
 
   return (
-    <div className="bsh-tile">
+    <div className="abh-tile">
       {spec.chartType === 'table' ? (
         <ChartTable
           chart={chart}
@@ -298,10 +298,10 @@ function TileData({
   const t = useT();
   const numeric = chart.aggregate && chart.aggregate !== 'count';
   return (
-    <details className="bsh-details" open={open}>
+    <details className="abh-details" open={open}>
       <summary>{t('dashboard.dataTable')}</summary>
-      <Table className="bsh-table">
-        <caption className="bsh-sr-only">
+      <Table className="abh-table">
+        <caption className="abh-sr-only">
           {chart.measure
             ? t('dashboard.labelTableMeasure', {
                 aggregate: t(AGGREGATE_KEYS[chart.aggregate ?? 'count']),

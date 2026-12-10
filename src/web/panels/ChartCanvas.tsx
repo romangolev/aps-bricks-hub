@@ -67,7 +67,7 @@ export function valueLabelPlugin(
   colors: { text: string; surface: string },
 ): Plugin {
   return {
-    id: 'bshValueLabels',
+    id: 'abhValueLabels',
     afterDatasetsDraw(instance) {
       const { ctx } = instance;
       ctx.save();
@@ -402,10 +402,10 @@ export function ChartCanvas({
   const hidden = chart.data.length - legend.length;
 
   return (
-    <div className="bsh-chart-frame">
-      <div className="bsh-chart__tools">
+    <div className="abh-chart-frame">
+      <div className="abh-chart__tools">
         {title}
-        <span role="status" className="bsh-summary__notice">
+        <span role="status" className="abh-summary__notice">
           {notice}
         </span>
         <PaneActionsMenu
@@ -435,29 +435,29 @@ export function ChartCanvas({
           ]}
         />
       </div>
-      <div className={`bsh-chart bsh-chart--${kind}`}>
-        <div className="bsh-chart__plot">
+      <div className={`abh-chart abh-chart--${kind}`}>
+        <div className="abh-chart__plot">
           <canvas ref={canvasRef} role="img" aria-label={label} />
         </div>
         {kind === 'doughnut' ? (
           <ul
-            className="bsh-legend"
+            className="abh-legend"
             aria-label={t('chart.legendFor', { name: chart.property })}
           >
             {legend.map((d, index) => (
-              <li key={d.label} className="bsh-legend__item">
+              <li key={d.label} className="abh-legend__item">
                 <span
-                  className="bsh-legend__swatch"
+                  className="abh-legend__swatch"
                   style={{ background: colors[index] ?? 'transparent' }}
                   aria-hidden="true"
                 />
-                <span className="bsh-legend__label" title={d.label}>
+                <span className="abh-legend__label" title={d.label}>
                   {d.label}
                 </span>
               </li>
             ))}
             {hidden > 0 ? (
-              <li className="bsh-legend__item bsh-legend__more">
+              <li className="abh-legend__item abh-legend__more">
                 {t('chart.moreInTable', { count: hidden })}
               </li>
             ) : null}
@@ -506,8 +506,8 @@ export function ChartTable({
   }`;
 
   return (
-    <div className="bsh-chart-frame bsh-chart-frame--table">
-      <div className="bsh-chart__tools">
+    <div className="abh-chart-frame abh-chart-frame--table">
+      <div className="abh-chart__tools">
         {title}
         <PaneActionsMenu
           label={t('chart.optionsFor', { name: label })}
@@ -529,9 +529,9 @@ export function ChartTable({
           ]}
         />
       </div>
-      <div className="bsh-chart-table__wrap">
-        <Table className="bsh-table bsh-chart-table">
-          <caption className="bsh-chart-table__caption">{label}</caption>
+      <div className="abh-chart-table__wrap">
+        <Table className="abh-table abh-chart-table">
+          <caption className="abh-chart-table__caption">{label}</caption>
           <TableHeader>
             <TableRow>
               <TableHead>{chart.property}</TableHead>
@@ -550,16 +550,16 @@ export function ChartTable({
                   {...(active ? { 'data-active': 'true' } : {})}
                 >
                   <TableCell rowHeader>
-                    <span className="bsh-chart-table__label">
+                    <span className="abh-chart-table__label">
                       <span
-                        className="bsh-legend__swatch"
+                        className="abh-legend__swatch"
                         style={{ background: colors[index] ?? 'transparent' }}
                         aria-hidden="true"
                       />
                       {onSelectLabel ? (
                         <button
                           type="button"
-                          className="bsh-chart-table__pick"
+                          className="abh-chart-table__pick"
                           onClick={() => onSelectLabel(datum.label)}
                         >
                           {datum.label}

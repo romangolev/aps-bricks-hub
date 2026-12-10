@@ -4,7 +4,7 @@ import { childrenQueryOptions, sessionQueryOptions } from '../../api/hooks.js';
 import { ROOT_SCOPE } from '../../api/scope.js';
 import { useT } from '../../i18n/i18n.js';
 import { useModalApi } from '../../modal/modalApi.js';
-import { BSH_KEYS, defineRecord } from '../../storage.js';
+import { ABH_KEYS, defineRecord } from '../../storage.js';
 import { Button } from '../../ui/Button.js';
 import { EmptyDescription } from '../../ui/Empty.js';
 import { Icon } from '../icons.js';
@@ -99,7 +99,7 @@ export interface NoHubsHintProps {
 }
 
 const GUIDE_SEEN = defineRecord<boolean>({
-  key: BSH_KEYS.personal.setupGuideSeen,
+  key: ABH_KEYS.personal.setupGuideSeen,
   initial: false,
   sanitize: (parsed) => parsed === true,
 });
@@ -156,7 +156,7 @@ export function NoHubsHint({ onCheckAgain }: NoHubsHintProps) {
   );
 }
 
-export const HINT_DISMISSED_KEY = BSH_KEYS.personal.hubHint;
+export const HINT_DISMISSED_KEY = ABH_KEYS.personal.hubHint;
 
 const DISMISSED = defineRecord<string[]>({
   key: HINT_DISMISSED_KEY,

@@ -1,6 +1,6 @@
 import { isRecord } from '../../shared/guards.js';
 import { translateNow } from '../i18n/i18n.js';
-import { BSH_KEYS, defineRecord } from '../storage.js';
+import { ABH_KEYS, defineRecord } from '../storage.js';
 import type { ViewerAdapter } from './ViewerAdapter.js';
 
 export type SnapshotResolution = '1x' | '2x' | 'custom';
@@ -53,7 +53,7 @@ export function sanitizeSnapshot(raw: unknown): SnapshotSettings {
 }
 
 export const SNAPSHOT = defineRecord<SnapshotSettings>({
-  key: BSH_KEYS.preference.snapshot,
+  key: ABH_KEYS.preference.snapshot,
   initial: SNAPSHOT_DEFAULTS,
   sanitize: sanitizeSnapshot,
 });

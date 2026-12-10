@@ -15,9 +15,9 @@ const entry: Notification = {
 describe('activityFile', () => {
   it('builds a dated JSON export of the entries', () => {
     const file = activityFile([entry], new Date('2026-11-20T10:00:00Z'));
-    expect(file.name).toBe('bsh-activity-2026-11-20.json');
+    expect(file.name).toBe('abh-activity-2026-11-20.json');
     expect(JSON.parse(file.text)).toMatchObject({
-      kind: 'bsh.activity',
+      kind: 'abh.activity',
       version: 1,
       entries: [
         {

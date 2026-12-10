@@ -11,7 +11,7 @@ import { defineRecord } from '../storage.js';
 import './panels.css';
 
 export const HEALTH_KPI_SETTINGS = defineRecord<HealthKpiOptions>({
-  key: 'bsh.pane.dashboard.health.v1',
+  key: 'abh.pane.dashboard.health.v1',
   initial: DEFAULT_HEALTH_KPI_OPTIONS,
   sanitize: sanitizeHealthKpiOptions,
 });
@@ -34,9 +34,9 @@ export function HealthKpis({ tiles, onSelect }: HealthKpisProps) {
   const t = useT();
   if (tiles.length === 0) return null;
   return (
-    <section className="bsh-kpis" aria-label={t('kpi.modelHealth')}>
-      <h3 className="bsh-kpis__title">{t('kpi.modelHealth')}</h3>
-      <ul className="bsh-kpis__list">
+    <section className="abh-kpis" aria-label={t('kpi.modelHealth')}>
+      <h3 className="abh-kpis__title">{t('kpi.modelHealth')}</h3>
+      <ul className="abh-kpis__list">
         {tiles.map((tile) => {
           const elements = tile.id === 'elements';
           const shown = elements
@@ -47,26 +47,26 @@ export function HealthKpis({ tiles, onSelect }: HealthKpisProps) {
             : `${formatCount(tile.value)} · ${tile.text}`;
           const body = (
             <>
-              <span className="bsh-kpi__label">
+              <span className="abh-kpi__label">
                 {tile.tone !== 'neutral' ? (
                   <Icon
                     name={TONE_ICONS[tile.tone]}
                     size={14}
-                    className="bsh-kpi__icon"
+                    className="abh-kpi__icon"
                   />
                 ) : null}
                 {tile.label}
               </span>
-              <span className="bsh-kpi__value">{shown}</span>
-              <span className="bsh-kpi__detail">{detail}</span>
+              <span className="abh-kpi__value">{shown}</span>
+              <span className="abh-kpi__detail">{detail}</span>
             </>
           );
           return (
-            <li key={tile.id} className="bsh-kpis__item">
+            <li key={tile.id} className="abh-kpis__item">
               {tile.offenders.length > 0 ? (
                 <button
                   type="button"
-                  className="bsh-kpi"
+                  className="abh-kpi"
                   data-tone={tile.tone}
                   aria-label={`${tile.label}: ${shown}. ${detail}`}
                   onClick={() => onSelect(tile)}
@@ -74,7 +74,7 @@ export function HealthKpis({ tiles, onSelect }: HealthKpisProps) {
                   {body}
                 </button>
               ) : (
-                <div className="bsh-kpi" data-tone={tile.tone}>
+                <div className="abh-kpi" data-tone={tile.tone}>
                   {body}
                 </div>
               )}

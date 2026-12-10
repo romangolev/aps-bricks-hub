@@ -29,7 +29,7 @@ import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { promptPresetName } from './PresetNamePrompt.js';
 import { usePropertyCatalog } from './usePropertyCatalog.js';
 
-export const SUMMARY_PRESET_EXPORT_FILE = 'bsh-summary-presets.json';
+export const SUMMARY_PRESET_EXPORT_FILE = 'abh-summary-presets.json';
 
 const NO_GAPS = (): string[] => [];
 
@@ -185,13 +185,13 @@ export function SummaryPresetMenu({
     <Menu
       label={t('summaryPreset.menu')}
       triggerVariant="button"
-      triggerClassName="bsh-presets-trigger"
+      triggerClassName="abh-presets-trigger"
       align="start"
       trigger={
         <>
           <Icon name="layers" size={13} />
           <span>{t('summaryPreset.presets')}</span>
-          <span className="bsh-presets-trigger__value" title={label}>
+          <span className="abh-presets-trigger__value" title={label}>
             {label}
           </span>
           <Icon name="chevron" size={11} />

@@ -67,7 +67,7 @@ describe('SummaryTable flat layout', () => {
   it('renders Property, Value and Count when no view is given', () => {
     const { container } = render(<SummaryTable entries={entries} />);
     expect(container.querySelectorAll('table')).toHaveLength(1);
-    expect(container.querySelector('.bsh-table-block')).toBeNull();
+    expect(container.querySelector('.abh-table-block')).toBeNull();
     expect(screen.queryByRole('heading')).toBeNull();
     expect(headers(container)).toEqual(['Property', 'Value', 'Count']);
   });
@@ -124,14 +124,14 @@ describe('SummaryTable flat layout', () => {
       />,
     );
     expect(screen.getByRole('columnheader', { name: 'Count' })).toHaveClass(
-      'bsh-col-count',
+      'abh-col-count',
     );
     expect(
       screen.getByRole('columnheader', { name: 'Sum of Area' }),
-    ).not.toHaveClass('bsh-col-count');
+    ).not.toHaveClass('abh-col-count');
     const body = screen.getAllByRole('row')[1];
-    expect(body?.children[1]).toHaveClass('bsh-col-count');
-    expect(body?.children[2]).not.toHaveClass('bsh-col-count');
+    expect(body?.children[1]).toHaveClass('abh-col-count');
+    expect(body?.children[2]).not.toHaveClass('abh-col-count');
   });
 });
 
@@ -152,7 +152,7 @@ describe('SummaryTable grouped layout', () => {
     expect(
       within(table).getByRole('rowheader', { name: 'Walls' }),
     ).toHaveAttribute('scope', 'row');
-    const bars = container.querySelectorAll('.bsh-count-bar');
+    const bars = container.querySelectorAll('.abh-count-bar');
     expect(bars[0]).toHaveAttribute('aria-hidden', 'true');
     expect(bars[0]).toHaveStyle({ width: '100%' });
     expect(bars[1]).toHaveStyle({ width: '100%' });
@@ -169,7 +169,7 @@ describe('SummaryTable grouped layout', () => {
     expect(
       screen.getByRole('heading', { name: 'Element categories' }),
     ).toHaveAttribute('title', 'Element categories');
-    const clamp = container.querySelector('.bsh-clamp[title="Walls"]');
+    const clamp = container.querySelector('.abh-clamp[title="Walls"]');
     expect(clamp).not.toBeNull();
   });
 
@@ -350,7 +350,7 @@ describe('SummaryTable pivot layout', () => {
         view={view({ layout: 'pivot', groupBy: [] })}
       />,
     );
-    expect(container.querySelector('.bsh-table--pivot')).toBeNull();
+    expect(container.querySelector('.abh-table--pivot')).toBeNull();
     expect(container.querySelectorAll('table')).toHaveLength(1);
   });
 });

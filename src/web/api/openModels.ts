@@ -4,7 +4,7 @@ import {
   type Vec3,
 } from '../../shared/combined.js';
 import {
-  BSH_KEYS,
+  ABH_KEYS,
   defineRecord,
   forgetPersonal,
   type PersistedRecord,
@@ -23,9 +23,9 @@ import {
 } from './modelContext.js';
 import { hasModelContext, recallModel } from './modelStore.js';
 
-export const OPEN_MODELS_KEY = BSH_KEYS.personal.openModels;
-export const LAST_SESSION_KEY = BSH_KEYS.personal.lastSession;
-export const MODEL_OWNER_KEY = BSH_KEYS.personal.modelOwner;
+export const OPEN_MODELS_KEY = ABH_KEYS.personal.openModels;
+export const LAST_SESSION_KEY = ABH_KEYS.personal.lastSession;
+export const MODEL_OWNER_KEY = ABH_KEYS.personal.modelOwner;
 export const MAX_CLOSED_TABS = 10;
 
 export type OpenModelsPersist = Pick<

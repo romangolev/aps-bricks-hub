@@ -22,7 +22,7 @@
   box-shadow: var(--shadow-inset);
 }
 
-.model-viewer .bsh-viewer-pane {
+.model-viewer .abh-viewer-pane {
   position: absolute;
   inset: 0;
   height: auto;
@@ -97,20 +97,20 @@
   outline-offset: calc(var(--ring-width) * -1);
 }
 
-.stack .bsh-mock__button {
+.stack .abh-mock__button {
   width: var(--hit-target);
   height: var(--hit-target);
 }
 
-.stack .bsh-viewer-models__trigger {
+.stack .abh-viewer-models__trigger {
   min-height: var(--hit-target);
 }
 
-.stack .bsh-chart__tools {
+.stack .abh-chart__tools {
   height: auto;
 }
 
-.stack .bsh-chart__tools [data-slot="icon-button"] {
+.stack .abh-chart__tools [data-slot="icon-button"] {
   width: var(--hit-target);
   height: var(--hit-target);
 }
@@ -141,7 +141,7 @@
   height: max(360px, 62vh);
 }
 
-.stack .bsh-table-wrap {
+.stack .abh-table-wrap {
   flex: none;
   overflow: visible;
 }

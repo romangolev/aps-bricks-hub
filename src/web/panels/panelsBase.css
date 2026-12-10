@@ -1,19 +1,19 @@
-.bsh-muted {
+.abh-muted {
   margin: 0;
   color: var(--color-ash);
 }
 
-.bsh-error {
+.abh-error {
   margin: 0;
   color: var(--color-coral);
 }
 
-.bsh-select {
+.abh-select {
   max-width: 15rem;
   text-overflow: ellipsis;
 }
 
-.bsh-paint__swatch {
+.abh-paint__swatch {
   display: block;
   width: 1rem;
   height: 1rem;
@@ -21,33 +21,33 @@
   box-shadow: inset 0 0 0 0.5px var(--color-swatch-ring);
 }
 
-.bsh-paint__chip {
+.abh-paint__chip {
   flex: none;
 }
 
-.bsh-paint__reset {
+.abh-paint__reset {
   flex: none;
   color: var(--color-fog);
 }
 
-.bsh-paint__reset:hover:not(:disabled):not([aria-disabled="true"]) {
+.abh-paint__reset:hover:not(:disabled):not([aria-disabled="true"]) {
   color: var(--color-snow);
 }
 
-.bsh-table-wrap {
+.abh-table-wrap {
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
 
-.bsh-table {
+.abh-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: var(--text-13);
 }
 
-.bsh-table th {
+.abh-table th {
   position: sticky;
   top: 0;
   z-index: var(--z-raised);
@@ -60,13 +60,13 @@
   border-bottom: var(--border-hairline);
 }
 
-.bsh-table td {
+.abh-table td {
   padding: var(--row-padding);
   color: var(--color-chalk);
   border-bottom: 0.5px solid var(--color-hairline-faint);
 }
 
-.bsh-clamp {
+.abh-clamp {
   display: -webkit-box;
   overflow: hidden;
   overflow-wrap: anywhere;
@@ -76,27 +76,27 @@
   white-space: normal;
 }
 
-.bsh-table--summary td,
-.bsh-table--summary th {
+.abh-table--summary td,
+.abh-table--summary th {
   vertical-align: top;
 }
 
-.bsh-table--summary .bsh-col-property {
+.abh-table--summary .abh-col-property {
   width: 1%;
 }
 
-.bsh-table--summary .bsh-col-property .bsh-clamp {
+.abh-table--summary .abh-col-property .abh-clamp {
   display: block;
   overflow-wrap: normal;
   white-space: nowrap;
 }
 
-.bsh-table--summary .bsh-col-value {
+.abh-table--summary .abh-col-value {
   width: auto;
 }
 
-.bsh-table .bsh-num,
-.bsh-table [data-numeric] {
+.abh-table .abh-num,
+.abh-table [data-numeric] {
   width: 1%;
   min-width: 9ch;
   text-align: end;
@@ -104,19 +104,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-.bsh-table .bsh-num .bsh-clamp {
+.abh-table .abh-num .abh-clamp {
   display: block;
   overflow: visible;
   white-space: nowrap;
 }
 
-.bsh-table[data-fixed] .bsh-num,
-.bsh-table[data-fixed] [data-numeric] {
+.abh-table[data-fixed] .abh-num,
+.abh-table[data-fixed] [data-numeric] {
   min-width: 0;
 }
 
-.bsh-table[data-fixed] .bsh-num .bsh-clamp,
-.bsh-table[data-fixed] .bsh-col-property .bsh-clamp {
+.abh-table[data-fixed] .abh-num .abh-clamp,
+.abh-table[data-fixed] .abh-col-property .abh-clamp {
   overflow: hidden;
   text-overflow: ellipsis;
 }

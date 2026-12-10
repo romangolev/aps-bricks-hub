@@ -17,7 +17,7 @@ import {
 import { sanitizePropertyNames } from '../extensions/propertyNames.js';
 import { PANE_SETTINGS } from '../settings/paneSettings.js';
 import {
-  BSH_PREFIXES,
+  ABH_PREFIXES,
   defineRecordFamily,
   getStorageAdapter,
   type PersistedRecord,
@@ -41,7 +41,7 @@ const DEFAULT_SUMMARY_SPEC: SummarySpec = {
   action: 'select',
 };
 
-const INSTANCE_PREFIX = BSH_PREFIXES.pane;
+const INSTANCE_PREFIX = ABH_PREFIXES.pane;
 
 export function instanceSettingKey(id: PanelId): string {
   return `${INSTANCE_PREFIX}${id.replace(':', '.')}.v1`;

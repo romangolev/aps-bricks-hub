@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { BSH_KEYS, defineRecord, FORGET_EVENT } from '../storage.js';
+import { ABH_KEYS, defineRecord, FORGET_EVENT } from '../storage.js';
 import type { ModelInfo } from './modelSet.js';
 import type { ViewerAdapter } from './ViewerAdapter.js';
 
-export const MODEL_VISIBILITY_KEY = BSH_KEYS.personal.hiddenModels;
+export const MODEL_VISIBILITY_KEY = ABH_KEYS.personal.hiddenModels;
 export const MAX_HIDDEN_URNS = 200;
 
 export const HIDDEN_MODELS = defineRecord<string[]>({
