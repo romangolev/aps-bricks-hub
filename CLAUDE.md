@@ -7,7 +7,7 @@ bim-showcase-hub is a React single-page client and a thin Express server for bro
 ## Commands
 
 - Node 24, npm. `npm run dev:mock` runs everything without credentials (Express on `:3000`, Vite on `:5173`, which is hard-coded). `npm run dev` uses real APS and needs `.env` (copy `.env.example`); the server must stay on `:3000` because the APS callback is registered there.
-- `npm run typecheck`, `npm run lint` (Biome), `npm run format`, `npm test` (Vitest), `npm run build`. CI runs `npx biome check src`, `typecheck` and `test` on pushes to `main` and `dev` and on PRs.
+- `npm run typecheck`, `npm run lint` (Biome), `npm run format`, `npm test` (Vitest), `npm run build`. CI runs `npx biome check src`, `typecheck` and `test` on pushes to `main` and on PRs.
 - One test file: `npx vitest run src/web/viewer/modelSet.test.ts`. One test by name: `npx vitest run -t "part of the name"`. One project: `--project server` (Node, `src/server` and `src/shared`) or `--project web` (jsdom, `src/web`).
 - Biome style is two spaces and single quotes. Source imports use `.js` extensions. Biome's parser is the only check that catches an unbalanced CSS brace: the build and the tests pass with one.
 - In a git worktree, copy `node_modules` with `cp -Rc` instead of symlinking it: a symlink breaks Vite's font allow list.
