@@ -51,7 +51,13 @@ export function TopBar({
         ) : null}
         <a className="brand" href="/">
           <span className="brand__mark">
-            <Icon name="model" size={16} />
+            <img
+              src="/brand/logo-64.png"
+              srcSet="/brand/logo-64.png 1x, /brand/logo-128.png 2x"
+              alt=""
+              width={22}
+              height={22}
+            />
           </span>
           <span className="brand__name">
             APS Bricks<span className="brand__suffix"> Hub</span>
