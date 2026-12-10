@@ -54,7 +54,7 @@ export function TopBar({
             <Icon name="model" size={16} />
           </span>
           <span className="brand__name">
-            BIM Showcase<span className="brand__suffix"> Hub</span>
+            APS Bricks<span className="brand__suffix"> Hub</span>
           </span>
         </a>
         {context}

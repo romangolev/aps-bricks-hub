@@ -203,7 +203,7 @@ describe('workspace JSON', () => {
       error: 'This is not valid JSON.',
     });
     expect(parseWorkspace('{"version":1}')).toEqual({
-      error: 'This is not a BIM Showcase Hub workspace.',
+      error: 'This is not a APS Bricks Hub workspace.',
     });
     const old = parseWorkspace(
       JSON.stringify({

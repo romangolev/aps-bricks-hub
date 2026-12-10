@@ -1156,7 +1156,7 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'workspace.preset.coordination.description':
     'Просмотрщик, список моделей и сводка; документы и диаграммы скрыты.',
   'workspace.error.invalidJson': 'Это недопустимый JSON.',
-  'workspace.error.notWorkspace': 'Это не рабочая область BIM Showcase Hub.',
+  'workspace.error.notWorkspace': 'Это не рабочая область APS Bricks Hub.',
   'workspace.error.version':
     'Это рабочая область версии {found}; приложение читает версию {expected}.',
   'workspace.error.noLayout':

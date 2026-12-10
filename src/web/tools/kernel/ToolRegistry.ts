@@ -11,7 +11,7 @@ export type AnyViewerTool = ViewerTool<ToolSettings>;
 export type ToolSnapshot = Readonly<Record<string, ToolSettings>>;
 
 export const TOOL_GROUP_ID = 'bim-showcase-hub-tools';
-export const TOOL_GROUP_TITLE = 'BIM Showcase Hub tools';
+export const TOOL_GROUP_TITLE = 'APS Bricks Hub tools';
 
 export class ToolRegistry {
   private readonly tools: AnyViewerTool[] = [];

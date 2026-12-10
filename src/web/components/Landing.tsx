@@ -18,7 +18,7 @@ import { StateBlock } from './StateBlock.js';
 import { TreeRowView } from './tree/TreeRowView.js';
 
 const APS_URL = 'https://aps.autodesk.com';
-const REPO_URL = 'https://github.com/romangolev/bim-showcase-hub';
+const REPO_URL = 'https://github.com/romangolev/aps-bricks-hub';
 
 const SAMPLE_ENTRIES: SummaryEntry[] = [
   { property: 'Category', value: 'Walls', count: 412 },
@@ -381,7 +381,7 @@ export function Landing() {
       <footer className="landing-footer">
         <div className="landing-footer__inner">
           <div className="landing-footer__about">
-            <p className="landing-footer__name">BIM Showcase Hub</p>
+            <p className="landing-footer__name">APS Bricks Hub</p>
             <p className="landing-footer__copy">{t('landing.footerCopy')}</p>
           </div>
           <nav

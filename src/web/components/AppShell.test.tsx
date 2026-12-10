@@ -370,7 +370,7 @@ describe('unknown routes', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
     ).toBeInTheDocument();
-    expect(document.title).toBe('Not found · BIM Showcase Hub');
+    expect(document.title).toBe('Not found · APS Bricks Hub');
     expect(screen.getByRole('main')).toContainElement(
       screen.getByRole('heading', { name: 'Page not found' }),
     );

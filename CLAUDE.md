@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-bim-showcase-hub is a React single-page client and a thin Express server for browsing Autodesk Platform Services (APS) hubs, opening models in the Autodesk Viewer, and reading their properties as a summary, charts and exports (Excel, CSV, JSON, GLB, IFC).
+aps-bricks-hub is a React single-page client and a thin Express server for browsing Autodesk Platform Services (APS) hubs, opening models in the Autodesk Viewer, and reading their properties as a summary, charts and exports (Excel, CSV, JSON, GLB, IFC).
 
 ## Commands
 

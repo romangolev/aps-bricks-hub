@@ -9,7 +9,7 @@ import type {
 } from './types.js';
 
 const CHUNK_LINES = 4000;
-const GENERATOR = 'BIM Showcase Hub';
+const GENERATOR = 'APS Bricks Hub';
 
 class Out {
   private lines: string[] = [];

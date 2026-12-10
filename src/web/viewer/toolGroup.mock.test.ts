@@ -37,7 +37,7 @@ describe('mock toolbar tool group', () => {
     adapter.registerToolGroup(buildToolGroup(adapter));
     const group = host.querySelector('[role="toolbar"] [role="group"]');
     expect(group).not.toBeNull();
-    expect(group?.getAttribute('aria-label')).toBe('BIM Showcase Hub tools');
+    expect(group?.getAttribute('aria-label')).toBe('APS Bricks Hub tools');
     const trigger = button('paint');
     expect(trigger).toHaveAttribute('aria-haspopup', 'true');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');

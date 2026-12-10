@@ -262,7 +262,7 @@ export function buildGlb(
   const json = {
     asset: {
       version: '2.0',
-      generator: options.generator ?? 'BIM Showcase Hub',
+      generator: options.generator ?? 'APS Bricks Hub',
     },
     scene: 0,
     scenes: [{ nodes: nodes.map((_, index) => index) }],

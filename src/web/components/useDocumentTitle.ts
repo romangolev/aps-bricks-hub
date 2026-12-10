@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export const PRODUCT_NAME = 'BIM Showcase Hub';
+export const PRODUCT_NAME = 'APS Bricks Hub';
 
 export function useDocumentTitle(title: string | null) {
   useEffect(() => {

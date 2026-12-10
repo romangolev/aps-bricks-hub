@@ -157,7 +157,7 @@ export const COLUMN_FORMAT_LABELS = lazyLabels<ColumnFormat>({
   measure: 'export.columnFormat.measure',
 });
 
-export const EXPORTER_NAME = 'BIM Showcase Hub';
+export const EXPORTER_NAME = 'APS Bricks Hub';
 
 export const FORMAT_LABELS = lazyLabels<ExportFormat>({
   xlsx: 'export.format.xlsx',

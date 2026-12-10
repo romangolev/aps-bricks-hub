@@ -1137,7 +1137,7 @@ export const DE: Partial<Record<CatalogKey, string>> = {
     'Viewer, Modellliste und Zusammenfassung; Dokumente und Diagramme ausgeblendet.',
   'workspace.error.invalidJson': 'Das ist kein gültiges JSON.',
   'workspace.error.notWorkspace':
-    'Das ist kein BIM Showcase Hub-Arbeitsbereich.',
+    'Das ist kein APS Bricks Hub-Arbeitsbereich.',
   'workspace.error.version':
     'Dieser Arbeitsbereich hat Version {found}; die App liest Version {expected}.',
   'workspace.error.noLayout': 'Dieser Arbeitsbereich hat kein gültiges Layout.',

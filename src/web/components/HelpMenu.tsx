@@ -4,7 +4,7 @@ import { Icon } from './icons.js';
 import { Menu, type MenuEntry } from './Menu.js';
 
 export const DOCS_URL =
-  'https://github.com/romangolev/bim-showcase-hub/tree/main/docs';
+  'https://github.com/romangolev/aps-bricks-hub/tree/main/docs';
 
 export function HelpMenu({ extra = () => [] }: { extra?: () => MenuEntry[] }) {
   const modal = useModal();

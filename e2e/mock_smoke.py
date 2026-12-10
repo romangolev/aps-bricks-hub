@@ -32,7 +32,7 @@ from common import (
 )
 
 MOCK_USER_NAME = "Alex Rivera"
-APP_NAME = "BIM Showcase Hub"
+APP_NAME = "APS Bricks Hub"
 MOCK_VIEWER_LABEL = "Mock building model"
 
 

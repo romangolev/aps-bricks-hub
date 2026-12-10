@@ -185,7 +185,7 @@ Paint swatches keep their fixed data colors in both themes. The mock viewer fill
 
 ## Adaptations for this app
 
-The source describes a marketing site. For the BIM Showcase Hub application:
+The source describes a marketing site. For the APS Bricks Hub application:
 
 - The project tree is the Documents pane, docked left by default and styled as a graphite card, in place of "no sidebar".
 - The landing view uses the two-column hero, with the app shell below it after sign-in.
