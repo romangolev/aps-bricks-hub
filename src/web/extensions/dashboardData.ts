@@ -2,7 +2,11 @@ import type { PropertyRow } from '../../shared/types.js';
 import { lazyLabels } from '../i18n/lazyLabels.js';
 import type { ModelDbId } from '../viewer/modelSet.js';
 import { type ParsedMeasure, parseMeasure } from './measureParse.js';
-import { EMPTY_VALUE_LABEL, formatValue } from './modelSummary.js';
+import {
+  EMPTY_VALUE_LABEL,
+  formatValue,
+  hasExactProperties,
+} from './modelSummary.js';
 import { PAINT_PALETTES } from './paintBrushes.js';
 
 export const DEFAULT_DASHBOARD_PROPERTIES: readonly string[] = [
@@ -11,6 +15,13 @@ export const DEFAULT_DASHBOARD_PROPERTIES: readonly string[] = [
   'Assembly Code',
   'Classification Code',
   'Name',
+];
+
+export const IFC_DASHBOARD_PROPERTIES: readonly string[] = [
+  'IfcClass',
+  'IfcSpatialContainer',
+  'Material',
+  'ObjectType',
 ];
 
 export { type ParsedMeasure, parseMeasure };
@@ -361,6 +372,66 @@ export function availableProperties(
       return label !== EMPTY_VALUE_LABEL;
     }),
   );
+}
+
+const DEFAULT_CHART_PROPERTY = DEFAULT_DASHBOARD_PROPERTIES[0] ?? 'Category';
+
+export function isDefaultDashboardProperties(
+  properties: readonly string[],
+): boolean {
+  return hasExactProperties(properties, DEFAULT_DASHBOARD_PROPERTIES);
+}
+
+export function isDefaultDashboardCharts(
+  charts: readonly { property: string }[],
+): boolean {
+  return (
+    charts.length > 0 &&
+    charts.every((chart) => chart.property === DEFAULT_CHART_PROPERTY)
+  );
+}
+
+export function dashboardCandidates(properties: readonly string[]): string[] {
+  return [
+    ...new Set([
+      ...properties.filter((name) => name !== 'Name'),
+      ...IFC_DASHBOARD_PROPERTIES,
+      ...properties,
+    ]),
+  ];
+}
+
+export function resolveChartProperties(
+  rows: readonly PropertyRow[],
+  charts: readonly { property: string }[],
+  candidates: readonly string[] = DEFAULT_DASHBOARD_PROPERTIES,
+): (string | null)[] {
+  const present = charts.map(
+    (chart) => availableProperties(rows, [chart.property]).length > 0,
+  );
+  if (present.some(Boolean)) {
+    return charts.map((chart, index) =>
+      present[index] ? chart.property : null,
+    );
+  }
+  if (
+    !isDefaultDashboardProperties(candidates) ||
+    !isDefaultDashboardCharts(charts) ||
+    availableProperties(rows, ['IfcClass']).length === 0
+  ) {
+    return charts.map(() => null);
+  }
+  const fallbackPool = availableProperties(
+    rows,
+    dashboardCandidates(candidates),
+  );
+  const used = new Set<string>();
+  return charts.map(() => {
+    const picked =
+      fallbackPool.find((name) => !used.has(name)) ?? fallbackPool[0] ?? null;
+    if (picked) used.add(picked);
+    return picked;
+  });
 }
 
 export interface ChartTheme {
