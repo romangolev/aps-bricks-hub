@@ -9,9 +9,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ModalProvider } from '../modal/index.js';
 import { isHintDismissed } from '../onboarding/hints.js';
 import { installMemoryStorage } from '../test/mockApi.js';
+import { layoutCommands } from './layoutCommandList.js';
 import { type LayoutApi, LayoutContext } from './layoutContext.js';
-import { PanesMenu } from './PanesMenu.js';
+import { LayoutMenu, PanesMenu } from './PanesMenu.js';
 import type { PaneId } from './paneRegistry.js';
+
+const LAYOUT_ACTIONS = {
+  'layout.workspace.save': 'Save workspace as…',
+  'layout.workspace.import': 'Import layout…',
+  'layout.workspace.download': 'Download layout',
+  'layout.workspace.copy': 'Copy layout JSON',
+  'layout.workspace.link': 'Copy layout link',
+  'layout.workspace.revert': 'Revert layout',
+  'layout.present': 'Present',
+  'layout.lock': 'Lock layout',
+  'layout.reset': 'Reset layout',
+};
 
 function fakeLayout(over: Partial<LayoutApi> = {}): LayoutApi {
   const open = new Set<PaneId>(['summary', 'dashboard', 'models']);
@@ -51,6 +64,7 @@ function renderMenu(over: Partial<LayoutApi> = {}) {
     <ModalProvider definitions={[]}>
       <LayoutContext.Provider value={layout}>
         <PanesMenu />
+        <LayoutMenu />
       </LayoutContext.Provider>
     </ModalProvider>,
   );
@@ -60,6 +74,15 @@ function renderMenu(over: Partial<LayoutApi> = {}) {
 function openMenu() {
   fireEvent.click(screen.getByRole('button', { name: 'Panes' }));
   return screen.getByRole('dialog', { name: 'Panes' });
+}
+
+function openLayoutMenu() {
+  fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
+  return screen.getByRole('menu', { name: 'Layout' });
+}
+
+function itemsOf(menu: HTMLElement): HTMLElement[] {
+  return Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
 }
 
 beforeEach(() => {
@@ -133,13 +156,29 @@ describe('Panes menu', () => {
     expect(layout.addInstance).toHaveBeenCalledWith('chart');
   });
 
-  it('focuses an open pane from the row action', () => {
+  it('goes to Documents from its row', () => {
     const { layout } = renderMenu();
     const menu = openMenu();
     fireEvent.click(
-      within(menu).getByRole('menuitem', { name: 'Focus Dashboard' }),
+      within(menu).getByRole('menuitem', { name: 'Go to Documents' }),
     );
-    expect(layout.focusPane).toHaveBeenCalledWith('dashboard');
+    expect(layout.focusPane).toHaveBeenCalledWith('tree');
+  });
+
+  it('offers one action per pane and no layout actions', () => {
+    renderMenu();
+    const menu = openMenu();
+    const items = itemsOf(menu);
+    const kinds = items.map((item) => item.dataset.kind);
+    expect(kinds).not.toContain(undefined);
+    expect(new Set(kinds).size).toBe(kinds.length);
+    expect(menu.querySelectorAll('button')).toHaveLength(1);
+    const names = items.map((item) => item.getAttribute('aria-label'));
+    expect(names).not.toContain('Focus Dashboard');
+    expect(names).not.toContain('Search project files');
+    for (const label of Object.values(LAYOUT_ACTIONS)) {
+      expect(within(menu).queryByText(label)).toBeNull();
+    }
   });
 
   it('groups the rows by category without a query', () => {
@@ -152,7 +191,7 @@ describe('Panes menu', () => {
     ).toEqual(['Workspace', 'Viewer', 'Analysis', 'Data']);
   });
 
-  it('opens from the keyboard, moves to the rows and closes with Escape', async () => {
+  it('opens from the keyboard, moves through the rows and closes with Escape', async () => {
     renderMenu();
     const trigger = screen.getByRole('button', { name: 'Panes' });
     trigger.focus();
@@ -164,30 +203,53 @@ describe('Panes menu', () => {
       name: 'Search panes',
     });
     await waitFor(() => expect(search).toHaveFocus());
+    const items = itemsOf(menu);
     const first = within(menu).getByRole('menuitem', {
       name: 'Go to Documents',
     });
+    expect(items[0]).toBe(first);
     await waitFor(() =>
       expect(search).toHaveAttribute('aria-activedescendant', first.id),
     );
     expect(first).toHaveAttribute('data-highlighted');
     fireEvent.keyDown(search, { key: 'ArrowDown' });
-    const second = within(menu).getAllByRole('menuitem', {
-      name: 'Search project files',
-    })[0] as HTMLElement;
     await waitFor(() =>
-      expect(search).toHaveAttribute('aria-activedescendant', second.id),
+      expect(search).toHaveAttribute('aria-activedescendant', items[1]?.id),
+    );
+    fireEvent.keyDown(search, { key: 'ArrowUp' });
+    await waitFor(() =>
+      expect(search).toHaveAttribute('aria-activedescendant', first.id),
     );
     fireEvent.keyDown(search, { key: 'End' });
-    const last = within(menu).getByRole('menuitem', { name: 'Reset layout' });
     await waitFor(() =>
-      expect(search).toHaveAttribute('aria-activedescendant', last.id),
+      expect(search).toHaveAttribute('aria-activedescendant', items.at(-1)?.id),
     );
     fireEvent.keyDown(search, { key: 'Escape' });
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Panes' })).toBeNull(),
     );
     expect(trigger).toHaveFocus();
+  });
+
+  it('runs the highlighted match with Enter after typing', async () => {
+    const { layout } = renderMenu();
+    const menu = openMenu();
+    const search = within(menu).getByRole('searchbox', {
+      name: 'Search panes',
+    });
+    fireEvent.change(search, { target: { value: 'excel csv' } });
+    const match = within(menu).getByRole('menuitemcheckbox', {
+      name: 'Export',
+    });
+    expect(itemsOf(menu)).toEqual([match]);
+    fireEvent.keyDown(search, { key: 'ArrowDown' });
+    await waitFor(() =>
+      expect(search).toHaveAttribute('aria-activedescendant', match.id),
+    );
+    fireEvent.keyDown(search, { key: 'Enter' });
+    await waitFor(() =>
+      expect(layout.togglePane).toHaveBeenCalledWith('export'),
+    );
   });
 
   it('closes on an outside click without taking focus back', async () => {
@@ -218,43 +280,13 @@ describe('Panes menu', () => {
     expect(trigger).toHaveFocus();
   });
 
-  it('exposes menu semantics for pane rows and layout actions', () => {
-    renderMenu();
-    const menu = openMenu();
-    const list = within(menu).getByRole('menu', { name: 'Panes' });
-    const dashboard = within(list).getByRole('menuitemcheckbox', {
+  it('keeps a blocked row with its reason', () => {
+    renderMenu({ locked: true });
+    const dashboard = within(openMenu()).getByRole('menuitemcheckbox', {
       name: 'Dashboard',
     });
-    expect(dashboard).toHaveAttribute('aria-checked', 'true');
-    expect(
-      within(list).getByRole('menuitem', { name: 'New chart' }),
-    ).toBeInTheDocument();
-    expect(
-      within(menu).getByRole('menuitem', { name: 'Present' }),
-    ).toBeInTheDocument();
-    expect(
-      within(menu).getByRole('menuitemcheckbox', { name: 'Lock layout' }),
-    ).toHaveAttribute('aria-checked', 'false');
-  });
-
-  it('keeps the layout actions and blocked reasons', () => {
-    renderMenu({ locked: true });
-    const menu = openMenu();
-    expect(
-      within(menu).getByRole('menuitemcheckbox', { name: 'Unlock layout' }),
-    ).toBeInTheDocument();
-    const reset = within(menu).getByRole('menuitem', { name: 'Reset layout' });
-    expect(reset).toHaveAttribute('aria-disabled', 'true');
-    expect(reset).toHaveAccessibleDescription('Unlock the layout first');
-  });
-
-  it('toggles the lock from its checked menu item', () => {
-    const { layout } = renderMenu();
-    const menu = openMenu();
-    fireEvent.click(
-      within(menu).getByRole('menuitemcheckbox', { name: 'Lock layout' }),
-    );
-    expect(layout.setLocked).toHaveBeenCalledWith(true);
+    expect(dashboard).toHaveAttribute('aria-disabled', 'true');
+    expect(dashboard).toHaveAttribute('title', 'Unlock the layout first');
   });
 
   it('hints about the Panes menu in the popover and remembers the dismissal', () => {
@@ -262,7 +294,7 @@ describe('Panes menu', () => {
     const menu = openMenu();
     const hint = within(menu).getByRole('note');
     expect(hint).toHaveTextContent(
-      'Open more panes, such as charts and properties, from Panes.',
+      'Open, close or add a pane here. Saving, sharing, Present, Lock and Reset are in the Layout menu and the command palette (Ctrl+K).',
     );
     fireEvent.click(within(hint).getByRole('button', { name: 'Dismiss hint' }));
     expect(isHintDismissed('panes-menu')).toBe(true);
@@ -271,5 +303,57 @@ describe('Panes menu', () => {
     expect(
       within(screen.getByRole('dialog', { name: 'Panes' })).queryByRole('note'),
     ).toBeNull();
+  });
+
+  it('is not rendered outside the dock layout', () => {
+    renderMenu({ mode: 'stacked' });
+    expect(screen.queryByRole('button', { name: 'Panes' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Layout' })).toBeNull();
+  });
+});
+
+describe('Layout menu', () => {
+  it('lists every layout action, each of them also a palette command', () => {
+    const { layout } = renderMenu();
+    const names = itemsOf(openLayoutMenu()).map((item) => item.textContent);
+    const ids = layoutCommands(layout).map((command) => command.id);
+    for (const [id, label] of Object.entries(LAYOUT_ACTIONS)) {
+      expect(names).toContain(label);
+      expect(ids).toContain(id);
+    }
+    expect(names).not.toContain('Go to Documents');
+    expect(names).not.toContain('Search project files');
+    expect(names).not.toContain('Focus Dashboard');
+  });
+
+  it('runs a workspace action', () => {
+    const { layout } = renderMenu();
+    fireEvent.click(
+      within(openLayoutMenu()).getByRole('menuitem', {
+        name: 'Download layout',
+      }),
+    );
+    expect(layout.workspaces.download).toHaveBeenCalled();
+  });
+
+  it('toggles the lock from its checked menu item', () => {
+    const { layout } = renderMenu();
+    const lock = within(openLayoutMenu()).getByRole('menuitemcheckbox', {
+      name: 'Lock layout',
+    });
+    expect(lock).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(lock);
+    expect(layout.setLocked).toHaveBeenCalledWith(true);
+  });
+
+  it('keeps the blocked reasons', () => {
+    renderMenu({ locked: true });
+    const menu = openLayoutMenu();
+    expect(
+      within(menu).getByRole('menuitemcheckbox', { name: 'Unlock layout' }),
+    ).toHaveAttribute('aria-checked', 'true');
+    const reset = within(menu).getByRole('menuitem', { name: 'Reset layout' });
+    expect(reset).toHaveAttribute('aria-disabled', 'true');
+    expect(reset).toHaveAccessibleDescription('Unlock the layout first');
   });
 });

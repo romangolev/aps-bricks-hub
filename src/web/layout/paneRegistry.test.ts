@@ -261,6 +261,31 @@ describe('pane registry', () => {
     ).toBeDefined();
   });
 
+  it('adds a Focus command for an open closable pane without replacing a pane hook', () => {
+    const ctx = {
+      isOpen: (id: string) => id === 'summary' || id === 'search',
+      toggle: vi.fn(),
+      create: vi.fn(),
+      focus: vi.fn(),
+    };
+    const commands = paneCommands(ctx);
+    const focus = commands.find(
+      (command) => command.id === 'pane.focus.summary',
+    );
+    expect(focus).toMatchObject({
+      title: 'Focus Model summary',
+      group: 'Panes',
+    });
+    focus?.run({} as CommandHost);
+    expect(ctx.focus).toHaveBeenCalledWith('summary');
+    expect(
+      commands.find((command) => command.id === 'pane.focus.dashboard'),
+    ).toBeUndefined();
+    expect(
+      commands.filter((command) => command.id === 'pane.focus.search'),
+    ).toHaveLength(1);
+  });
+
   it('offers a deep search command for Documents', () => {
     const ctx = {
       isOpen: () => true,
