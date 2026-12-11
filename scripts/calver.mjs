@@ -1,20 +1,18 @@
 #!/usr/bin/env node
-// CalVer (YYYY.MM.MICRO) release helper. Pure Node, no dependencies.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const VERSION_RE = /^(\d{4})\.(0[1-9]|1[0-2])\.(0|[1-9]\d*)$/;
-const TAG_RE = /^v(\d{4})\.(0[1-9]|1[0-2])\.(0|[1-9]\d*)$/;
+const VERSION_RE = /^(\d{4})\.([1-9]|1[0-2])\.(0|[1-9]\d*)$/;
+const TAG_RE = /^v(\d{4})\.([1-9]|1[0-2])\.(0|[1-9]\d*)$/;
 
 export function isCalVer(version) {
   return VERSION_RE.test(version);
 }
 
-/** Next version for the UTC month of `date`, given existing tag names. */
 export function nextVersion(tags, date) {
   const year = String(date.getUTCFullYear());
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const month = String(date.getUTCMonth() + 1);
   let max = -1;
   for (const tag of tags) {
     const m = TAG_RE.exec(tag.trim());
@@ -23,10 +21,9 @@ export function nextVersion(tags, date) {
   return `${year}.${month}.${max + 1}`;
 }
 
-/** Returns an error message, or null when version matches the tag. */
 export function checkTag(tag, version) {
   if (!isCalVer(version)) {
-    return `package.json version "${version}" is not YYYY.MM.MICRO`;
+    return `package.json version "${version}" is not YYYY.M.MICRO`;
   }
   if (tag.replace(/^v/, '') !== version) {
     return `tag "${tag}" does not match package.json version "${version}"`;
@@ -42,7 +39,6 @@ const GROUPS = [
   ['docs', 'Documentation'],
 ];
 
-/** Markdown section for one release from commit subjects. */
 export function formatChangelog(version, date, subjects) {
   const buckets = new Map(GROUPS.map(([type]) => [type, []]));
   const other = [];
@@ -67,7 +63,6 @@ export function formatChangelog(version, date, subjects) {
   return lines.join('\n');
 }
 
-/** Prepends a section after the "# Changelog" title; no-op if `version` already has a heading. */
 export function prependSection(changelog, section, version) {
   if (version) {
     const escaped = version.replace(/\./g, '\\.');
@@ -82,33 +77,51 @@ export function prependSection(changelog, section, version) {
   return `${head}${section}\n${body}`;
 }
 
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
-
-function listTags() {
-  const out = git('tag', '--list', 'v*');
-  return out ? out.split('\n') : [];
+function compare(a, b) {
+  const pa = a.replace(/^v/, '').split('.').map(Number);
+  const pb = b.replace(/^v/, '').split('.').map(Number);
+  return pa[0] - pb[0] || pa[1] - pb[1] || pa[2] - pb[2];
 }
 
-function commitsSince(lastTag) {
-  const range = lastTag ? [`${lastTag}..HEAD`] : [];
-  const out = git('log', ...range, '--no-merges', '--format=%s');
-  return out ? out.split('\n') : [];
+export function latestTag(tags) {
+  return (
+    tags
+      .map((t) => t.trim())
+      .filter((t) => TAG_RE.test(t))
+      .sort(compare)
+      .at(-1) ?? null
+  );
 }
 
-function lastTagOf(tags) {
-  const sorted = tags
-    .filter((t) => TAG_RE.test(t))
-    .sort((a, b) => {
-      const pa = a.slice(1).split('.').map(Number);
-      const pb = b.slice(1).split('.').map(Number);
-      return pa[0] - pb[0] || pa[1] - pb[1] || pa[2] - pb[2];
-    });
-  return sorted.at(-1) ?? null;
+export function checkMonotonic(version, tags) {
+  const last = latestTag(tags);
+  if (last && compare(version, last) < 0) {
+    return `version "${version}" is older than the latest tag "${last}"`;
+  }
+  return null;
 }
 
-function main(argv) {
-  const pkgUrl = new URL('../package.json', import.meta.url);
-  const pkg = JSON.parse(readFileSync(pkgUrl, 'utf8'));
+function readJson(url) {
+  return JSON.parse(readFileSync(url, 'utf8'));
+}
+
+function serverVersionOf(url) {
+  return /APP_VERSION = '([^']*)'/.exec(readFileSync(url, 'utf8'))?.[1] ?? null;
+}
+
+export function main(argv, root = new URL('../', import.meta.url)) {
+  const git = (...args) =>
+    execFileSync('git', args, { encoding: 'utf8', cwd: root }).trim();
+  const listTags = () => {
+    const out = git('tag', '--list', 'v*');
+    return out ? out.split('\n') : [];
+  };
+  const pkgUrl = new URL('package.json', root);
+  const lockUrl = new URL('package-lock.json', root);
+  const serverUrl = new URL('src/server/version.ts', root);
+  const logUrl = new URL('CHANGELOG.md', root);
+  const pkg = readJson(pkgUrl);
+
   const checkIdx = argv.indexOf('--check-tag');
   if (checkIdx !== -1) {
     const error = checkTag(argv[checkIdx + 1] ?? '', pkg.version);
@@ -119,6 +132,34 @@ function main(argv) {
     console.log(`ok: ${pkg.version}`);
     return 0;
   }
+
+  if (argv.includes('--check-version')) {
+    const errors = [];
+    if (!isCalVer(pkg.version)) {
+      errors.push(`package.json version "${pkg.version}" is not YYYY.M.MICRO`);
+    }
+    if (existsSync(serverUrl) && serverVersionOf(serverUrl) !== pkg.version) {
+      errors.push(
+        'src/server/version.ts APP_VERSION does not match package.json',
+      );
+    }
+    if (existsSync(lockUrl)) {
+      const lock = readJson(lockUrl);
+      if (
+        lock.version !== pkg.version ||
+        lock.packages?.['']?.version !== pkg.version
+      ) {
+        errors.push('package-lock.json version does not match package.json');
+      }
+    }
+    const order = checkMonotonic(pkg.version, listTags());
+    if (order) errors.push(order);
+    for (const error of errors) console.error(error);
+    if (errors.length > 0) return 1;
+    console.log(`ok: ${pkg.version}`);
+    return 0;
+  }
+
   const now = new Date();
   const tags = listTags();
   const version = nextVersion(tags, now);
@@ -126,14 +167,40 @@ function main(argv) {
     console.log(version);
     return 0;
   }
-  const subjects = commitsSince(lastTagOf(tags));
-  pkg.version = version;
-  writeFileSync(pkgUrl, `${JSON.stringify(pkg, null, 2)}\n`);
-  const logUrl = new URL('../CHANGELOG.md', import.meta.url);
+
+  const last = latestTag(tags);
+  if (last && Number(git('rev-list', '--count', `${last}..HEAD`)) === 0) {
+    console.error(`no commits since ${last}, nothing to release`);
+    return 0;
+  }
+  const range = last ? [`${last}..HEAD`] : [];
+  const out = git('log', ...range, '--no-merges', '--format=%s');
+  const subjects = out ? out.split('\n') : [];
+
   let current = '# Changelog\n\n';
   try {
     current = readFileSync(logUrl, 'utf8');
-  } catch {}
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
+
+  pkg.version = version;
+  writeFileSync(pkgUrl, `${JSON.stringify(pkg, null, 2)}\n`);
+  if (existsSync(lockUrl)) {
+    const lock = readJson(lockUrl);
+    lock.version = version;
+    if (lock.packages?.['']) lock.packages[''].version = version;
+    writeFileSync(lockUrl, `${JSON.stringify(lock, null, 2)}\n`);
+  }
+  if (existsSync(serverUrl)) {
+    writeFileSync(
+      serverUrl,
+      readFileSync(serverUrl, 'utf8').replace(
+        /APP_VERSION = '[^']*'/,
+        `APP_VERSION = '${version}'`,
+      ),
+    );
+  }
   const section = formatChangelog(version, now, subjects);
   writeFileSync(logUrl, prependSection(current, section, version));
   console.log(version);

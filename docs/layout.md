@@ -37,8 +37,8 @@ Everything lives in `src/web/layout`.
 | `ViewerHost.tsx` | `PaneHosts` renders each panel once into a detached element. `PaneSlot` attaches it to a slot |
 | `layoutState.ts`, `defaultLayout.ts` | Reducer, serialize and sanitize, the default arrangement |
 | `userInstances.ts`, `instanceSettings.ts` | User-added panes and their per-instance settings |
-| `PanesMenu.tsx` | The searchable top bar Panes menu |
-| `PaneMenu.tsx` | The pane header menu and the entry builder for the Panes menu footer |
+| `PanesMenu.tsx` | The searchable top bar Panes menu and the top bar Layout menu |
+| `PaneMenu.tsx` | The pane header menu and the entry builder for the Layout menu |
 | `layoutApply.ts` | Applying a preset, saved, imported or shared layout, Revert and the active-workspace label, with no React or dockview in it; owns the lock and dock-only wording |
 | `workspaces.ts` | Built-in presets, saved workspaces, their storage and JSON |
 | `WorkspaceSwitcher.tsx` | The top bar Workspaces menu, its save, rename and import dialogs, Revert and the JSON and share actions |
@@ -70,10 +70,13 @@ The Viewer pane has one instance per open model, a panel `viewer:<urn>` with its
 
 ## Panes menu
 
-The top bar Panes menu is a searchable dialog over every pane.
+The top bar Panes menu is a searchable dialog over every pane. It only opens, closes and adds panes.
 
-- The entries sit in a `role="menu"` inside the dialog; the search field stays outside it. A pane toggle and Lock are `menuitemcheckbox` entries with `aria-checked`; the other entries are `menuitem`.
-- A row's main action is its command: Open/Close with a checked state for a normal pane, New for a user kind, or a pane hook such as Go to Documents. Focus and the pane's extra commands sit beside it. The footer holds the workspace actions (save, import, download, copy JSON, share link, revert), Present, Lock and Reset layout. A pane with no command, such as the Viewer, has no row.
+- The popover has one scroll area: the search field and the hint stay pinned above the list, and only the list scrolls.
+- The entries sit in a `role="menu"` inside the dialog; the search field stays outside it. A pane toggle is a `menuitemcheckbox` entry with `aria-checked`; the other entries are `menuitem`.
+- A row has one action, named on its right: Open or Close for a normal pane, New for a user kind, or Go to for Documents. A dot beside the title marks an open pane. A pane with no command, such as the Viewer, has no row.
+- Focus and the pane's other commands are not in the menu. The palette has a Focus command for every open closable pane, and a pane's own commands (Search project files, Clear model colors) are in its header menu and the palette.
+- Layout actions are in the Layout menu next to it: the workspace actions (save, import, download, copy JSON, share link, revert), Present, Lock and Reset layout, with undo, redo and the tab commands. Lock is a `menuitemcheckbox`. Every one of them is also a palette command (Ctrl/Cmd+K). Both menus render only in the dock layout.
 - Search matches the pane's title, description, category and keywords. Without a query the rows are grouped by category (Workspace, Viewer, Analysis, Data). With a query they become one list.
 - Colors (Analysis) and Export (Data) are opt-in viewer followers: they are left out of the companions that follow a model (`opensWithModel: false`) and open from the menu or the palette. They are dock panes, not part of the stacked column.
 - Models is a Viewer pane beside Documents. It lists the models of the active tab with Show/Hide, Isolate, tint and Remove, with **Add model** in its header. The settings gear sits right after **Add model**. Ghost others, Reset tints and Alignment sit in the shared `QuickSettings` panel, which collapses on a narrow pane like the Summary and Dashboard ones. Documents has one too: the hubs switcher and recent models sit behind a toggle in the search row. **Models settings** (the gear, the pane menu or the palette) holds **Save as model set**.
@@ -152,7 +155,7 @@ A corrupt record or a dock with no known pane falls back to the default layout. 
 
 Open tabs are in `sessionStorage` under `bsh.models.open` as `{ models, active }`. Each model holds its context plus optional offsets, spread, a capped `state`, `remember: false` and `pinned: true`. Sign-out clears them with recent and pinned models. Other keys are in [development.md](development.md#storage-keys).
 
-Reset layout (every pane menu and the Panes menu) rebuilds the default arrangement without remounting any pane. Open models stay open.
+Reset layout (every pane menu and the Layout menu) rebuilds the default arrangement without remounting any pane. Open models stay open.
 
 ## Workspaces
 
@@ -160,7 +163,7 @@ The Workspaces menu in the top bar switches the whole arrangement. It renders on
 
 - **Review**: Documents, viewer, Model summary and a collapsed Dashboard.
 - **Data**: the Dashboard and Model summary open, with larger data panes.
-- **Present**: the same present mode as the Panes menu and palette, not another arrangement. It needs an open model.
+- **Present**: the same present mode as the Layout menu and palette, not another arrangement. It needs an open model.
 - **Coordination**: Viewer, Models and Model summary; Documents collapsed and charts dismissed.
 
 A preset is a list of pane placements, so it tolerates whichever models are open. Applying any workspace keeps the open models: model tabs are rebuilt in the new arrangement and the viewers are attached again, never reloaded. A preset does not touch pane titles or colours.
@@ -188,7 +191,7 @@ Limits:
 
 ## Sharing a layout
 
-The Panes menu, the Workspaces menu and the palette can export and import arrangements. There is no server: a layout travels as JSON or in the URL.
+The Layout menu, the Workspaces menu and the palette can export and import arrangements. There is no server: a layout travels as JSON or in the URL.
 
 - **Download layout** writes `{ kind: 'bsh.workspace', version: 1, name, layout, appearances }` as a slug of the active workspace name, or `layout.json`. **Copy layout JSON** puts the same text on the clipboard.
 - **Import layout…** accepts pasted JSON, a chosen file or a dropped file. It validates with `parseLayout` and `sanitizeDock`; invalid JSON, a payload that is not a `bsh.workspace`, another version, and an import while the layout is locked are rejected with a message, and the layout is unchanged.
@@ -202,9 +205,9 @@ Importing applies the arrangement but does not add it to the saved list; save it
 Every drag has a menu path.
 
 - Pane menu: Rename pane…, Color tag…, Move left, right or below, Float or Dock, Maximize or Restore, Resize with arrow keys, Collapse or Expand, Close, Lock, Reset. While the layout is locked the menu keeps only Maximize or Restore and Lock or Unlock.
-- Panes menu: typing filters, Arrow keys, Home and End move between entries, and Escape closes it and returns focus to the top bar button. Workspaces menu: Arrow keys, Home and End move, Escape closes.
+- Panes menu: typing filters, Arrow keys, Home and End move between entries, Enter runs the highlighted one, and Escape closes it and returns focus to the top bar button. Layout and Workspaces menus: Arrow keys, Home and End move, Escape closes.
 - Maximize (also a double click on a tab) fills the dock. Escape restores. It is not saved.
-- Present (Panes menu, palette or Share menu) shows the viewer alone. Arrows and Space step through saved viewpoints and Escape leaves. Present needs an open model (the entries are disabled with a reason otherwise), restores the pane it maximized, and ends when the layout switches between wide and narrow. A Float request waits for its model to attach, per model, and is dropped if that model closes first.
+- Present (Layout menu, palette or Share menu) shows the viewer alone. Arrows and Space step through saved viewpoints and Escape leaves. Present needs an open model (the entries are disabled with a reason otherwise), restores the pane it maximized, and ends when the layout switches between wide and narrow. A Float request waits for its model to attach, per model, and is dropped if that model closes first.
 - Lock layout (`bsh.layout.locked`) turns off dragging, floating and closing. It does not apply to the stacked layout.
 - Resize mode: arrow keys change size by 16 px (64 px with Shift). Escape, Enter or Tab finish.
 - `F6` and `Shift+F6` move focus between pane groups.
@@ -224,7 +227,7 @@ Below 876 px (`STACKED_QUERY`, `src/web/layout/breakpoint.ts`) the dock is not r
 
 ## Hints
 
-Three one-line notes appear on first use and stay until dismissed: how to move panes (above the dock), the palette at Home, and the Panes menu. They are stored as personal ids in `bsh.hint.onboarding.v1`, so sign-out clears them. Settings > Defaults, the Help pane and the Help menu's **Show hints again** put them back.
+Three one-line notes appear on first use and stay until dismissed: how to move panes (above the dock), the palette at Home, and the Panes menu, whose note also points to the Layout menu and the palette for layout actions. They are stored as personal ids in `bsh.hint.onboarding.v1`, so sign-out clears them. Settings > Defaults, the Help pane and the Help menu's **Show hints again** put them back.
 
 ## Limits
 

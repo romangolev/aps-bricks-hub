@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/icons.js';
 import { PaneActionsMenu } from '../components/PaneActionsMenu.js';
 import { StateBlock } from '../components/StateBlock.js';
@@ -16,19 +16,23 @@ import {
   formatPercent,
   MAX_SUMMARY_COLUMNS,
   MAX_SUMMARY_ROWS,
+  needsIfcSummaryRead,
+  resolveSummaryProperties,
   type SummaryAggregate,
   type SummaryEntry,
   type SummaryView,
   summarize,
+  summaryReadProperties,
   summaryTable,
   viewEntries,
-  viewPropertyNames,
 } from '../extensions/modelSummary.js';
 import { formatCount } from '../i18n/format.js';
 import { useT } from '../i18n/i18n.js';
 import { SUMMARY_PANEL, useSummarySpec } from '../layout/instanceSettings.js';
 import type { PanelId } from '../layout/paneRegistry.js';
 import { useSettings } from '../settings/SettingsContext.js';
+import { readySignature } from '../viewer/modelSet.js';
+import { useModels } from '../viewer/useModels.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { ModelScopeSelect } from './ModelScope.js';
 import { QuickSettings, useQuickSettings } from './QuickSettings.js';
@@ -87,30 +91,42 @@ export function ModelSummaryPanel({
   const { properties: propertyNames, view, action } = spec;
   const setProperties = (properties: readonly string[]) =>
     setSpec((prev) => ({ ...prev, properties }));
+  const [readIfc, setReadIfc] = useState(false);
   const readNames = useMemo(
-    () => viewPropertyNames(propertyNames, view.columns),
-    [propertyNames, view.columns],
+    () => summaryReadProperties(propertyNames, view.columns, readIfc),
+    [propertyNames, view.columns, readIfc],
   );
   const state = useScopedRows(resolved, {
     names: readNames,
     autoRefresh: view.autoRefresh,
     ...(scope ? { models: scope } : {}),
   });
+  const sourceRows = state.rows.length > 0 ? state.rows : state.partialRows;
+  const probeIfc =
+    state.status === 'ready' && needsIfcSummaryRead(state.rows, propertyNames);
+  const modelKey = readySignature(useModels(resolved));
+  useEffect(() => setReadIfc(false), [resolved, modelKey]);
+  useEffect(() => {
+    if (probeIfc) setReadIfc(true);
+  }, [probeIfc]);
+  const effectiveProperties = useMemo(
+    () => resolveSummaryProperties(sourceRows, propertyNames),
+    [sourceRows, propertyNames],
+  );
   const partialEntries = useMemo(
     () =>
       state.partialRows.length > 0
-        ? summarize(state.partialRows, propertyNames)
+        ? summarize(state.partialRows, effectiveProperties)
         : EMPTY,
-    [state.partialRows, propertyNames],
+    [state.partialRows, effectiveProperties],
   );
   const entries = useMemo(
     () =>
       state.rows.length > 0
-        ? summarize(state.rows, propertyNames)
+        ? summarize(state.rows, effectiveProperties)
         : partialEntries,
-    [state.rows, propertyNames, partialEntries],
+    [state.rows, effectiveProperties, partialEntries],
   );
-  const sourceRows = state.rows.length > 0 ? state.rows : state.partialRows;
 
   const [active, setActive] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -131,7 +147,7 @@ export function ModelSummaryPanel({
   }) =>
     openSummaryProperty({
       adapter: resolved,
-      properties: propertyNames,
+      properties: effectiveProperties,
       view,
       role: 'column',
       ...(initial ? { initial } : {}),
@@ -401,7 +417,7 @@ export function ModelSummaryPanel({
               activeKey={active}
               onPick={pick}
               view={view}
-              propertyNames={propertyNames}
+              propertyNames={effectiveProperties}
               rows={sourceRows}
               onTitleChange={(property, title) =>
                 patch({

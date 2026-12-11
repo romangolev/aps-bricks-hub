@@ -118,14 +118,16 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'panes.search': 'Поиск панелей',
   'panes.matching': 'Подходящие панели',
   'panes.empty': 'Нет подходящих панелей',
-  'panes.open': 'Открыта',
-  'panes.closed': 'Закрыта',
+  'panes.open': 'Открыть',
+  'panes.close': 'Закрыть',
   'panes.new': 'Новая',
+  'panes.goTo': 'Перейти',
   'panes.openPane': 'Открыть {title}',
   'panes.closePane': 'Закрыть {title}',
   'panes.focusPane': 'Перейти к {title}',
   'panes.hint':
-    'Открывайте больше панелей, например графики и свойства, через меню «Панели».',
+    'Здесь панели открываются, закрываются и добавляются. Сохранение, обмен, презентация, блокировка и сброс находятся в меню «Раскладка» и в палитре команд (Ctrl+K).',
+  'layoutMenu.title': 'Раскладка',
   'hints.palette':
     'Нажмите Ctrl+K (Cmd+K на Mac), чтобы найти любую команду или загруженный файл.',
   'hints.movePanes':

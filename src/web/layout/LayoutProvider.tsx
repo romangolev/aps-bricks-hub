@@ -78,7 +78,7 @@ import {
   serializeLayout,
 } from './layoutState.js';
 import { PaneActions } from './PaneMenu.js';
-import { LayoutMenu } from './PanesMenu.js';
+import { LayoutMenu, PanesMenu } from './PanesMenu.js';
 import { PresentControls } from './PresentControls.js';
 import {
   paneTags,
@@ -812,6 +812,7 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
                 actions={
                   <>
                     <WorkspaceSwitcher />
+                    <PanesMenu />
                     <LayoutMenu />
                   </>
                 }

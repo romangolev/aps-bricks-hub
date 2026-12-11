@@ -119,12 +119,15 @@ export const EN = {
   'panes.matching': 'Matching panes',
   'panes.empty': 'No panes match',
   'panes.open': 'Open',
-  'panes.closed': 'Closed',
+  'panes.close': 'Close',
   'panes.new': 'New',
+  'panes.goTo': 'Go to',
   'panes.openPane': 'Open {title}',
   'panes.closePane': 'Close {title}',
   'panes.focusPane': 'Focus {title}',
-  'panes.hint': 'Open more panes, such as charts and properties, from Panes.',
+  'panes.hint':
+    'Open, close or add a pane here. Saving, sharing, Present, Lock and Reset are in the Layout menu and the command palette (Ctrl+K).',
+  'layoutMenu.title': 'Layout',
   'hints.palette':
     'Press Ctrl+K (Cmd+K on a Mac) to find any command or a loaded file.',
   'hints.movePanes':

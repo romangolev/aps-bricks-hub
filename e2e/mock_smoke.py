@@ -861,7 +861,7 @@ def check_layout(page, checks, notes):
     regions = page.evaluate("() => [...document.querySelectorAll('[aria-live]')].map((el) => el.className)")
     checks.add("dockview and layout live regions are present", any("dv-live-region" in r for r in regions) and any("layout-announcer" in r for r in regions), regions)
 
-    page.get_by_role("button", name="Panes").click()
+    page.get_by_role("button", name="Layout", exact=True).click()
     page.get_by_role("menuitem", name="Reset layout").click()
     settle(page)
     checks.add("reset layout restores the default arrangement", default_arrangement(groups(page)), groups(page))
@@ -878,7 +878,7 @@ def check_layout(page, checks, notes):
     checks.add("keyboard: arrow keys resize a pane from its menu", grown >= 40, f"{grown:.0f}px")
     announced = page.locator(".layout-announcer").inner_text()
     checks.add("keyboard: resize mode is announced", "resize finished" in announced, announced)
-    page.get_by_role("button", name="Panes").click()
+    page.get_by_role("button", name="Layout", exact=True).click()
     page.get_by_role("menuitem", name="Reset layout").click()
     settle(page)
 
@@ -913,7 +913,7 @@ def check_layout(page, checks, notes):
         found,
     )
     checks.add("viewer survived the breakpoint round trip", page.evaluate(VIEWER_KEPT))
-    page.get_by_role("button", name="Panes").click()
+    page.get_by_role("button", name="Layout", exact=True).click()
     page.get_by_role("menuitem", name="Reset layout").click()
     settle(page)
 
@@ -950,7 +950,7 @@ def check_layout_undo(page, checks):
     settle(page)
     unchanged = page.evaluate(read_root)
     checks.add("Ctrl+Z on the viewer canvas leaves the layout alone", unchanged == kept, unchanged[:120])
-    page.get_by_role("button", name="Panes").click()
+    page.get_by_role("button", name="Layout", exact=True).click()
     page.get_by_role("menuitem", name="Reset layout").click()
     settle(page)
 
@@ -975,7 +975,7 @@ def check_lock_maximize(page, checks):
     checks.add("double-click on the tab restores", default_arrangement(groups(page)), groups(page))
     checks.add("maximize keeps the viewer element", page.evaluate(VIEWER_KEPT))
 
-    page.get_by_role("button", name="Panes").click()
+    page.get_by_role("button", name="Layout", exact=True).click()
     page.get_by_role("menuitemcheckbox", name="Lock layout").click()
     settle(page)
     checks.add("locked layout is stored", page.evaluate("() => localStorage.getItem('bsh.layout.locked')") == "true")
@@ -994,7 +994,7 @@ def check_lock_maximize(page, checks):
     checks.add("locked layout has no overflow at 390 wide", horizontal_overflow(page) <= 0)
     page.set_viewport_size({"width": DESKTOP[0], "height": DESKTOP[1]})
     settle(page, 1200)
-    page.get_by_role("button", name="Panes").click()
+    page.get_by_role("button", name="Layout", exact=True).click()
     page.get_by_role("menuitemcheckbox", name="Lock layout").click()
     settle(page)
     checks.add("unlock stores false", page.evaluate("() => localStorage.getItem('bsh.layout.locked')") == "false")
@@ -1803,7 +1803,7 @@ def check_multi_model(page, checks, notes):
     for model in models(page)["models"]:
         if model["urn"] != now:
             page.evaluate(f"mw:() => window.__bshLayout.closeModel('{model['urn']}')")
-    page.get_by_role("button", name="Panes").click()
+    page.get_by_role("button", name="Layout", exact=True).click()
     page.get_by_role("menuitem", name="Reset layout").click()
     settle(page)
 
@@ -2283,7 +2283,7 @@ def check_view_states(page, checks):
 
 def check_presentation_mode(page, checks):
     try:
-        page.get_by_role("button", name="Panes").click()
+        page.get_by_role("button", name="Layout", exact=True).click()
         page.get_by_role("menuitem", name="Present").click()
         page.wait_for_timeout(500)
         hidden = page.evaluate(
@@ -2385,7 +2385,7 @@ def check_snapshots_viewpoints_present(page, checks):
         before = groups(page)["Model summary"]
         pane_menu(page, "Model summary", "Maximize")
         maximized = groups(page)["Model summary"]
-        page.get_by_role("button", name="Panes").click()
+        page.get_by_role("button", name="Layout", exact=True).click()
         page.get_by_role("menuitem", name="Present").click()
         page.wait_for_timeout(500)
         page.keyboard.press("ArrowRight")

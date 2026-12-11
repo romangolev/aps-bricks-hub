@@ -538,7 +538,22 @@ export function paneCommandsFor(
 }
 
 export function paneCommands(ctx: PaneCommandContext): Command[] {
-  return PANES.flatMap((pane) => paneCommandsFor(pane, ctx));
+  const commands = PANES.flatMap((pane) => paneCommandsFor(pane, ctx));
+  const ids = new Set(commands.map((command) => command.id));
+  for (const pane of PANES) {
+    const id = `pane.focus.${pane.id}`;
+    if (!pane.closable || pane.instances || ids.has(id)) continue;
+    if (!ctx.isOpen(pane.id)) continue;
+    commands.push({
+      id,
+      title: translateNow('panes.focusPane', { title: pane.title }),
+      group: translateNow('command.group.panes'),
+      icon: pane.icon,
+      keywords: 'go to show activate',
+      run: () => ctx.focus(pane.id),
+    });
+  }
+  return commands;
 }
 
 export function hasPlainPanel(id: PaneId): boolean {

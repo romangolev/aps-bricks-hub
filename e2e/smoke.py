@@ -551,7 +551,7 @@ def check_layout(page, checks):
         except Exception as exc:
             checks.add(f"layout: {move}", False, f"{type(exc).__name__}: {str(exc)[:160]}")
     try:
-        page.get_by_role("button", name="Panes").click(timeout=8000)
+        page.get_by_role("button", name="Layout", exact=True).click(timeout=8000)
         page.get_by_role("menuitem", name="Reset layout").click(timeout=8000)
         state = wait_for_viewer_state(page, canvas_follows)
         checks.add("layout: reset keeps the canvas on its container", canvas_follows(state), state)

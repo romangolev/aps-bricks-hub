@@ -59,6 +59,7 @@ import { Placement, type PlacementInfo } from './placement.js';
 import { PropertyReader } from './propertyReader.js';
 import {
   type ElementProperties,
+  isInternalProperty,
   mergeInfos,
   type PropertyInfo,
   type ReadOptions,
@@ -1456,10 +1457,12 @@ export class RealViewerAdapter implements ViewerAdapter {
     );
     return mergeInfos([
       items.flatMap((item) =>
-        item.properties.map((prop) => ({
-          name: prop.displayName,
-          category: prop.displayCategory?.trim() || UNCATEGORIZED,
-        })),
+        item.properties
+          .map((prop) => ({
+            name: prop.displayName,
+            category: prop.displayCategory?.trim() || UNCATEGORIZED,
+          }))
+          .filter((info) => !isInternalProperty(info)),
       ),
     ]);
   }

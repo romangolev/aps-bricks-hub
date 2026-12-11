@@ -117,14 +117,16 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'panes.search': 'Bereiche durchsuchen',
   'panes.matching': 'Passende Bereiche',
   'panes.empty': 'Keine passenden Bereiche',
-  'panes.open': 'Geöffnet',
-  'panes.closed': 'Geschlossen',
+  'panes.open': 'Öffnen',
+  'panes.close': 'Schließen',
   'panes.new': 'Neu',
+  'panes.goTo': 'Gehe zu',
   'panes.openPane': '{title} öffnen',
   'panes.closePane': '{title} schließen',
   'panes.focusPane': '{title} fokussieren',
   'panes.hint':
-    'Weitere Bereiche, etwa Diagramme und Eigenschaften, lassen sich unter Bereiche öffnen.',
+    'Hier lassen sich Bereiche öffnen, schließen und hinzufügen. Speichern, Teilen, Präsentieren, Sperren und Zurücksetzen stehen im Menü Layout und in der Befehlspalette (Strg+K).',
+  'layoutMenu.title': 'Layout',
   'hints.palette':
     'Mit Strg+K (Cmd+K auf dem Mac) lassen sich Befehle und geladene Dateien finden.',
   'hints.movePanes':
