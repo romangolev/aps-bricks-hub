@@ -66,10 +66,10 @@ describe('saved store', () => {
     expect(importSaved('x'.repeat(MAX_IMPORT_BYTES + 1)).error).toBeTruthy();
     expect(importSaved('{"format":"other","items":[]}').error).toBeTruthy();
     expect(
-      importSaved('{"format":"abh-saved","version":99,"items":[]}').error,
+      importSaved('{"format":"app-saved","version":99,"items":[]}').error,
     ).toBeTruthy();
     const mixed = JSON.stringify({
-      format: 'abh-saved',
+      format: 'app-saved',
       version: 1,
       items: [item('ok'), { id: 'bad' }, item('ok')],
     });
@@ -113,7 +113,7 @@ describe('saved store', () => {
     const big = item('big', { data: { blob: 'x'.repeat(MAX_ITEM_BYTES) } });
     expect(upsertSaved(big)).toBe(false);
     const result = importSaved(
-      JSON.stringify({ format: 'abh-saved', version: 1, items: [big] }),
+      JSON.stringify({ format: 'app-saved', version: 1, items: [big] }),
     );
     expect(result.accepted).toBe(0);
     SAVED.write([big]);
@@ -140,7 +140,7 @@ describe('saved store', () => {
   it('reports what the cap dropped instead of claiming it accepted', () => {
     for (let i = 0; i < MAX_ITEMS - 10; i++) upsertSaved(item(`s${i}`));
     const text = JSON.stringify({
-      format: 'abh-saved',
+      format: 'app-saved',
       version: 1,
       items: Array.from({ length: 50 }, (_, i) => item(`n${i}`)),
     });
@@ -154,7 +154,7 @@ describe('saved store', () => {
     upsertSaved(item('a', { name: 'Stored', updatedAt: 10 }));
     upsertSaved(item('b', { name: 'Stored B', updatedAt: 1 }));
     const text = JSON.stringify({
-      format: 'abh-saved',
+      format: 'app-saved',
       version: 1,
       items: [
         item('a', { name: 'Older', updatedAt: 5 }),
@@ -169,7 +169,7 @@ describe('saved store', () => {
   it('fails cleanly on data nested too deep to sanitize', () => {
     const depth = 20_000;
     const nested = `${'{"a":'.repeat(depth)}1${'}'.repeat(depth)}`;
-    const text = `{"format":"abh-saved","version":1,"items":[{"id":"d","kind":"viewpoint","name":"D","data":${nested}}]}`;
+    const text = `{"format":"app-saved","version":1,"items":[{"id":"d","kind":"viewpoint","name":"D","data":${nested}}]}`;
     expect(text.length).toBeLessThan(MAX_IMPORT_BYTES);
     expect(importSaved(text)).toMatchObject({
       accepted: 0,
@@ -180,7 +180,7 @@ describe('saved store', () => {
 
   it('strips prototype pollution keys', () => {
     const text =
-      '{"format":"abh-saved","version":1,"items":[{"id":"p","kind":"viewpoint","name":"P","data":{"__proto__":{"polluted":true},"ok":{"constructor":1,"y":2}}}]}';
+      '{"format":"app-saved","version":1,"items":[{"id":"p","kind":"viewpoint","name":"P","data":{"__proto__":{"polluted":true},"ok":{"constructor":1,"y":2}}}]}';
     importSaved(text);
     const [saved] = readSaved();
     expect(Object.keys(saved?.data ?? {})).toEqual(['ok']);
@@ -203,7 +203,7 @@ describe('saved store', () => {
     expect(upsertSaved(combination)).toBe(false);
     const result = importSaved(
       JSON.stringify({
-        format: 'abh-saved',
+        format: 'app-saved',
         version: 2,
         items: [item('federation-2', { kind: 'federation' }), item('b')],
       }),

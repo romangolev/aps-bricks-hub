@@ -73,7 +73,7 @@ function renderPalette(adapter: ViewerAdapter) {
 
 function viewerPane() {
   const pane = document.createElement('div');
-  pane.className = 'abh-viewer-pane';
+  pane.className = 'app-viewer-pane';
   document.body.append(pane);
   return pane;
 }
@@ -226,10 +226,10 @@ describe('viewer shortcuts', () => {
       },
     ]);
     const dock = document.createElement('div');
-    dock.className = 'abh-dock';
+    dock.className = 'app-dock';
     const tab = document.createElement('button');
     const pane = document.createElement('div');
-    pane.className = 'abh-viewer-pane';
+    pane.className = 'app-viewer-pane';
     const canvas = document.createElement('canvas');
     canvas.tabIndex = 0;
     pane.append(canvas);

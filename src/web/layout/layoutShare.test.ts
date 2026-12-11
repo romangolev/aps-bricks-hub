@@ -37,13 +37,13 @@ describe('share payload', () => {
   });
 
   it('round-trips a workspace payload through the share encoding', async () => {
-    const text = JSON.stringify({ kind: 'abh.workspace', version: 1 });
+    const text = JSON.stringify({ kind: 'app.workspace', version: 1 });
     expect(await decodeShare(await encodeShare(text))).toBe(text);
   });
 
   it('falls back to plain base64url without a compression stream', async () => {
     vi.stubGlobal('CompressionStream', undefined);
-    const text = JSON.stringify({ kind: 'abh.workspace', version: 1 });
+    const text = JSON.stringify({ kind: 'app.workspace', version: 1 });
     expect(await encodeShare(text)).toBe(`j${base64UrlEncode(text)}`);
     expect(await decodeShare(`j${base64UrlEncode(text)}`)).toBe(text);
   });
@@ -61,7 +61,7 @@ describe('share payload', () => {
       };
     }
     vi.stubGlobal('CompressionStream', Hanging);
-    const text = '{"kind":"abh.workspace","version":1}';
+    const text = '{"kind":"app.workspace","version":1}';
     expect(await encodeShare(text)).toBe(`j${base64UrlEncode(text)}`);
   });
 
@@ -73,7 +73,7 @@ describe('share payload', () => {
   });
 
   it('refuses a value longer than the link cap', async () => {
-    const text = JSON.stringify({ kind: 'abh.workspace', version: 1 });
+    const text = JSON.stringify({ kind: 'app.workspace', version: 1 });
     const packed = (await encodeShare(text)).slice(1);
     expect(
       await decodeShare(`z${packed}${'A'.repeat(SHARE_MAX_LENGTH)}`),
@@ -110,7 +110,7 @@ describe('share payload', () => {
     expect(link).toBeNull();
     const short = await shareLinkFor(
       'https://hub.test/model/abc?view=1#old',
-      '{"kind":"abh.workspace"}',
+      '{"kind":"app.workspace"}',
     );
     expect(short).toMatch(/^https:\/\/hub\.test\/model\/abc\?view=1#layout=/);
     expect(short?.length).toBeLessThan(SHARE_MAX_LENGTH);

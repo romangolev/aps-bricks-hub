@@ -1,5 +1,5 @@
 import { isRecord } from '../../shared/guards.js';
-import { ABH_KEYS, defineRecord, usePersisted } from '../storage.js';
+import { APP_KEYS, defineRecord, usePersisted } from '../storage.js';
 
 export const TOAST_POSITIONS = [
   'bottom-right',
@@ -22,7 +22,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   quiet: false,
 };
 
-export const NOTIFICATION_SETTINGS_KEY = ABH_KEYS.preference.notifications;
+export const NOTIFICATION_SETTINGS_KEY = APP_KEYS.preference.notifications;
 
 const POSITIONS = new Set<string>(TOAST_POSITIONS);
 

@@ -443,8 +443,8 @@ describe('RealViewerAdapter tool group extension', () => {
     await adapter.load('dXJu');
     const viewer = viewers[0] as FakeViewer;
     expect(registerSpy).toHaveBeenCalledTimes(1);
-    expect(registerSpy).toHaveBeenCalledWith('ApsBricksHub.Tools');
-    expect(viewer.extensions.has('ApsBricksHub.Tools')).toBe(true);
+    expect(registerSpy).toHaveBeenCalledWith('App.Tools');
+    expect(viewer.extensions.has('App.Tools')).toBe(true);
     expect(viewer.toolbar.groups).toHaveLength(1);
     const {
       group,
@@ -455,28 +455,28 @@ describe('RealViewerAdapter tool group extension', () => {
       reset,
       swatches,
     } = parts(viewer);
-    expect(group.id).toBe('aps-bricks-hub-tools');
+    expect(group.id).toBe('app-tools');
     expect(group.controls).toHaveLength(4);
     expect(combo).toBeInstanceOf(FakeCombo);
     expect(combo.tooltip).toBe('Paint selection');
-    expect(combo.iconClass).toBe('abh-ico-paint');
+    expect(combo.iconClass).toBe('app-ico-paint');
     expect(swatches.map((s) => s.tooltip)).toEqual([
       'Select elements to paint',
       'Select elements to paint',
       'Select elements to paint',
     ]);
     expect(swatches.map((s) => s.iconClass)).toEqual([
-      'abh-ico-paint-swatch',
-      'abh-ico-paint-swatch',
-      'abh-ico-paint-swatch',
+      'app-ico-paint-swatch',
+      'app-ico-paint-swatch',
+      'app-ico-paint-swatch',
     ]);
-    expect(reset.iconClass).toBe('abh-ico-reset');
+    expect(reset.iconClass).toBe('app-ico-reset');
     expect(exportButton.tooltip).toBe('Export to Excel');
-    expect(exportButton.iconClass).toBe('abh-ico-export');
+    expect(exportButton.iconClass).toBe('app-ico-export');
     expect(geometryButton.tooltip).toBe('Export geometry (GLB)');
-    expect(geometryButton.iconClass).toBe('abh-ico-glb');
+    expect(geometryButton.iconClass).toBe('app-ico-glb');
     expect(ifcButton.tooltip).toBe('Export IFC');
-    expect(ifcButton.iconClass).toBe('abh-ico-ifc');
+    expect(ifcButton.iconClass).toBe('app-ico-ifc');
   });
 
   it('mounts immediately when registered after the model is loaded', async () => {

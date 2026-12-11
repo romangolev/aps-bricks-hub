@@ -1,10 +1,10 @@
 import { isRecord } from '../../shared/guards.js';
-import { ABH_KEYS, defineRecord } from '../storage.js';
+import { APP_KEYS, defineRecord } from '../storage.js';
 import type { ModelInfo, ModelSource } from './modelSet.js';
 import type { ViewerAdapter, ViewNode } from './ViewerAdapter.js';
 
 export const MAX_VIEW_PREF_URNS = 200;
-export const MODEL_VIEWS_KEY = ABH_KEYS.personal.modelViews;
+export const MODEL_VIEWS_KEY = APP_KEYS.personal.modelViews;
 
 export interface ViewPrefs {
   start?: string;

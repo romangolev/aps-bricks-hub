@@ -14,7 +14,7 @@ import {
 } from '../layout/layoutState.js';
 import { paneById, paneKind } from '../layout/paneRegistry.js';
 import { readSettings } from '../settings/settings.js';
-import { ABH_KEYS, defineRecord, getStorageAdapter } from '../storage.js';
+import { APP_KEYS, defineRecord, getStorageAdapter } from '../storage.js';
 import { Skeleton } from '../ui/Skeleton.js';
 import { Hint } from './Hint.js';
 import { TopBar } from './TopBar.js';
@@ -24,7 +24,7 @@ import './app-skeleton.css';
 const FALLBACK_TABS = [paneById('tree').title];
 
 export const LAYOUT_LOCKED = defineRecord<boolean>({
-  key: ABH_KEYS.preference.layoutLocked,
+  key: APP_KEYS.preference.layoutLocked,
   initial: false,
   sanitize: (raw) => raw === true,
 });
@@ -36,7 +36,7 @@ export function isHomeLayout(models: readonly unknown[]): boolean {
 function savedDock(): SerializedDock | null {
   try {
     return (
-      parseLayout(getStorageAdapter().get('local', ABH_KEYS.personal.layout))
+      parseLayout(getStorageAdapter().get('local', APP_KEYS.personal.layout))
         ?.dock ?? null
     );
   } catch {

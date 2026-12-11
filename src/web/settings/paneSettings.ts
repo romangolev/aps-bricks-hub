@@ -19,41 +19,41 @@ import {
   sanitizeView,
 } from '../extensions/modelSummary.js';
 import { sanitizePropertyNames } from '../extensions/propertyNames.js';
-import { ABH_KEYS, defineRecord } from '../storage.js';
+import { APP_KEYS, defineRecord } from '../storage.js';
 
 export const PANE_SETTINGS = {
   summary: {
     view: defineRecord<SummaryView>({
-      key: ABH_KEYS.personal.summaryView,
+      key: APP_KEYS.personal.summaryView,
       initial: DEFAULT_SUMMARY_VIEW,
       sanitize: sanitizeView,
     }),
     properties: defineRecord<readonly string[]>({
-      key: ABH_KEYS.personal.summaryProperties,
+      key: APP_KEYS.personal.summaryProperties,
       initial: DEFAULT_SUMMARY_PROPERTIES,
       sanitize: (raw) => sanitizePropertyNames(raw, DEFAULT_SUMMARY_PROPERTIES),
     }),
     action: defineRecord<ElementAction>({
-      key: ABH_KEYS.personal.summaryAction,
+      key: APP_KEYS.personal.summaryAction,
       initial: 'select',
       sanitize: sanitizeAction,
     }),
   },
   dashboard: {
     view: defineRecord<DashboardView>({
-      key: ABH_KEYS.personal.dashboardView,
+      key: APP_KEYS.personal.dashboardView,
       initial: DEFAULT_DASHBOARD_VIEW,
       sanitize: sanitizeDashboardView,
     }),
     action: defineRecord<ElementAction>({
-      key: ABH_KEYS.personal.dashboardAction,
+      key: APP_KEYS.personal.dashboardAction,
       initial: 'select',
       sanitize: sanitizeAction,
     }),
   },
   tree: {
     view: defineRecord<TreeView>({
-      key: ABH_KEYS.preference.treeView,
+      key: APP_KEYS.preference.treeView,
       initial: DEFAULT_TREE_VIEW,
       sanitize: sanitizeTreeView,
     }),

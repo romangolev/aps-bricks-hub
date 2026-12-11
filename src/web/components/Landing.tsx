@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PRODUCT_NAME, REPO_URL } from '../../shared/brand.js';
 import { useSignIn } from '../api/hooks.js';
 import type { SummaryEntry } from '../extensions/modelSummary.js';
 import { PAINT_PRESETS } from '../extensions/paintBrushes.js';
@@ -18,7 +19,6 @@ import { StateBlock } from './StateBlock.js';
 import { TreeRowView } from './tree/TreeRowView.js';
 
 const APS_URL = 'https://aps.autodesk.com';
-const REPO_URL = 'https://github.com/romangolev/aps-bricks-hub';
 
 const SAMPLE_ENTRIES: SummaryEntry[] = [
   { property: 'Category', value: 'Walls', count: 412 },
@@ -275,7 +275,7 @@ function ExportPanel() {
           <StaticPaintChip key={preset.id} preset={preset} />
         ))}
         <span
-          className={cn(iconButtonClasses, 'abh-paint__reset')}
+          className={cn(iconButtonClasses, 'app-paint__reset')}
           role="img"
           aria-label={t('landing.resetAppearance')}
           title={t('landing.resetAppearance')}
@@ -381,7 +381,7 @@ export function Landing() {
       <footer className="landing-footer">
         <div className="landing-footer__inner">
           <div className="landing-footer__about">
-            <p className="landing-footer__name">APS Bricks Hub</p>
+            <p className="landing-footer__name">{PRODUCT_NAME}</p>
             <p className="landing-footer__copy">{t('landing.footerCopy')}</p>
           </div>
           <nav

@@ -175,7 +175,7 @@ describe('stacked layout', () => {
     renderPath('/model/abc123');
     expect(
       await screen.findByRole('button', { name: 'Collapse Model summary' }),
-    ).toHaveClass('abh-summary__toggle');
+    ).toHaveClass('app-summary__toggle');
     expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute(
       'aria-expanded',
       'false',

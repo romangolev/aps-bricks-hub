@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COUNT_COLUMN, summaryColumn } from '../extensions/modelSummary.js';
 import { PANE_SETTINGS } from '../settings/paneSettings.js';
-import { ABH_KEYS } from '../storage.js';
+import { APP_KEYS } from '../storage.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import {
   act,
@@ -142,7 +142,7 @@ describe('ModelSummaryPanel collapse and counts', () => {
     expect(body).toHaveAttribute('inert');
     expect(body).toHaveAttribute('aria-hidden', 'true');
     expect(
-      document.querySelector('.abh-summary')?.getAttribute('data-collapsed'),
+      document.querySelector('.app-summary')?.getAttribute('data-collapsed'),
     ).toBe('true');
   });
 
@@ -174,7 +174,7 @@ describe('ModelSummaryPanel collapse and counts', () => {
       />,
     );
     const cell = screen.getByText('104,686').closest('td');
-    expect(cell).toHaveClass('abh-num');
+    expect(cell).toHaveClass('app-num');
     expect(cell).toHaveAttribute('title', '104,686');
   });
 });
@@ -258,7 +258,7 @@ describe('DashboardPanel', () => {
 
   it('says so when the saved property is not in the model', async () => {
     window.localStorage.setItem(
-      ABH_KEYS.personal.dashboardView,
+      APP_KEYS.personal.dashboardView,
       JSON.stringify({
         charts: [{ property: 'Level' }, { property: 'Category' }],
         properties: ['Category', 'Level'],
@@ -452,7 +452,7 @@ describe('DashboardPanel', () => {
 
   it('keeps custom dashboard empty instead of falling back to Material on non-IFC models', async () => {
     window.localStorage.setItem(
-      ABH_KEYS.personal.dashboardView,
+      APP_KEYS.personal.dashboardView,
       JSON.stringify({
         charts: [{ property: 'FireRating' }],
         properties: ['FireRating'],
@@ -503,7 +503,7 @@ describe('SummaryTable scroll region', () => {
   it('is not focusable when nothing scrolls', () => {
     stubScroll(100, 100);
     const { container } = render(<SummaryTable entries={entries} />);
-    const wrap = container.querySelector('.abh-table-wrap');
+    const wrap = container.querySelector('.app-table-wrap');
     expect(wrap).not.toHaveAttribute('tabindex');
     expect(wrap).not.toHaveAttribute('aria-label');
   });
@@ -522,7 +522,7 @@ describe('SummaryTable scroll region', () => {
     const { container } = render(<SummaryTable entries={entries} />);
     for (const cell of container.querySelectorAll('tbody td')) {
       expect(cell).toHaveAttribute('title');
-      expect(cell.querySelector('.abh-clamp')).not.toBeNull();
+      expect(cell.querySelector('.app-clamp')).not.toBeNull();
     }
   });
 });
@@ -677,7 +677,7 @@ describe('summary view, copy and row actions', () => {
       ).toBeNull(),
     );
     expect(
-      JSON.parse(window.localStorage.getItem('abh.summary.view.v1') ?? '{}'),
+      JSON.parse(window.localStorage.getItem('app.summary.view.v1') ?? '{}'),
     ).toMatchObject({ density: 'compact', showProperty: false });
   });
 

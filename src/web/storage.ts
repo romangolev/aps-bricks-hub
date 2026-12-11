@@ -5,66 +5,66 @@ import {
   type StorageArea,
 } from './storageAdapter.js';
 
-export const ABH_KEYS = {
+export const APP_KEYS = {
   personal: {
-    layout: 'abh.layout.v2',
-    openModels: 'abh.models.open',
-    lastSession: 'abh.models.session.v1',
-    modelOwner: 'abh.models.owner',
-    recentModels: 'abh.models.recent',
-    pinned: 'abh.docs.pinned',
-    hiddenModels: 'abh.models.hidden',
-    modelTints: 'abh.models.tints.v1',
-    modelViews: 'abh.models.views.v1',
-    hubHint: 'abh.hint.hubs.dismissed.v1',
-    setupGuideSeen: 'abh.setup.guide.seen.v1',
-    onboardingHints: 'abh.hint.onboarding.v1',
-    summaryView: 'abh.summary.view.v1',
-    summaryProperties: 'abh.summary.properties.v1',
-    summaryAction: 'abh.summary.action.v1',
-    dashboardAction: 'abh.dashboard.action.v1',
-    dashboardView: 'abh.dashboard.view.v1',
-    saved: 'abh.saved.v1',
-    recentCommands: 'abh.commands.recent.v1',
-    layoutInstances: 'abh.layout.instances.v1',
-    workspaces: 'abh.workspaces.v1',
+    layout: 'app.layout.v2',
+    openModels: 'app.models.open',
+    lastSession: 'app.models.session.v1',
+    modelOwner: 'app.models.owner',
+    recentModels: 'app.models.recent',
+    pinned: 'app.docs.pinned',
+    hiddenModels: 'app.models.hidden',
+    modelTints: 'app.models.tints.v1',
+    modelViews: 'app.models.views.v1',
+    hubHint: 'app.hint.hubs.dismissed.v1',
+    setupGuideSeen: 'app.setup.guide.seen.v1',
+    onboardingHints: 'app.hint.onboarding.v1',
+    summaryView: 'app.summary.view.v1',
+    summaryProperties: 'app.summary.properties.v1',
+    summaryAction: 'app.summary.action.v1',
+    dashboardAction: 'app.dashboard.action.v1',
+    dashboardView: 'app.dashboard.view.v1',
+    saved: 'app.saved.v1',
+    recentCommands: 'app.commands.recent.v1',
+    layoutInstances: 'app.layout.instances.v1',
+    workspaces: 'app.workspaces.v1',
   },
   preference: {
-    settings: 'abh-settings-v1',
-    layoutLocked: 'abh.layout.locked',
-    treeView: 'abh.tree.view',
-    snapshot: 'abh.snapshot.v1',
-    notifications: 'abh.notify.v1',
-    commandPins: 'abh.commands.pinned.v1',
-    viewerKeys: 'abh.commands.viewer.keys.v1',
-    shareInclude: 'abh.share.v1',
-    charts: 'abh.charts.v1',
-    topbar: 'abh.topbar.v1',
+    settings: 'app-settings-v1',
+    layoutLocked: 'app.layout.locked',
+    treeView: 'app.tree.view',
+    snapshot: 'app.snapshot.v1',
+    notifications: 'app.notify.v1',
+    commandPins: 'app.commands.pinned.v1',
+    viewerKeys: 'app.commands.viewer.keys.v1',
+    shareInclude: 'app.share.v1',
+    charts: 'app.charts.v1',
+    topbar: 'app.topbar.v1',
   },
 } as const;
 
-export const ABH_RETIRED_PERSONAL_KEYS: readonly string[] = [
-  'abh.summary.scope.v1',
+export const APP_RETIRED_PERSONAL_KEYS: readonly string[] = [
+  'app.summary.scope.v1',
 ];
 
-export const ABH_PREFIXES = {
-  pane: 'abh.pane.',
-  paint: 'abh.paint.',
-  tool: 'abh.tool.',
-  models: 'abh.models.',
-  summary: 'abh.summary.',
-  dashboard: 'abh.dashboard.',
-  hint: 'abh.hint.',
+export const APP_PREFIXES = {
+  pane: 'app.pane.',
+  paint: 'app.paint.',
+  tool: 'app.tool.',
+  models: 'app.models.',
+  summary: 'app.summary.',
+  dashboard: 'app.dashboard.',
+  hint: 'app.hint.',
 } as const;
 
-export const ABH_PERSONAL_PREFIXES: readonly string[] = [
-  ABH_PREFIXES.pane,
-  ABH_PREFIXES.paint,
+export const APP_PERSONAL_PREFIXES: readonly string[] = [
+  APP_PREFIXES.pane,
+  APP_PREFIXES.paint,
 ];
 
-export const ABH_PREFERENCE_PREFIXES: readonly string[] = [ABH_PREFIXES.tool];
+export const APP_PREFERENCE_PREFIXES: readonly string[] = [APP_PREFIXES.tool];
 
-export const FORGET_EVENT = 'abh:forget';
+export const FORGET_EVENT = 'app:forget';
 
 let adapter: StorageAdapter = browserAdapter;
 
@@ -79,22 +79,22 @@ export function getStorageAdapter(): StorageAdapter {
 }
 
 const personalKeys = new Set<string>([
-  ...Object.values(ABH_KEYS.personal),
-  ...ABH_RETIRED_PERSONAL_KEYS,
+  ...Object.values(APP_KEYS.personal),
+  ...APP_RETIRED_PERSONAL_KEYS,
 ]);
-const preferenceKeys = new Set<string>(Object.values(ABH_KEYS.preference));
+const preferenceKeys = new Set<string>(Object.values(APP_KEYS.preference));
 
 export function isPersonalKey(key: string): boolean {
   return (
     personalKeys.has(key) ||
-    ABH_PERSONAL_PREFIXES.some((prefix) => key.startsWith(prefix))
+    APP_PERSONAL_PREFIXES.some((prefix) => key.startsWith(prefix))
   );
 }
 
 export function isPreferenceKey(key: string): boolean {
   return (
     preferenceKeys.has(key) ||
-    ABH_PREFERENCE_PREFIXES.some((prefix) => key.startsWith(prefix))
+    APP_PREFERENCE_PREFIXES.some((prefix) => key.startsWith(prefix))
   );
 }
 
@@ -215,7 +215,7 @@ export interface RecordFamily<T, A> {
 export function defineRecordFamily<T, A>(
   spec: RecordFamilySpec<T, A>,
 ): RecordFamily<T, A> {
-  if (!ABH_PERSONAL_PREFIXES.includes(spec.prefix)) {
+  if (!APP_PERSONAL_PREFIXES.includes(spec.prefix)) {
     throw new Error(`Unregistered personal prefix: ${spec.prefix}`);
   }
   const cache = new Map<string, PersistedRecord<T>>();

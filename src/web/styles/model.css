@@ -22,7 +22,7 @@
   box-shadow: var(--shadow-inset);
 }
 
-.model-viewer .abh-viewer-pane {
+.model-viewer .app-viewer-pane {
   position: absolute;
   inset: 0;
   height: auto;
@@ -97,20 +97,20 @@
   outline-offset: calc(var(--ring-width) * -1);
 }
 
-.stack .abh-mock__button {
+.stack .app-mock__button {
   width: var(--hit-target);
   height: var(--hit-target);
 }
 
-.stack .abh-viewer-models__trigger {
+.stack .app-viewer-models__trigger {
   min-height: var(--hit-target);
 }
 
-.stack .abh-chart__tools {
+.stack .app-chart__tools {
   height: auto;
 }
 
-.stack .abh-chart__tools [data-slot="icon-button"] {
+.stack .app-chart__tools [data-slot="icon-button"] {
   width: var(--hit-target);
   height: var(--hit-target);
 }
@@ -141,7 +141,7 @@
   height: max(360px, 62vh);
 }
 
-.stack .abh-table-wrap {
+.stack .app-table-wrap {
   flex: none;
   overflow: visible;
 }

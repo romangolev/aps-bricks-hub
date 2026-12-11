@@ -45,10 +45,10 @@ export function ModelTintSwatch({
   const popupRef = useRef<HTMLDivElement>(null);
   const value = tint?.strength ?? strength;
   return (
-    <span className="abh-models__tint">
+    <span className="app-models__tint">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
-          className="abh-models__swatch"
+          className="app-models__swatch"
           style={tint ? { backgroundColor: tint.color } : undefined}
           aria-label={t('tint.aria', { name: modelName })}
           title={
@@ -62,23 +62,23 @@ export function ModelTintSwatch({
         />
         <PopoverPopup
           ref={popupRef}
-          className="abh-tint"
+          className="app-tint"
           align="end"
           initialFocus={popupRef}
         >
           <PopoverTitle
-            className="abh-tint__title"
+            className="app-tint__title"
             render={<p />}
             title={modelName}
           >
             {modelName}
           </PopoverTitle>
-          <div className="abh-tint__swatches">
+          <div className="app-tint__swatches">
             {palette.map((hex) => (
               <button
                 key={hex}
                 type="button"
-                className="abh-tint__swatch"
+                className="app-tint__swatch"
                 style={{ backgroundColor: hex }}
                 aria-label={t('tint.ariaColor', {
                   name: modelName,
@@ -92,7 +92,7 @@ export function ModelTintSwatch({
               />
             ))}
           </div>
-          <div className="abh-tint__strength">
+          <div className="app-tint__strength">
             <span>{t('tint.strength')}</span>
             <Slider
               min={MIN_TINT_STRENGTH}
@@ -104,7 +104,7 @@ export function ModelTintSwatch({
             />
             <span>{Math.round(value * 100)}%</span>
           </div>
-          <div className="abh-tint__actions">
+          <div className="app-tint__actions">
             <Button
               disabled={!tint}
               onClick={() => {
@@ -115,9 +115,9 @@ export function ModelTintSwatch({
               {t('tint.clear')}
             </Button>
           </div>
-          <details className="abh-tint__palette">
+          <details className="app-tint__palette">
             <summary>{t('tint.editPalette')}</summary>
-            <div className="abh-tint__inputs">
+            <div className="app-tint__inputs">
               {palette.map((hex, index) => (
                 <input
                   key={index}

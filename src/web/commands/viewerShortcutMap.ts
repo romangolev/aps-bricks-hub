@@ -1,7 +1,7 @@
 import { isRecord } from '../../shared/guards.js';
 import type { MessageId } from '../i18n/en.js';
 import { translateNow } from '../i18n/i18n.js';
-import { ABH_KEYS, defineRecord } from '../storage.js';
+import { APP_KEYS, defineRecord } from '../storage.js';
 import { parseShortcut } from './shortcuts.js';
 
 export interface ViewerShortcut {
@@ -94,7 +94,7 @@ export function readViewerShortcutOverrides(
 }
 
 export const VIEWER_SHORTCUT_KEYS = defineRecord<Record<string, string>>({
-  key: ABH_KEYS.preference.viewerKeys,
+  key: APP_KEYS.preference.viewerKeys,
   initial: {},
   sanitize: readViewerShortcutOverrides,
 });

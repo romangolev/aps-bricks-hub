@@ -172,7 +172,7 @@ describe('combined entries in the open-models store', () => {
     const store = createOpenModelsStore();
     store.open('a', { file: 'A.rvt' });
     store.addTo('a', 'b');
-    const restored = parseOpenModels(session.get('session', 'abh.models.open'));
+    const restored = parseOpenModels(session.get('session', 'app.models.open'));
     expect(restored.models).toEqual([
       { urn: 'a', context: { file: 'A.rvt', with: 'b' } },
     ]);
@@ -202,7 +202,7 @@ describe('positions of a combined tab', () => {
     const store = createOpenModelsStore();
     store.open('a', { file: 'A.rvt', with: 'b,c' });
     store.setView('a', { offsets: { b: [1, 2, 3] }, spread: 423_000 });
-    const restored = parseOpenModels(session.get('session', 'abh.models.open'));
+    const restored = parseOpenModels(session.get('session', 'app.models.open'));
     expect(restored.models[0]).toMatchObject({
       urn: 'a',
       offsets: { b: [1, 2, 3] },

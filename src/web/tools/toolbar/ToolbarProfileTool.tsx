@@ -15,7 +15,7 @@ import {
 } from '../kernel/ViewerTool.js';
 import { TOOLBAR_PROFILES, type ToolbarProfileId } from './nativeControls.js';
 
-export const TOOLBAR_SETTINGS_KEY = 'abh.tool.toolbar.v1';
+export const TOOLBAR_SETTINGS_KEY = 'app.tool.toolbar.v1';
 export const MAX_HIDDEN_CONTROLS = 40;
 
 export interface ToolbarSettings extends ToolSettings {

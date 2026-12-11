@@ -50,7 +50,7 @@ function sessionCookiesOf(res: request.Response): string {
   const cookies = ([] as string[]).concat(res.headers['set-cookie'] ?? []);
   return cookies
     .map((value) => value.split(';')[0] ?? '')
-    .filter((value) => value.startsWith('aps-bricks-session'))
+    .filter((value) => value.startsWith('app-session'))
     .join('; ');
 }
 

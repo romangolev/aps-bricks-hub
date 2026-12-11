@@ -8,7 +8,7 @@ import type { ElementAction } from '../extensions/elementActions.js';
 import type { MessageId } from '../i18n/en.js';
 import { lazyLabels } from '../i18n/lazyLabels.js';
 import {
-  ABH_KEYS,
+  APP_KEYS,
   defineRecord,
   type PersistedRecord,
   usePersisted,
@@ -72,7 +72,7 @@ export const DEFAULT_CHART_SETTINGS: ChartSettings = {
 
 export const CHART_SETTINGS: PersistedRecord<ChartSettings> =
   defineRecord<ChartSettings>({
-    key: ABH_KEYS.preference.charts,
+    key: APP_KEYS.preference.charts,
     initial: DEFAULT_CHART_SETTINGS,
     sanitize: (raw) => {
       const source = isRecord(raw) ? raw : {};

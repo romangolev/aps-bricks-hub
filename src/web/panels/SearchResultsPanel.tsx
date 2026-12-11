@@ -141,10 +141,10 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
   const failed = outcome?.failedModels ?? [];
 
   return (
-    <Card className="abh-search" aria-label={t('search.title')}>
-      <CardHeader className="abh-search__header">
+    <Card className="app-search" aria-label={t('search.title')}>
+      <CardHeader className="app-search__header">
         <CardTitle>{t('search.title')}</CardTitle>
-        <span className="abh-muted">
+        <span className="app-muted">
           {outcome
             ? t('search.results', {
                 count: items.length,
@@ -154,7 +154,7 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
         </span>
       </CardHeader>
       <form
-        className="abh-search__form"
+        className="app-search__form"
         onSubmit={(event) => {
           event.preventDefault();
           void search();
@@ -180,7 +180,7 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
           {t('search.attributes')}
         </Button>
       </form>
-      <div className="abh-search__actions">
+      <div className="app-search__actions">
         <Button
           disabled={!resolved || none}
           onClick={() => resolved?.selectModelIds(items)}
@@ -210,7 +210,7 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
       </div>
       {saveName !== null ? (
         <form
-          className="abh-search__save"
+          className="app-search__save"
           aria-label={t('search.saveAsSet')}
           onSubmit={(event) => {
             event.preventDefault();
@@ -276,7 +276,7 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
         />
       ) : null}
       {outcome?.truncated ? (
-        <p className="abh-search__notice">
+        <p className="app-search__notice">
           {t('search.truncated', {
             count: MAX_SEARCH_RESULTS,
             num: formatCount(MAX_SEARCH_RESULTS, language),
@@ -284,27 +284,27 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
         </p>
       ) : null}
       {failed.length > 0 ? (
-        <p className="abh-search__notice">
+        <p className="app-search__notice">
           {t('search.notSearched', {
             names: failed.map((id) => labels.get(id) ?? id).join(', '),
           })}
         </p>
       ) : null}
       {stale ? (
-        <div className="abh-search__stale" role="status">
+        <div className="app-search__stale" role="status">
           <span>{t('search.stale')}</span>
           <Button onClick={() => void search()}>{t('search.again')}</Button>
         </div>
       ) : null}
       {items.length > 0 ? (
         <div
-          className="abh-search__list"
+          className="app-search__list"
           ref={scrollRef}
           role="listbox"
           aria-label={t('search.resultsList')}
         >
           <div
-            className="abh-search__spacer"
+            className="app-search__spacer"
             style={{ height: virtualizer.getTotalSize() }}
           >
             {virtualizer.getVirtualItems().map((virtual) => {
@@ -317,7 +317,7 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
                   type="button"
                   role="option"
                   aria-selected={false}
-                  className="abh-search__row"
+                  className="app-search__row"
                   style={{
                     position: 'absolute',
                     top: 0,
@@ -332,12 +332,12 @@ export function SearchResultsPanel({ adapter }: SearchResultsPanelProps) {
                   }}
                 >
                   <span
-                    className="abh-search__name"
+                    className="app-search__name"
                     title={name ?? `#${item.dbId}`}
                   >
                     {name ?? `#${item.dbId}`}
                   </span>
-                  <span className="abh-search__model">
+                  <span className="app-search__model">
                     {labels.get(item.modelId) ?? item.modelId}
                   </span>
                 </button>

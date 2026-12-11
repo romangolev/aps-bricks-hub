@@ -41,7 +41,7 @@ import { ModelRouteSync } from '../routes/ModelRouteSync.js';
 import { useSettings } from '../settings/SettingsContext.js';
 import { type Language, readSettings } from '../settings/settings.js';
 import {
-  ABH_KEYS,
+  APP_KEYS,
   defineRecord,
   FORGET_EVENT,
   getStorageAdapter,
@@ -128,10 +128,10 @@ const DockLayout = lazy(() =>
 
 export { STACKED_MAX_WIDTH, STACKED_QUERY } from './breakpoint.js';
 export const LAYOUT_WRITE_DELAY_MS = 300;
-export const LOCK_KEY = ABH_KEYS.preference.layoutLocked;
+export const LOCK_KEY = APP_KEYS.preference.layoutLocked;
 
 const USER_INSTANCES = defineRecord<UserInstances>({
-  key: ABH_KEYS.personal.layoutInstances,
+  key: APP_KEYS.personal.layoutInstances,
   initial: {},
   sanitize: sanitizeUserInstances,
 });
@@ -717,7 +717,7 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
   useEffect(() => {
     if (!import.meta.env.DEV || !isMockViewer()) return;
     const target = window as unknown as Record<string, unknown>;
-    target.__abhLayout = {
+    target.__appLayout = {
       movePane: api.movePane,
       togglePane: api.togglePane,
       addInstance: api.addInstance,
@@ -735,13 +735,13 @@ export function LayoutProvider({ main, openModels }: LayoutProviderProps) {
       canReopen: api.canReopen,
       workspaces: () => api.workspaces,
     };
-    target.__abhMeasureRows = () => {
+    target.__appMeasureRows = () => {
       const adapter = currentAdapter();
       return adapter ? (peekLeafRows(adapter) ?? []) : [];
     };
     return () => {
-      delete target.__abhLayout;
-      delete target.__abhMeasureRows;
+      delete target.__appLayout;
+      delete target.__appMeasureRows;
     };
   }, [api, modelStore, lifecycle]);
 

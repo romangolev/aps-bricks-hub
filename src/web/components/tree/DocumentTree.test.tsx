@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_COMBINED_MODELS } from '../../../shared/combined.js';
 import { thumbnailPath } from '../../api/client.js';
 import { createOpenModelsStore } from '../../api/openModels.js';
-import { ABH_KEYS } from '../../storage.js';
+import { APP_KEYS } from '../../storage.js';
 import { MODEL_SETS } from '../../store/modelSets.js';
 import { notifications } from '../../tasks/notifications.js';
 import {
@@ -89,7 +89,7 @@ describe('DocumentTree metadata', () => {
     installMemoryStorage();
     if (view) {
       window.localStorage.setItem(
-        ABH_KEYS.preference.treeView,
+        APP_KEYS.preference.treeView,
         JSON.stringify(view),
       );
     }
@@ -689,7 +689,7 @@ describe('DocumentTree file rows', () => {
   ) {
     installMemoryStorage();
     window.localStorage.setItem(
-      ABH_KEYS.preference.treeView,
+      APP_KEYS.preference.treeView,
       JSON.stringify({ ...DEFAULT_TREE_VIEW, ...view }),
     );
     mockFetch({
@@ -1616,7 +1616,7 @@ async function renderProject(
 ) {
   installMemoryStorage();
   window.localStorage.setItem(
-    ABH_KEYS.preference.treeView,
+    APP_KEYS.preference.treeView,
     JSON.stringify({ ...DEFAULT_TREE_VIEW, ...view }),
   );
   const fetchMock = mockFetch(routes);

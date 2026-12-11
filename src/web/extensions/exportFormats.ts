@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../shared/brand.js';
 import { flag, isRecord, required } from '../../shared/guards.js';
 import { translateNow } from '../i18n/i18n.js';
 import { lazyLabels } from '../i18n/lazyLabels.js';
@@ -157,7 +158,7 @@ export const COLUMN_FORMAT_LABELS = lazyLabels<ColumnFormat>({
   measure: 'export.columnFormat.measure',
 });
 
-export const EXPORTER_NAME = 'APS Bricks Hub';
+export const EXPORTER_NAME = PRODUCT_NAME;
 
 export const FORMAT_LABELS = lazyLabels<ExportFormat>({
   xlsx: 'export.format.xlsx',

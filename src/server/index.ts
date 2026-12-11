@@ -38,7 +38,7 @@ export function createApp(
   }
   app.use(
     cookieSession({
-      name: 'aps-bricks-session',
+      name: 'app-session',
       keys: [config.sessionSecret],
       maxAge: SESSION_MAX_AGE_MS,
       httpOnly: true,

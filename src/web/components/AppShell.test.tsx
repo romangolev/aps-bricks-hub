@@ -12,7 +12,7 @@ import { notifyUnauthorized } from '../api/client.js';
 import { resetSessionEnded } from '../api/hooks.js';
 import { LAYOUT_VERSION } from '../layout/layoutState.js';
 import { createAppRouter } from '../routes/router.js';
-import { ABH_KEYS } from '../storage.js';
+import { APP_KEYS } from '../storage.js';
 import {
   createTestClient,
   installMemoryStorage,
@@ -61,7 +61,7 @@ function twoPaneDock() {
 
 function writeSavedLayout(dock: unknown) {
   window.localStorage.setItem(
-    ABH_KEYS.personal.layout,
+    APP_KEYS.personal.layout,
     JSON.stringify({
       version: LAYOUT_VERSION,
       layout: { dock, treeWidth: 300 },

@@ -2,7 +2,7 @@ import { getStorageAdapter } from './storage.js';
 import type { StorageAdapter } from './storageAdapter.js';
 
 const LEGACY_PREFIX = 'bsh';
-const CURRENT_PREFIX = 'abh';
+const CURRENT_PREFIX = 'app';
 
 export function migrateLegacyStorage(
   adapter: StorageAdapter = getStorageAdapter(),

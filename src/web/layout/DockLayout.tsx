@@ -74,8 +74,8 @@ import { type HostStore, PaneSlot } from './ViewerHost.js';
 import './dockTheme.css';
 
 export const DOCK_THEME: DockviewTheme = {
-  name: 'abh',
-  className: 'abh-dock',
+  name: 'app',
+  className: 'app-dock',
   gap: GAP,
   dndOverlayMounting: 'absolute',
   dndPanelOverlay: 'group',

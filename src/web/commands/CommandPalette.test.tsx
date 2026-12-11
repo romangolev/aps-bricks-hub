@@ -115,7 +115,7 @@ describe('CommandPalette', () => {
   });
 
   it('lists recent commands first when the query is empty', () => {
-    window.localStorage.setItem('abh.commands.recent.v1', '["b"]');
+    window.localStorage.setItem('app.commands.recent.v1', '["b"]');
     setup([
       { id: 'a', title: 'Alpha', group: 'G', run: () => undefined },
       { id: 'b', title: 'Beta', group: 'G', run: () => undefined },
@@ -385,7 +385,7 @@ describe('CommandPalette', () => {
       (_, index) => `cmd-${index}`,
     );
     window.localStorage.setItem(
-      'abh.commands.pinned.v1',
+      'app.commands.pinned.v1',
       JSON.stringify(stored),
     );
     notifications.clear();

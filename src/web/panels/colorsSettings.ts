@@ -17,7 +17,7 @@ export interface ColorsSettings {
   rules: RuleSet;
 }
 
-export const COLORS_SETTINGS_KEY = 'abh.pane.colors.v1';
+export const COLORS_SETTINGS_KEY = 'app.pane.colors.v1';
 
 export { toHexColor as hexColor } from '../extensions/colorBy.js';
 

@@ -39,7 +39,7 @@ describe('command pins', () => {
 
   it('sanitises stored pins to unique non-empty ids within the limit', () => {
     window.localStorage.setItem(
-      'abh.commands.pinned.v1',
+      'app.commands.pinned.v1',
       JSON.stringify([
         'a',
         'a',

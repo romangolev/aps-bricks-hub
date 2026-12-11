@@ -346,7 +346,7 @@ describe('Paint settings window', () => {
     renderWindow();
     fireEvent.click(screen.getByRole('button', { name: 'Reset shortcuts' }));
     expect(
-      window.localStorage.getItem('abh.commands.viewer.keys.v1'),
+      window.localStorage.getItem('app.commands.viewer.keys.v1'),
     ).toBeNull();
   });
 });

@@ -159,7 +159,7 @@ describe('production saved kinds', () => {
     expect(upsertSaved(newer)).toBe(false);
     expect(
       importSaved(
-        JSON.stringify({ format: 'abh-saved', version: 2, items: [newer] }),
+        JSON.stringify({ format: 'app-saved', version: 2, items: [newer] }),
       ),
     ).toMatchObject({ accepted: 0, rejected: 1 });
     expect(VIEWPOINTS.list()).toEqual([]);
@@ -215,7 +215,7 @@ describe('production saved kinds', () => {
   it('imports items from the previous envelope', () => {
     const result = importSaved(
       JSON.stringify({
-        format: 'abh-saved',
+        format: 'app-saved',
         version: 1,
         items: [
           {

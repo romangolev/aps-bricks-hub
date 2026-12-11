@@ -35,7 +35,7 @@ User data is exempt: colours a person picks or saves (paint palettes, model tint
 - Forced colors: `global.css` and `layout/dockTheme.css` keep a `@media (forced-colors: active)` block. Selection and checked items set `forced-color-adjust: none` with `Highlight` and `HighlightText`, buttons and the active tab keep a `ButtonText` or `Highlight` border, and focus uses `outline-color: Highlight`. `e2e/a11y_audit.py` asserts the focused tab outline and the active tab border under emulated forced colors.
 - Contrast: text is 4.5:1 and UI is 3:1 in both themes. `src/web/styles/contrast.test.ts` reads the tokens and fails below those ratios.
 - Zoom and text size: the shell has to work at 200% zoom (640x400) and at 125% text (1280x800) with no horizontal overflow, no clipped text and a top bar that fits. Below 700 px the top bar hides `.brand__name` and keeps the mark.
-- Hit targets: `--hit-target` is `max(44px, …)` under `(pointer: coarse), (max-width: 875px)`, so the whole stacked layout, not only the narrow screen, gets touch-sized controls. Stacked rows, model tabs, model close buttons and the viewer chrome follow it; inline table links (`.abh-row-pick`) keep their text height.
+- Hit targets: `--hit-target` is `max(44px, …)` under `(pointer: coarse), (max-width: 875px)`, so the whole stacked layout, not only the narrow screen, gets touch-sized controls. Stacked rows, model tabs, model close buttons and the viewer chrome follow it; inline table links (`.app-row-pick`) keep their text height.
 
 ### Version badges
 
@@ -58,7 +58,7 @@ Every modal is the `Dialog` primitive (`ui/Dialog.tsx`): a native `<dialog>` ope
 
 The main Settings window is two parts (`settings/SettingsShell.tsx`, `.settings-nav`): a vertical tab list of sections on the left and the selected section's options on the right, in a fixed-size `xl` dialog so it does not jump between sections. In the stacked layout it shows the section list first and a section opens with a Back button. The list is the `Tabs` primitive, vertical: the selected tab uses the tree row highlight (ghost fill and a signal-blue start bar) and `Highlight` under forced colours. Sections come from `registerSettingsSection` (`settings/settingsSections.ts`), never from the shell.
 
-Every settings window body is a `.settings` block of `.settings__section` groups (a `fieldset` with a `legend.settings__heading` where the controls form a group). A field is a `Field` with `layout="row"` (`SettingsField` wraps it): label on the left, control on the right, hint under the control; below 32rem of window width the row stacks. On and off settings use `SwitchRow` (label and hint on the left, `Switch` on the right). Buttons are `Button` in a `.settings__actions` row, and lists of rows (saved items, overrides, grouping levels) use `ItemList` and `ItemRow`, whose rows wrap on narrow widths. Inputs and selects outside a settings window are the same `Input` and `Select` primitives. Do not use the quiet pane label (`variant="quiet"`) inside a settings window. The in-viewer badge (`.abh-viewer-badge`) is for Share results only. Slow work reports in the Task Center.
+Every settings window body is a `.settings` block of `.settings__section` groups (a `fieldset` with a `legend.settings__heading` where the controls form a group). A field is a `Field` with `layout="row"` (`SettingsField` wraps it): label on the left, control on the right, hint under the control; below 32rem of window width the row stacks. On and off settings use `SwitchRow` (label and hint on the left, `Switch` on the right). Buttons are `Button` in a `.settings__actions` row, and lists of rows (saved items, overrides, grouping levels) use `ItemList` and `ItemRow`, whose rows wrap on narrow widths. Inputs and selects outside a settings window are the same `Input` and `Select` primitives. Do not use the quiet pane label (`variant="quiet"`) inside a settings window. The in-viewer badge (`.app-viewer-badge`) is for Share results only. Slow work reports in the Task Center.
 
 ### Form controls
 
@@ -77,7 +77,7 @@ Form controls are primitives in `src/web/ui/`, and each one is a styled native e
 - A `FieldLabel` with a `layout` is itself the row and wraps its text and its control, as `<label>` did before. `FieldContent` and `FieldTitle` are the text column of a switch row.
 - Checked and disabled states are styled with `checked:` and `disabled:`, and the forced-colours rule reads `:checked`, so an uncontrolled control is covered too; a controlled `Checkbox`, `Radio` or `Switch` also writes `data-checked`.
 - Colour and file inputs stay native `input` elements.
-- A width or a flex rule for a control is app CSS on `[data-slot="input"]`, `[data-slot="select"]` or `[data-slot="number-field"]` in its container (`.abh-select` caps a pane select at 240px).
+- A width or a flex rule for a control is app CSS on `[data-slot="input"]`, `[data-slot="select"]` or `[data-slot="number-field"]` in its container (`.app-select` caps a pane select at 240px).
 - `noLabelWithoutControl` knows the primitives through `inputComponents` in `biome.json`.
 
 ### Display primitives
@@ -117,7 +117,7 @@ To add a component, run `npx shadcn@latest add <name>`. `components.json` puts i
 | `TableCell` | `td`, or `th scope="row"` with `rowHeader` | `numeric` |
 | `TableResizeHandle` | `hr` (a focusable separator) at the end edge of a `TableHead` | `label` (required), `value` (width in px), `active` |
 
-- The Summary tables are the only user so far. They keep the `abh-table` app classes, because `.abh-table` is shared with the Dashboard tile, the Export preview, the shortcut lists and the printed report. Those app classes win over the primitive's utilities through the layers, so the look did not change.
+- The Summary tables are the only user so far. They keep the `app-table` app classes, because `.app-table` is shared with the Dashboard tile, the Export preview, the shortcut lists and the printed report. Those app classes win over the primitive's utilities through the layers, so the look did not change.
 - The column model comes from `@tanstack/react-table` v9 (`useTable`, with `columnSizingFeature`, `columnResizingFeature` and `rowSortingFeature` with `createSortedRowModel`). Each layout builds a column list (`id`, header, cell, and a `meta` with the cell classes and attributes) and a list of lines in display order; one `Grid` component renders any of them.
 - `view.sort` (`count` or `value`) sets the view order in `viewEntries()` and `pivotTree()`, because copy, CSV and the Excel export read the same entries. Header sorting is a table feature: the flat table and each block of the grouped layout sort by a `TableSortHead` button (ascending, descending, back to the view order), and the state lives in the Summary component, so a preset or a share link never stores it. Pivot and decorative tables offer no sorting, because their row order is the hierarchy or the mock-up.
 - Column resizing: every Summary header has a handle named `Resize <column> column`. Until a handle is used the table keeps the automatic layout. The first drag or arrow key measures every column, switches the table to the fixed layout at those widths and then changes the one column (16 px per arrow key, 48 to 1600 px). A double click or Enter on any handle returns the table to automatic widths. Widths live in the table instance only: they are not stored and each grouped block has its own. The header cell carries its name in `aria-label`, so the handle does not become part of the column name. The stacked layout hides the handles, and a `decorative` table has none.
@@ -173,9 +173,9 @@ Each docked pane body is a `pane` size container, so pane CSS uses `@container p
 
 Dark and light share every token role and change only values, so components never branch on theme.
 
-- `theme/theme.ts` holds the `Theme` type and the legacy `abh-theme` key. `ThemeContext.tsx` provides `useTheme()` (`theme`, `preference`, `setTheme`, `toggleTheme`). It throws outside the provider.
+- `theme/theme.ts` holds the `Theme` type and the legacy `app-theme` key. `ThemeContext.tsx` provides `useTheme()` (`theme`, `preference`, `setTheme`, `toggleTheme`). It throws outside the provider.
 - The theme is the `data-theme` attribute on `<html>`, together with `color-scheme`.
-- The choice is `theme` in app settings (`abh-settings-v1`): `system`, `light` or `dark`. `system` follows `prefers-color-scheme` live; the top bar toggle stores an explicit choice. An inline script in `index.html` reads the setting, and the legacy `abh-theme` key until it is migrated, then sets the theme before first paint.
+- The choice is `theme` in app settings (`app-settings-v1`): `system`, `light` or `dark`. `system` follows `prefers-color-scheme` live; the top bar toggle stores an explicit choice. An inline script in `index.html` reads the setting, and the legacy `app-theme` key until it is migrated, then sets the theme before first paint.
 - Tests that render themed components import `render` from `src/web/test/render.tsx`.
 
 ### Theme packs
@@ -196,7 +196,7 @@ The Autodesk Viewer follows the app theme: `dark-theme` or `light-theme`, plus a
 
 `viewer/viewerChrome.css` restyles the native Autodesk UI (toolbar, panels, menus, alerts) with the same tokens. The ViewCube and CSS injected by extensions stay native.
 
-Autodesk injects its stylesheet after ours and hard-codes colors per theme. Every rule is therefore prefixed with `html .abh-viewer-surface .adsk-viewing-viewer`, and `!important` is used only where Autodesk uses it.
+Autodesk injects its stylesheet after ours and hard-codes colors per theme. Every rule is therefore prefixed with `html .app-viewer-surface .adsk-viewing-viewer`, and `!important` is used only where Autodesk uses it.
 
 To add a rule:
 

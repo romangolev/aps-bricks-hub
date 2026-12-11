@@ -13,9 +13,9 @@ import type {
 } from './toolGroupController.js';
 import type { PaintSwatchSpec } from './ViewerAdapter.js';
 
-export const TOOLS_EXTENSION_ID = 'ApsBricksHub.Tools';
-export const PAINT_ICON_CLASS = 'abh-ico-paint';
-export const RESET_ICON_CLASS = 'abh-ico-reset';
+export const TOOLS_EXTENSION_ID = 'App.Tools';
+export const PAINT_ICON_CLASS = 'app-ico-paint';
+export const RESET_ICON_CLASS = 'app-ico-reset';
 
 export interface ToolsExtensionOptions {
   controller: ToolGroupController;
@@ -24,7 +24,7 @@ export interface ToolsExtensionOptions {
 const registeredManagers = new WeakSet<ExtensionManager>();
 
 export function swatchIconClass(id: string): string {
-  return `abh-ico-${id}`;
+  return `app-ico-${id}`;
 }
 
 function isToolsOptions(value: unknown): value is ToolsExtensionOptions {

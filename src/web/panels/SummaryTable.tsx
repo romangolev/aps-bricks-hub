@@ -95,7 +95,7 @@ function TitleInput({
     <Input
       ref={ref}
       type="text"
-      className="abh-table-block__input"
+      className="app-table-block__input"
       aria-label={t('summaryTable.titleFor', { property })}
       maxLength={MAX_TITLE_LENGTH}
       value={value}
@@ -231,16 +231,16 @@ const NO_ATTRS: CellAttrs = {};
 const COLUMN_DEFAULTS = { ...COLUMN_LIMITS, sortUndefined: 'last' as const };
 const NO_CELLS: readonly SummaryCell[] = [];
 const propertyColumn = (language: Language): GridColumn => ({
-  id: 'abh:property',
+  id: 'app:property',
   header: translate(language, 'summaryTable.property'),
   cell: ({ row }) => (
-    <span className="abh-clamp" title={row.original.entry?.property}>
+    <span className="app-clamp" title={row.original.entry?.property}>
       {row.original.entry?.property}
     </span>
   ),
   meta: {
     label: translate(language, 'summaryTable.property'),
-    className: 'abh-col-property',
+    className: 'app-col-property',
     sortValue: (line) => line.entry?.property ?? null,
     attrs: (line) => ({ title: line.entry?.property }),
   },
@@ -289,7 +289,7 @@ function specColumns(
           {empty ? (
             <>
               <Icon name="alert" size={12} />
-              <span className="abh-sr-only">
+              <span className="app-sr-only">
                 {translate(language, 'summaryTable.blankAfter')}
               </span>
             </>
@@ -299,15 +299,15 @@ function specColumns(
       cell: ({ row }) => {
         const { text, share } = read(row.original);
         return share === null ? (
-          <span className="abh-clamp abh-measure">{text}</span>
+          <span className="app-clamp app-measure">{text}</span>
         ) : (
           <>
             <span
-              className="abh-count-bar"
+              className="app-count-bar"
               aria-hidden="true"
               style={{ width: `${share}%` }}
             />
-            <span className="abh-clamp abh-count-value">{text}</span>
+            <span className="app-clamp app-count-value">{text}</span>
           </>
         );
       },
@@ -315,7 +315,7 @@ function specColumns(
         label: empty
           ? translate(language, 'summaryTable.headerBlank', { title })
           : title,
-        className: spec.property === null ? 'abh-num abh-col-count' : 'abh-num',
+        className: spec.property === null ? 'app-num app-col-count' : 'app-num',
         numeric: true,
         title: empty
           ? translate(language, 'summaryTable.blankTitle', { title })
@@ -483,7 +483,7 @@ function Grid({
                         <Icon
                           name={sorted === 'asc' ? 'arrowUp' : 'arrowDown'}
                           size={12}
-                          className="abh-sort-icon"
+                          className="app-sort-icon"
                           aria-hidden="true"
                         />
                       ) : null
@@ -598,7 +598,7 @@ function BlockGrid({
     <Grid
       columns={columns}
       lines={lines}
-      className="abh-table abh-table--summary"
+      className="app-table app-table--summary"
       label={title}
       locale={locale}
       activeKey={activeKey}
@@ -775,7 +775,7 @@ export function SummaryTable({
   const pickable = Boolean(onPick);
   const valueColumns = useMemo(() => {
     const column = (rowHeader: boolean): GridColumn => ({
-      id: 'abh:value',
+      id: 'app:value',
       header: translate(language, 'summaryTable.value'),
       cell: ({ row }) => {
         const entry = row.original.entry;
@@ -783,22 +783,22 @@ export function SummaryTable({
         return pickable ? (
           <button
             type="button"
-            className="abh-row-pick"
+            className="app-row-pick"
             onClick={() => actions.current.onPick?.(entry)}
           >
-            <span className="abh-clamp" title={entry.value}>
+            <span className="app-clamp" title={entry.value}>
               {entry.value}
             </span>
           </button>
         ) : (
-          <span className="abh-clamp" title={entry.value}>
+          <span className="app-clamp" title={entry.value}>
             {entry.value}
           </span>
         );
       },
       meta: {
         label: translate(language, 'summaryTable.value'),
-        className: 'abh-col-value',
+        className: 'app-col-value',
         rowHeader,
         sortValue: (line) => line.entry?.value ?? null,
         attrs: (line) => ({ title: line.entry?.value }),
@@ -850,7 +850,7 @@ export function SummaryTable({
   const pivotColumns = useMemo(
     (): GridColumn[] => [
       {
-        id: 'abh:value',
+        id: 'app:value',
         header: translate(language, 'summaryTable.value'),
         cell: ({ row }) => {
           const { node, collapsed, key } = row.original;
@@ -864,21 +864,21 @@ export function SummaryTable({
                     collapsed ? 'summaryTable.expand' : 'summaryTable.collapse',
                     { name: node.value },
                   )}
-                  className="abh-pivot__toggle"
+                  className="app-pivot__toggle"
                   aria-expanded={!collapsed}
                   onClick={() => actions.current.toggleNode(key)}
                 >
                   <Icon
                     name="chevron"
                     size={14}
-                    className="abh-pivot__chevron"
+                    className="app-pivot__chevron"
                     data-expanded={!collapsed}
                   />
                 </IconButton>
               ) : (
-                <span className="abh-pivot__spacer" aria-hidden="true" />
+                <span className="app-pivot__spacer" aria-hidden="true" />
               )}
-              <span className="abh-clamp" title={node.value}>
+              <span className="app-clamp" title={node.value}>
                 {node.value}
               </span>
             </>
@@ -886,8 +886,8 @@ export function SummaryTable({
         },
         meta: {
           label: translate(language, 'summaryTable.value'),
-          className: 'abh-col-value',
-          cellClassName: 'abh-col-value abh-pivot__value',
+          className: 'app-col-value',
+          cellClassName: 'app-col-value app-pivot__value',
           rowHeader: true,
           attrs: (line) => ({
             style: {
@@ -923,7 +923,7 @@ export function SummaryTable({
       : {};
   const tools = (show: boolean) =>
     show ? (
-      <div className="abh-summary-blocks__tools">
+      <div className="app-summary-blocks__tools">
         <Button onClick={expandAll}>{t('summaryTable.expandAll')}</Button>
         <Button onClick={collapseAll}>{t('summaryTable.collapseAll')}</Button>
       </div>
@@ -933,7 +933,7 @@ export function SummaryTable({
     <Grid
       columns={flatColumns}
       lines={flat.lines}
-      className="abh-table abh-table--summary"
+      className="app-table app-table--summary"
       locale={locale}
       activeKey={activeKey}
       resizable={!decorative}
@@ -952,7 +952,7 @@ export function SummaryTable({
   );
 
   const groupedTable = (
-    <div className="abh-summary-blocks">
+    <div className="app-summary-blocks">
       {tools(true)}
       {blocks.map((block, index) => {
         const title = blockTitle(titles, block.property);
@@ -961,17 +961,17 @@ export function SummaryTable({
         return (
           <section
             key={block.property}
-            className="abh-table-block"
+            className="app-table-block"
             data-collapsed={collapsed}
             aria-labelledby={`${bodyId}-title`}
           >
-            <div className="abh-table-block__header">
+            <div className="app-table-block__header">
               <IconButton
                 label={t(
                   collapsed ? 'summaryTable.expand' : 'summaryTable.collapse',
                   { name: title },
                 )}
-                className="abh-table-block__toggle"
+                className="app-table-block__toggle"
                 aria-expanded={!collapsed}
                 aria-controls={bodyId}
                 onClick={() => toggleBlock(block.property)}
@@ -979,13 +979,13 @@ export function SummaryTable({
                 <Icon
                   name="chevron"
                   size={16}
-                  className="abh-table-block__chevron"
+                  className="app-table-block__chevron"
                   data-expanded={!collapsed}
                 />
               </IconButton>
               <h3
                 id={`${bodyId}-title`}
-                className="abh-table-block__title"
+                className="app-table-block__title"
                 title={title}
               >
                 {title}
@@ -1003,7 +1003,7 @@ export function SummaryTable({
                   />
                 ) : (
                   <Button
-                    className="abh-table-block__rename"
+                    className="app-table-block__rename"
                     onClick={() => setEditing(block.property)}
                   >
                     {t('common.rename')}
@@ -1013,7 +1013,7 @@ export function SummaryTable({
             </div>
             <div
               id={bodyId}
-              className="abh-table-block__body"
+              className="app-table-block__body"
               hidden={collapsed}
             >
               <BlockGrid
@@ -1044,7 +1044,7 @@ export function SummaryTable({
       <Grid
         columns={pivotColumns}
         lines={pivotLines}
-        className="abh-table abh-table--summary abh-table--pivot"
+        className="app-table app-table--summary app-table--pivot"
         label={t('summaryTable.pivotBy', { names: groupBy.join(', ') })}
         locale={locale}
         resizable={!decorative}
@@ -1069,7 +1069,7 @@ export function SummaryTable({
         : flatTable;
 
   return (
-    <div ref={wrapRef} className="abh-table-wrap" {...regionProps}>
+    <div ref={wrapRef} className="app-table-wrap" {...regionProps}>
       {body}
     </div>
   );

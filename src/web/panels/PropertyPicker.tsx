@@ -64,15 +64,15 @@ export function PropertyPicker({
   };
 
   return (
-    <div className="abh-picker">
+    <div className="app-picker">
       <ul
-        className="abh-picker__chosen"
+        className="app-picker__chosen"
         aria-label={t('propertyPicker.chosen')}
       >
         {value.map((name, index) => (
           <Badge key={name} variant="chip" render={<li />}>
             {name}
-            <span className="abh-picker__arrange">
+            <span className="app-picker__arrange">
               <button
                 type="button"
                 className="inline-action"
@@ -94,7 +94,7 @@ export function PropertyPicker({
             </span>
             <button
               type="button"
-              className="inline-action abh-picker__remove"
+              className="inline-action app-picker__remove"
               disabled={locked(name)}
               aria-label={t('models.removeAria', { name })}
               onClick={() => toggle(name)}
@@ -104,7 +104,7 @@ export function PropertyPicker({
           </Badge>
         ))}
       </ul>
-      <label htmlFor={searchId} className="abh-sr-only">
+      <label htmlFor={searchId} className="app-sr-only">
         {t('propertyPicker.search')}
       </label>
       <Input
@@ -159,18 +159,18 @@ export function PropertyPicker({
         />
       )}
       {state.status === 'ready' && groups.length === 0 && (
-        <p role="status" className="abh-picker__none">
+        <p role="status" className="app-picker__none">
           {t('propertyPicker.noMatch')}
         </p>
       )}
-      <div className="abh-picker__groups">
+      <div className="app-picker__groups">
         {groups.map((group) => {
           const visible = group.properties.filter(
             (info, index) => index < GROUP_CAP || chosen.has(info.name),
           );
           const hidden = group.properties.length - visible.length;
           return (
-            <fieldset key={group.category} className="abh-picker__group">
+            <fieldset key={group.category} className="app-picker__group">
               <legend>{group.category}</legend>
               {visible.map((info) => (
                 <FieldLabel
@@ -186,7 +186,7 @@ export function PropertyPicker({
                 </FieldLabel>
               ))}
               {hidden > 0 && (
-                <p className="abh-picker__none">
+                <p className="app-picker__none">
                   {t('propertyPicker.more', {
                     count: hidden,
                     num: formatCount(hidden, language),

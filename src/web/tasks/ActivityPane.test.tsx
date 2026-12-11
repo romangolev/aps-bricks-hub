@@ -28,7 +28,7 @@ describe('ActivityPane', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Download log' }));
     expect(saveBlob).toHaveBeenCalledWith(
       expect.any(Blob),
-      expect.stringMatching(/^abh-activity-.+\.json$/),
+      expect.stringMatching(/^app-activity-.+\.json$/),
     );
   });
 

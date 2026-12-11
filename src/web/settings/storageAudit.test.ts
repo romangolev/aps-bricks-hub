@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  ABH_PREFIXES,
+  APP_PREFIXES,
   forgetPersonal,
   getStorageAdapter,
   setStorageAdapter,
@@ -16,13 +16,13 @@ let previous: StorageAdapter;
 
 function seed(): void {
   const adapter = memoryAdapter();
-  adapter.set('local', 'abh.layout.v2', '{"dock":{}}');
-  adapter.set('local', 'abh.pane.chart.1.v1', '{"chart":true}');
-  adapter.set('local', 'abh.tree.view', '{"sort":"name"}');
-  adapter.set('local', 'abh.tool.paint.v1', '{"enabled":true}');
-  adapter.set('local', 'abh.mystery', '{"x":1}');
+  adapter.set('local', 'app.layout.v2', '{"dock":{}}');
+  adapter.set('local', 'app.pane.chart.1.v1', '{"chart":true}');
+  adapter.set('local', 'app.tree.view', '{"sort":"name"}');
+  adapter.set('local', 'app.tool.paint.v1', '{"enabled":true}');
+  adapter.set('local', 'app.mystery', '{"x":1}');
   adapter.set('local', 'unrelated', 'x');
-  adapter.set('session', 'abh.models.open', '{"models":[]}');
+  adapter.set('session', 'app.models.open', '{"models":[]}');
   previous = setStorageAdapter(adapter);
 }
 
@@ -87,7 +87,7 @@ describe('storage report', () => {
   it('reports the last session record as a personal models key', () => {
     getStorageAdapter().set(
       'local',
-      'abh.models.session.v1',
+      'app.models.session.v1',
       '{"models":[],"active":null}',
     );
     const report = storageReport();
@@ -97,7 +97,7 @@ describe('storage report', () => {
     );
     forgetPersonal();
     expect(
-      getStorageAdapter().get('local', 'abh.models.session.v1'),
+      getStorageAdapter().get('local', 'app.models.session.v1'),
     ).toBeNull();
   });
 });
@@ -105,7 +105,7 @@ describe('storage report', () => {
 describe('prefix constants', () => {
   it('classifies each shared prefix into a named family', () => {
     const adapter = memoryAdapter();
-    const prefixes = [ABH_PREFIXES.pane, ABH_PREFIXES.paint, ABH_PREFIXES.tool];
+    const prefixes = [APP_PREFIXES.pane, APP_PREFIXES.paint, APP_PREFIXES.tool];
     for (const prefix of prefixes) {
       adapter.set('local', `${prefix}probe`, '1');
     }

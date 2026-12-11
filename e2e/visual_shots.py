@@ -5,7 +5,7 @@ import sys
 from camoufox.sync_api import Camoufox
 from common import BASE_URL, DESKTOP, HEADLESS, HOST_OS, MOBILE, OUTPUT_DIR, app_reachable, expand_to_viewable
 
-SETTINGS_KEY = "abh-settings-v1"
+SETTINGS_KEY = "app-settings-v1"
 USER = re.compile("Alex Rivera")
 VIEWPORTS = {"1440": DESKTOP, "390": MOBILE}
 THEMES = ("dark", "light")

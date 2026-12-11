@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ABH_KEYS, isPersonalKey } from '../storage.js';
+import { APP_KEYS, isPersonalKey } from '../storage.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import { dismissHint, HINTS, isHintDismissed, resetHints } from './hints.js';
 
@@ -39,6 +39,6 @@ describe('onboarding hints', () => {
   });
 
   it('is personal so sign-out clears it', () => {
-    expect(isPersonalKey(ABH_KEYS.personal.onboardingHints)).toBe(true);
+    expect(isPersonalKey(APP_KEYS.personal.onboardingHints)).toBe(true);
   });
 });

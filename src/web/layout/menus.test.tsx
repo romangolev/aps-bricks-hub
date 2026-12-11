@@ -240,7 +240,7 @@ describe('pane menus', () => {
       within(menu).getByRole('menuitem', { name: 'Lock layout' }),
     );
     await waitFor(() =>
-      expect(window.localStorage.getItem('abh.layout.locked')).toBe('true'),
+      expect(window.localStorage.getItem('app.layout.locked')).toBe('true'),
     );
     menu = await openPaneMenu('Untitled model');
     expect(itemNames(menu)).toEqual([

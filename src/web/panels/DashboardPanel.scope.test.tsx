@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ABH_KEYS } from '../storage.js';
+import { APP_KEYS } from '../storage.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import { fireEvent, render, screen, waitFor } from '../test/render.js';
 import { MockViewerAdapter } from '../viewer/MockViewerAdapter.js';
@@ -50,7 +50,7 @@ async function loaded(): Promise<MockViewerAdapter> {
 
 function seed(view: Record<string, unknown>) {
   window.localStorage.setItem(
-    ABH_KEYS.personal.dashboardView,
+    APP_KEYS.personal.dashboardView,
     JSON.stringify(view),
   );
 }
@@ -97,7 +97,7 @@ describe('DashboardPanel PNG flags', () => {
   it('exports an instance pane with its own flags, not the global ones', async () => {
     seed({ pngTitle: true });
     window.localStorage.setItem(
-      'abh.pane.chart.1.v1',
+      'app.pane.chart.1.v1',
       JSON.stringify({ pngTitle: false }),
     );
     const adapter = await loaded();

@@ -98,9 +98,9 @@ export function ExportPanel({ adapter, fileName }: ExportPanelProps) {
                 shown: formatCount(PREVIEW_ROWS, language),
               })}
             </p>
-            <div className="abh-table-wrap">
+            <div className="app-table-wrap">
               <Table
-                className="abh-table"
+                className="app-table"
                 aria-label={t('export.preview')}
                 aria-rowcount={preview.rows.length + 1}
               >

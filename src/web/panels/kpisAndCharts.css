@@ -1,18 +1,18 @@
-.abh-kpis {
+.app-kpis {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
 }
 
-.abh-kpis__title {
+.app-kpis__title {
   margin: 0;
   color: var(--color-ash);
   font-size: var(--text-13);
   font-weight: var(--weight-label);
 }
 
-.abh-kpis__list {
+.app-kpis__list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -21,12 +21,12 @@
   list-style: none;
 }
 
-.abh-kpis__item {
+.app-kpis__item {
   display: flex;
   min-width: 0;
 }
 
-.abh-kpi {
+.app-kpi {
   display: flex;
   flex-direction: column;
   gap: var(--space-0-5);
@@ -41,28 +41,28 @@
   text-align: left;
 }
 
-button.abh-kpi {
+button.app-kpi {
   cursor: pointer;
 }
 
-button.abh-kpi:hover {
+button.app-kpi:hover {
   background: var(--color-ghost-fill-hover);
 }
 
-button.abh-kpi:focus-visible {
+button.app-kpi:focus-visible {
   outline: 2px solid var(--color-signal-blue);
   outline-offset: 2px;
 }
 
-.abh-kpi[data-tone="bad"] {
+.app-kpi[data-tone="bad"] {
   border-color: var(--color-coral);
 }
 
-.abh-kpi[data-tone="good"] {
+.app-kpi[data-tone="good"] {
   border-color: var(--color-fern);
 }
 
-.abh-kpi__label {
+.app-kpi__label {
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -70,42 +70,42 @@ button.abh-kpi:focus-visible {
   font-size: var(--text-13);
 }
 
-.abh-kpi[data-tone="bad"] .abh-kpi__icon {
+.app-kpi[data-tone="bad"] .app-kpi__icon {
   color: var(--color-coral);
 }
 
-.abh-kpi[data-tone="good"] .abh-kpi__icon {
+.app-kpi[data-tone="good"] .app-kpi__icon {
   color: var(--color-fern);
 }
 
-.abh-kpi__value {
+.app-kpi__value {
   color: var(--color-snow);
   font-size: var(--text-18);
   font-variant-numeric: tabular-nums;
 }
 
-.abh-kpi__detail {
+.app-kpi__detail {
   color: var(--color-fog);
   font-size: var(--text-13);
 }
 
-.abh-chart-table__wrap {
+.app-chart-table__wrap {
   min-height: 0;
   overflow: auto;
 }
 
-.abh-chart-table {
+.app-chart-table {
   width: 100%;
 }
 
-.abh-chart-table__caption {
+.app-chart-table__caption {
   padding-bottom: var(--space-2);
   color: var(--color-ash);
   font-size: var(--text-13);
   text-align: left;
 }
 
-.abh-chart-table__label {
+.app-chart-table__label {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -114,11 +114,11 @@ button.abh-kpi:focus-visible {
   text-align: left;
 }
 
-.abh-chart-table tbody tr[data-active] {
+.app-chart-table tbody tr[data-active] {
   background: var(--color-ghost-fill-active);
 }
 
-.abh-chart-table__pick {
+.app-chart-table__pick {
   min-width: 0;
   overflow: hidden;
   padding: 0;
@@ -132,7 +132,7 @@ button.abh-kpi:focus-visible {
   cursor: pointer;
 }
 
-.abh-chart-table__pick:hover {
+.app-chart-table__pick:hover {
   color: var(--color-snow);
   text-decoration: underline;
 }

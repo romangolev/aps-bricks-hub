@@ -61,7 +61,7 @@ describe('ModelsPanel', () => {
     render(<ModelsPanel adapter={adapter} onRemove={onRemove} />);
     expect(screen.getByText('urn-a')).toBeInTheDocument();
     expect(
-      screen.getByText('urn-a').closest('.abh-models__name'),
+      screen.getByText('urn-a').closest('.app-models__name'),
     ).toHaveAttribute('title', 'urn-a');
     expect(screen.getByText(/Still processing/)).toBeInTheDocument();
     expect(screen.getAllByRole('img', { name: 'Ready' })).toHaveLength(2);
@@ -130,7 +130,7 @@ describe('ModelsPanel', () => {
   function tinted(modelId: string): number {
     return (
       currentHost?.querySelectorAll(
-        `[data-model-id="${modelId}"] .abh-mock__el--themed`,
+        `[data-model-id="${modelId}"] .app-mock__el--themed`,
       ).length ?? 0
     );
   }
@@ -237,11 +237,11 @@ describe('ModelsPanel', () => {
     const toggle = screen.getByRole('checkbox', { name: 'Ghost others' });
     fireEvent.click(toggle);
     await waitFor(() =>
-      expect(painted('abh-mock__el--dim')).toBe(buildMockElements().length),
+      expect(painted('app-mock__el--dim')).toBe(buildMockElements().length),
     );
     fireEvent.click(toggle);
-    await waitFor(() => expect(painted('abh-mock__el--dim')).toBe(0));
-    expect(painted('abh-mock__el--hidden')).toBe(0);
+    await waitFor(() => expect(painted('app-mock__el--dim')).toBe(0));
+    expect(painted('app-mock__el--hidden')).toBe(0);
   });
 
   it('saves the open viewer models as a model set from Models settings', async () => {
@@ -295,7 +295,7 @@ describe('ModelsPanel', () => {
     const add = screen.getByRole('button', { name: 'Add model' });
     const settings = screen.getByRole('button', { name: 'Models settings' });
     expect(add.nextElementSibling).toBe(settings);
-    expect(settings.closest('.abh-quick')).toBeNull();
+    expect(settings.closest('.app-quick')).toBeNull();
   });
 
   it('puts the alignment under the quick settings toggle', async () => {

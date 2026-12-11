@@ -3,7 +3,7 @@ import { type NodeScope, ROOT_NODE, ROOT_SCOPE } from '../../api/scope.js';
 import { translateNow } from '../../i18n/i18n.js';
 import { defineRecord } from '../../storage.js';
 
-export const DOC_ROOT_KEY = 'abh.pane.docs.root.v1';
+export const DOC_ROOT_KEY = 'app.pane.docs.root.v1';
 
 export interface DocRoot {
   hubId: string;

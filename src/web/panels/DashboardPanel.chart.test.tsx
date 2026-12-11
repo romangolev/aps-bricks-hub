@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PropertyRow } from '../../shared/types.js';
 import { buildChart } from '../extensions/dashboardData.js';
-import { ABH_KEYS } from '../storage.js';
+import { APP_KEYS } from '../storage.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import { fireEvent, render, screen, waitFor, within } from '../test/render.js';
 import { publishActiveAdapter } from '../viewer/activeAdapterStore.js';
@@ -115,14 +115,14 @@ async function loaded(
 
 function seed(view: Record<string, unknown>) {
   window.localStorage.setItem(
-    ABH_KEYS.personal.dashboardView,
+    APP_KEYS.personal.dashboardView,
     JSON.stringify(view),
   );
 }
 
 function storedView() {
   return JSON.parse(
-    window.localStorage.getItem(ABH_KEYS.personal.dashboardView) ?? '{}',
+    window.localStorage.getItem(APP_KEYS.personal.dashboardView) ?? '{}',
   );
 }
 
@@ -406,13 +406,13 @@ describe('dashboard color the model by a chart', () => {
 describe('dashboard model health tiles', () => {
   beforeEach(() => {
     window.localStorage.setItem(
-      'abh.pane.dashboard.health.v1',
+      'app.pane.dashboard.health.v1',
       JSON.stringify({ enabled: true }),
     );
   });
 
   it('stays hidden until it is switched on', async () => {
-    window.localStorage.removeItem('abh.pane.dashboard.health.v1');
+    window.localStorage.removeItem('app.pane.dashboard.health.v1');
     const adapter = await loaded();
     render(<DashboardPanel adapter={adapter} />);
     await screen.findByRole('img', { name: /chart of element counts/i });

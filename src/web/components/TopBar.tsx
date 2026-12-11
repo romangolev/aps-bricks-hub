@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from 'react';
+import { PRODUCT_NAME, PRODUCT_SHORT_NAME } from '../../shared/brand.js';
 import { useSession, useSignIn } from '../api/hooks.js';
 import { useT } from '../i18n/i18n.js';
 import { useModal } from '../modal/index.js';
@@ -60,7 +61,10 @@ export function TopBar({
             />
           </span>
           <span className="brand__name">
-            APS Bricks<span className="brand__suffix"> Hub</span>
+            {PRODUCT_SHORT_NAME}
+            <span className="brand__suffix">
+              {PRODUCT_NAME.slice(PRODUCT_SHORT_NAME.length)}
+            </span>
           </span>
         </a>
         {context}

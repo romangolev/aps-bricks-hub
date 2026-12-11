@@ -78,7 +78,7 @@ describe('combined viewer tab', () => {
     await dockReady();
     await screen.findByRole('tab', { name: '3 models' });
     await waitFor(() => expect(groups()).toEqual(['aaa', 'bbb', 'ccc']));
-    expect(document.querySelectorAll('.abh-mock')).toHaveLength(1);
+    expect(document.querySelectorAll('.app-mock')).toHaveLength(1);
     expect(
       JSON.parse(sessionStorage.getItem(OPEN_MODELS_KEY) ?? '{}'),
     ).toMatchObject({
@@ -201,8 +201,8 @@ interface LayoutHandle {
 }
 
 function layout(): LayoutHandle {
-  const value = (window as unknown as { __abhLayout?: LayoutHandle })
-    .__abhLayout;
+  const value = (window as unknown as { __appLayout?: LayoutHandle })
+    .__appLayout;
   if (!value) throw new Error('layout handle missing');
   return value;
 }

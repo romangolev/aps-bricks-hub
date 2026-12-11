@@ -120,7 +120,7 @@ interface MockToolGroup {
 }
 
 function iconSpan(iconClass: string): string {
-  return `<span class="abh-mock__icon ${iconClass}" aria-hidden="true"></span>`;
+  return `<span class="app-mock__icon ${iconClass}" aria-hidden="true"></span>`;
 }
 
 function setDisabled(
@@ -752,9 +752,9 @@ export class MockViewerAdapter implements ViewerAdapter {
       for (const [dbId, node] of handle.nodes) {
         const key = selectionKey(info.id, dbId);
         const outside = this.isolated !== null && !this.isolated.has(key);
-        node.classList.toggle('abh-mock__el--dim', this.ghosting && outside);
+        node.classList.toggle('app-mock__el--dim', this.ghosting && outside);
         node.classList.toggle(
-          'abh-mock__el--hidden',
+          'app-mock__el--hidden',
           this.hiddenKeys.has(key) || (!this.ghosting && outside),
         );
       }
@@ -774,7 +774,7 @@ export class MockViewerAdapter implements ViewerAdapter {
       if (!node) continue;
       this.themed.set(selectionKey(modelId, dbId), color);
       node.style.fill = rgbaCss(color);
-      node.classList.add('abh-mock__el--themed');
+      node.classList.add('app-mock__el--themed');
     }
   }
 
@@ -783,7 +783,7 @@ export class MockViewerAdapter implements ViewerAdapter {
       if (!this.themed.delete(selectionKey(modelId, dbId))) continue;
       const node = this.nodeOf(modelId, dbId);
       node?.style.removeProperty('fill');
-      node?.classList.remove('abh-mock__el--themed');
+      node?.classList.remove('app-mock__el--themed');
     }
   }
 
@@ -834,7 +834,7 @@ export class MockViewerAdapter implements ViewerAdapter {
       const { modelId, dbId } = parseKey(key);
       const node = this.nodeOf(modelId, dbId);
       node?.style.removeProperty('fill');
-      node?.classList.remove('abh-mock__el--themed');
+      node?.classList.remove('app-mock__el--themed');
     }
     this.themed.clear();
   }
@@ -908,22 +908,22 @@ export class MockViewerAdapter implements ViewerAdapter {
 
   private build(): void {
     const root = document.createElement('div');
-    root.className = 'abh-mock';
+    root.className = 'app-mock';
     root.dataset.testid = 'mock-viewer';
     root.dataset.viewerTheme = this.theme;
 
     const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('class', 'abh-mock__scene');
+    svg.setAttribute('class', 'app-mock__scene');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'Mock building model');
     svg.addEventListener('click', this.onSceneClick);
 
     const status = document.createElement('div');
-    status.className = 'abh-mock__status';
+    status.className = 'app-mock__status';
     status.textContent = 'Mock viewer';
 
     const toolbar = document.createElement('div');
-    toolbar.className = 'abh-mock__toolbar';
+    toolbar.className = 'app-mock__toolbar';
     toolbar.setAttribute('role', 'toolbar');
     toolbar.setAttribute('aria-label', 'Viewer toolbar');
     for (const tool of FAKE_TOOLS) {
@@ -955,7 +955,7 @@ export class MockViewerAdapter implements ViewerAdapter {
   ): HTMLButtonElement {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'abh-mock__button';
+    button.className = 'app-mock__button';
     button.dataset.buttonId = id;
     if (native) button.dataset.nativeId = native;
     button.title = tooltip;
@@ -967,13 +967,13 @@ export class MockViewerAdapter implements ViewerAdapter {
   private buildToolGroup(controller: ToolGroupController): MockToolGroup {
     const { spec } = controller;
     const group = document.createElement('div');
-    group.className = 'abh-mock__group';
+    group.className = 'app-mock__group';
     group.dataset.groupId = spec.id;
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', spec.title);
 
     const separator = document.createElement('span');
-    separator.className = 'abh-mock__separator';
+    separator.className = 'app-mock__separator';
 
     const swatches: { swatch: PaintSwatchSpec; button: HTMLButtonElement }[] =
       [];
@@ -984,7 +984,7 @@ export class MockViewerAdapter implements ViewerAdapter {
     const paintSpec = spec.paint;
     if (paintSpec) {
       const comboEl = document.createElement('div');
-      comboEl.className = 'abh-mock__combo';
+      comboEl.className = 'app-mock__combo';
       const trigger = this.createToolbarButton(
         paintSpec.id,
         paintSpec.tooltip,
@@ -993,7 +993,7 @@ export class MockViewerAdapter implements ViewerAdapter {
       trigger.setAttribute('aria-haspopup', 'true');
       trigger.setAttribute('aria-expanded', 'false');
       const flyout = document.createElement('div');
-      flyout.className = 'abh-mock__flyout';
+      flyout.className = 'app-mock__flyout';
       flyout.hidden = true;
       flyout.setAttribute('role', 'group');
       flyout.setAttribute('aria-label', paintSpec.tooltip);
@@ -1009,7 +1009,7 @@ export class MockViewerAdapter implements ViewerAdapter {
           controller.paint(swatch.color);
           setOpen(false);
         });
-        const swatchIcon = button.querySelector<HTMLElement>('.abh-mock__icon');
+        const swatchIcon = button.querySelector<HTMLElement>('.app-mock__icon');
         if (swatchIcon) swatchIcon.style.backgroundColor = swatch.swatch;
         flyout.appendChild(button);
         swatches.push({ swatch, button });
@@ -1105,7 +1105,7 @@ export class MockViewerAdapter implements ViewerAdapter {
     items: ExportMenuItem[],
   ): { element: HTMLElement; close: () => void } {
     const element = document.createElement('div');
-    element.className = 'abh-mock__combo';
+    element.className = 'app-mock__combo';
     const trigger = this.createToolbarButton(
       entry.id,
       entry.tooltip,
@@ -1114,7 +1114,7 @@ export class MockViewerAdapter implements ViewerAdapter {
     trigger.setAttribute('aria-haspopup', 'true');
     trigger.setAttribute('aria-expanded', 'false');
     const flyout = document.createElement('div');
-    flyout.className = 'abh-mock__flyout';
+    flyout.className = 'app-mock__flyout';
     flyout.hidden = true;
     flyout.setAttribute('role', 'group');
     flyout.setAttribute('aria-label', entry.tooltip);
@@ -1226,7 +1226,7 @@ export class MockViewerAdapter implements ViewerAdapter {
       (modelId.includes(MOCK_FAR_MARKER) ? MOCK_FAR_DISTANCE : 0);
     this.placed += 1;
     const group = document.createElementNS(SVG_NS, 'g');
-    group.setAttribute('class', 'abh-mock__model');
+    group.setAttribute('class', 'app-mock__model');
     group.dataset.modelId = modelId;
     if (shift) group.setAttribute('transform', `translate(${shift} 0)`);
     const nodes = new Map<number, SVGPolygonElement>();
@@ -1235,7 +1235,7 @@ export class MockViewerAdapter implements ViewerAdapter {
       polygon.setAttribute('points', pointsAttr(element.points));
       polygon.setAttribute(
         'class',
-        `abh-mock__el abh-mock__el--${element.category.toLowerCase()}`,
+        `app-mock__el app-mock__el--${element.category.toLowerCase()}`,
       );
       polygon.dataset.dbid = String(element.dbId);
       const title = document.createElementNS(SVG_NS, 'title');
@@ -1336,12 +1336,12 @@ export class MockViewerAdapter implements ViewerAdapter {
     if (unchanged) return;
     for (const key of this.selection) {
       const { modelId, dbId } = parseKey(key);
-      this.nodeOf(modelId, dbId)?.classList.remove('abh-mock__el--selected');
+      this.nodeOf(modelId, dbId)?.classList.remove('app-mock__el--selected');
     }
     this.selection = next;
     for (const key of next) {
       const { modelId, dbId } = parseKey(key);
-      this.nodeOf(modelId, dbId)?.classList.add('abh-mock__el--selected');
+      this.nodeOf(modelId, dbId)?.classList.add('app-mock__el--selected');
     }
     this.hub.emit(this.getModelSelection());
   }

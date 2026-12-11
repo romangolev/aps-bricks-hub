@@ -50,7 +50,7 @@ describe('summary instance spec', () => {
       </ModelViewerContext.Provider>,
     );
   const densities = () =>
-    Array.from(document.querySelectorAll('.abh-summary')).map((el) =>
+    Array.from(document.querySelectorAll('.app-summary')).map((el) =>
       el.getAttribute('data-density'),
     );
 
@@ -125,7 +125,7 @@ describe('summary instance spec', () => {
 
   it('loads a spec written before view and action existed with defaults', () => {
     window.localStorage.setItem(
-      'abh.pane.modelSummary.7.v1',
+      'app.pane.modelSummary.7.v1',
       JSON.stringify({ scope: 'urn', elements: 'selected', properties: ['A'] }),
     );
     expect(summarySetting('modelSummary:7').read()).toMatchObject({
@@ -147,7 +147,7 @@ describe('summary instance spec', () => {
   it('scrubs view and action on close and on forget', () => {
     seedInstanceSetting('modelSummary:8', 'urn');
     seedInstanceSetting('modelSummary:9', 'urn');
-    const key = (n: number) => `abh.pane.modelSummary.${n}.v1`;
+    const key = (n: number) => `app.pane.modelSummary.${n}.v1`;
     forgetInstanceSetting('modelSummary:8');
     expect(window.localStorage.getItem(key(8))).toBeNull();
     expect(window.localStorage.getItem(key(9))).toContain('"view"');
@@ -170,7 +170,7 @@ describe('summary instance spec', () => {
   it('drops the target and does not recreate the key when its instance is forgotten', async () => {
     seedInstanceSetting('modelSummary:2', 'urn');
     setPaneSettingsTarget('modelSummary:2');
-    const key = 'abh.pane.modelSummary.2.v1';
+    const key = 'app.pane.modelSummary.2.v1';
     render(
       <ModelViewerContext.Provider value={adapter}>
         <SummarySettingsBody />

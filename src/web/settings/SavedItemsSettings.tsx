@@ -18,7 +18,7 @@ import { Button } from '../ui/Button.js';
 import { useSettings } from './SettingsContext.js';
 import type { Language } from './settings.js';
 
-export const SAVED_EXPORT_FILE = 'abh-saved.json';
+export const SAVED_EXPORT_FILE = 'app-saved.json';
 
 interface Notice {
   text: string;

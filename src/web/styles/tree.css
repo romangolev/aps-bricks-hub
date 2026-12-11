@@ -18,13 +18,13 @@
   padding: var(--space-3) var(--space-3) var(--space-2);
 }
 
-.tree-panel > .abh-quick {
+.tree-panel > .app-quick {
   flex: none;
   order: 0;
   margin: 0 var(--space-3);
 }
 
-.tree-panel > .abh-quick[data-open="true"][data-ready] {
+.tree-panel > .app-quick[data-open="true"][data-ready] {
   overflow: visible;
   transition:
     grid-template-rows 160ms ease,
@@ -34,7 +34,7 @@
   transition-behavior: allow-discrete;
 }
 
-.tree-panel > .abh-quick[data-open] > .abh-quick__inner {
+.tree-panel > .app-quick[data-open] > .app-quick__inner {
   flex-direction: column;
   align-self: start;
   align-items: stretch;
@@ -43,7 +43,7 @@
   padding-inline-end: calc(var(--hit-target) + var(--space-2));
 }
 
-.tree-panel > .abh-quick__toggle {
+.tree-panel > .app-quick__toggle {
   position: absolute;
   top: var(--space-2);
   inset-inline-end: var(--space-3);
@@ -58,7 +58,7 @@
   margin: 0 var(--space-3) var(--space-2);
 }
 
-.tree-panel > .abh-quick .docs-toolbar {
+.tree-panel > .app-quick .docs-toolbar {
   margin: 0;
 }
 

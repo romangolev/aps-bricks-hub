@@ -60,7 +60,7 @@ TREE_SHEET = """() => {
     };
 }"""
 VIEWER_WIDTH = "() => document.querySelector(\"[data-active='true'] .model-viewer\").getBoundingClientRect().width"
-SCENE_FIT_WIDTH = "() => Number(document.querySelector(\"[data-active='true'] .abh-mock__scene\")?.dataset.fitWidth || 0)"
+SCENE_FIT_WIDTH = "() => Number(document.querySelector(\"[data-active='true'] .app-mock__scene\")?.dataset.fitWidth || 0)"
 ROOT_THEME = "() => document.documentElement.dataset.theme"
 GROUPS = """() => Object.fromEntries([...document.querySelectorAll('.dv-groupview')].map((group) => {
     const box = group.getBoundingClientRect();
@@ -76,11 +76,11 @@ SAME_GROUP = """(names) => {
     const groups = names.map((name) => [...document.querySelectorAll('.dv-tab')].find((tab) => tab.textContent.trim() === name)?.closest('.dv-groupview'));
     return Boolean(groups[0]) && groups[0] === groups[1];
 }"""
-TAG_VIEWER = "() => { const el = document.querySelector(\"[data-active='true'] .abh-mock\"); if (el) el.dataset.e2eTag = 'kept'; return Boolean(el); }"
-VIEWER_KEPT = "() => document.querySelector(\"[data-active='true'] .abh-mock\")?.dataset.e2eTag === 'kept'"
+TAG_VIEWER = "() => { const el = document.querySelector(\"[data-active='true'] .app-mock\"); if (el) el.dataset.e2eTag = 'kept'; return Boolean(el); }"
+VIEWER_KEPT = "() => document.querySelector(\"[data-active='true'] .app-mock\")?.dataset.e2eTag === 'kept'"
 VIEWER_FITS = """() => {
     const box = document.querySelector("[data-active='true'] .model-viewer")?.getBoundingClientRect();
-    const fit = Number(document.querySelector("[data-active='true'] .abh-mock__scene")?.dataset.fitWidth || 0);
+    const fit = Number(document.querySelector("[data-active='true'] .app-mock__scene")?.dataset.fitWidth || 0);
     return box ? Math.abs(box.width - fit) : 999;
 }"""
 VIEWER_TAB = """() => {
@@ -111,15 +111,15 @@ ACTIVE_MODEL_TAB = """() => {
 RAIL_TAB_TITLES = """() => [...document.querySelectorAll('.dv-groupview[data-collapsed="width"] .dv-default-tab-content')].map((title) => ({
     text: title.textContent, client: title.clientHeight, scroll: title.scrollHeight,
 }))"""
-STORED_LAYOUT ="() => JSON.parse(localStorage.getItem('abh.layout.v2') || 'null')"
-MODELS = "mw:() => window.__abhLayout.models()"
+STORED_LAYOUT ="() => JSON.parse(localStorage.getItem('app.layout.v2') || 'null')"
+MODELS = "mw:() => window.__appLayout.models()"
 VIEWERS = """() => [...document.querySelectorAll('.pane-model')].map((body) => {
     const viewer = body.querySelector('.model-viewer')?.getBoundingClientRect();
-    const scene = body.querySelector('.abh-mock__scene');
+    const scene = body.querySelector('.app-mock__scene');
     return {
         urn: body.dataset.model,
         active: body.dataset.active === 'true',
-        state: body.querySelector('.abh-viewer-pane')?.dataset.state || '',
+        state: body.querySelector('.app-viewer-pane')?.dataset.state || '',
         left: viewer?.left || 0,
         right: viewer?.right || 0,
         width: viewer?.width || 0,
@@ -128,7 +128,7 @@ VIEWERS = """() => [...document.querySelectorAll('.pane-model')].map((body) => {
     };
 })"""
 SUMMARY_STATE = """() => ({
-    model: (document.querySelector('.abh-summary__model')?.textContent || '').replace(/^:\\s*/, ''),
+    model: (document.querySelector('.app-summary__model')?.textContent || '').replace(/^:\\s*/, ''),
     rows: [...document.querySelectorAll('.pane-summary tbody tr')].map((row) => row.innerText).join('|'),
 })"""
 
@@ -290,19 +290,19 @@ def check_summary_tools(page, checks):
     page.keyboard.press("Escape")
     settle(page, 300)
     checks.add("density change in main settings reaches the table", pane.locator("section[data-density='comfortable']").count() == 1)
-    first = pane.locator("tbody .abh-row-pick").first
+    first = pane.locator("tbody .app-row-pick").first
     first.click()
     settle(page, 300)
-    selected = page.locator(".abh-mock__el--selected").count()
+    selected = page.locator(".app-mock__el--selected").count()
     checks.add("clicking a summary value selects elements in the viewer", selected >= 1, selected)
     show_controls(pane, "Summary controls")
     pane.get_by_role("button", name="Summary settings").click()
     page.get_by_role("dialog", name="Summary settings").get_by_label("Row click").select_option("isolate")
     page.keyboard.press("Escape")
     settle(page, 200)
-    pane.locator("tbody .abh-row-pick").first.click()
+    pane.locator("tbody .app-row-pick").first.click()
     settle(page, 300)
-    dim = page.locator(".abh-mock__el--dim").count()
+    dim = page.locator(".app-mock__el--dim").count()
     checks.add("isolating dims the rest by default", dim >= 1, dim)
     summary_action(page, pane, "Show all elements")
     settle(page, 200)
@@ -310,13 +310,13 @@ def check_summary_tools(page, checks):
     page.get_by_role("switch", name="Ghost the rest when isolating").uncheck()
     page.keyboard.press("Escape")
     settle(page, 300)
-    pane.locator("tbody .abh-row-pick").first.click()
+    pane.locator("tbody .app-row-pick").first.click()
     settle(page, 300)
-    hidden = page.locator(".abh-mock__el--hidden").count()
+    hidden = page.locator(".app-mock__el--hidden").count()
     checks.add("isolating hides the other elements when ghosting is off", hidden >= 1, hidden)
     summary_action(page, pane, "Show all elements")
     settle(page, 200)
-    checks.add("show all restores the elements", page.locator(".abh-mock__el--dim").count() == 0)
+    checks.add("show all restores the elements", page.locator(".app-mock__el--dim").count() == 0)
     open_tool_settings(page, "Paint brushes")
     page.get_by_role("switch", name="Ghost the rest when isolating").check()
     page.keyboard.press("Escape")
@@ -401,12 +401,12 @@ COLLAPSED_RING = """() => [...document.querySelectorAll('.dv-groupview[data-coll
 }))"""
 LEGEND_BOXES = """() => {
     const box = (el) => el && el.getBoundingClientRect().toJSON();
-    const frame = document.querySelector('.pane-dashboard .abh-chart--doughnut');
+    const frame = document.querySelector('.pane-dashboard .app-chart--doughnut');
     const body = document.querySelector('.pane-dashboard [data-slot="drawer-body"]');
-    const legend = frame?.querySelector('.abh-legend');
+    const legend = frame?.querySelector('.app-legend');
     body.scrollTop = body.scrollHeight;
     return {
-        plot: box(frame.querySelector('.abh-chart__plot')),
+        plot: box(frame.querySelector('.app-chart__plot')),
         legend: box(legend),
         body: box(body),
         legendClipped: legend.scrollHeight > legend.clientHeight + 1 && legend.scrollWidth <= legend.clientWidth + 1,
@@ -417,9 +417,9 @@ LEGEND_BOXES = """() => {
 def check_selection_sets(page, checks):
     page.set_viewport_size({"width": DESKTOP[0], "height": DESKTOP[1]})
     pane = page.get_by_role("region", name=re.compile("Model summary"))
-    pane.locator("tbody .abh-row-pick").first.click()
+    pane.locator("tbody .app-row-pick").first.click()
     settle(page, 300)
-    picked = page.locator(".abh-mock__el--selected").count()
+    picked = page.locator(".app-mock__el--selected").count()
     checks.add("sets: a summary value selects elements to capture", picked >= 1, picked)
     open_tool_settings(page, "Excel export")
     dialog = page.get_by_role("dialog", name="Excel export settings")
@@ -551,18 +551,18 @@ def check_dashboard_presets(page, checks):
     checks.add("an own preset can be deleted", page.get_by_role("menuitemcheckbox", name="Smoke renamed").count() == 0)
     page.keyboard.press("Escape")
     pick_preset(page, pane, "Quantities by type")
-    names = pane.locator(".abh-board [role=img]").evaluate_all("(els) => els.map((el) => el.getAttribute('aria-label'))")
+    names = pane.locator(".app-board [role=img]").evaluate_all("(els) => els.map((el) => el.getAttribute('aria-label'))")
     checks.add("a preset hides charts whose property the model lacks", len(names) == 1 and names[0].endswith("by Category"), names)
     box = open_palette(page)
     box.fill("clear selection")
     palette(page).get_by_role("option", name=re.compile("Clear selection")).first.click()
     settle(page, 300)
-    checks.add("the dashboard check cleared the selection", page.locator(".abh-mock__el--selected").count() == 0, page.locator(".abh-mock__el--selected").count())
+    checks.add("the dashboard check cleared the selection", page.locator(".app-mock__el--selected").count() == 0, page.locator(".app-mock__el--selected").count())
     checks.add("the dashboard has no element scope control", pane.get_by_label("Chart elements").count() == 0)
     keep_one_chart(page, pane)
 
 
-TILE_TABLE_FIT = """() => [...document.querySelectorAll('.pane-dashboard .abh-tile')].map((tile) => {
+TILE_TABLE_FIT = """() => [...document.querySelectorAll('.pane-dashboard .app-tile')].map((tile) => {
     const box = (el) => el && el.getBoundingClientRect();
     const details = tile.querySelector('details');
     if (details) details.open = true;
@@ -622,11 +622,11 @@ def check_dashboard_tools(page, checks):
     pane.get_by_role("button", name=re.compile(r"^Options for ")).first.click()
     page.get_by_role("menuitemcheckbox", name="Chart type: Doughnut").click()
     settle(page, 500)
-    pane.locator(".abh-chart--doughnut canvas").first.wait_for(timeout=8000)
+    pane.locator(".app-chart--doughnut canvas").first.wait_for(timeout=8000)
     trigger = pane.get_by_role("button", name=re.compile(r"^Options for ")).first
     trigger_box = trigger.bounding_box()
     checks.add("chart export trigger is at least 24px", trigger_box["width"] >= 24 and trigger_box["height"] >= 24, trigger_box)
-    checks.add("chart export row is compact", pane.locator(".abh-chart__tools").first.bounding_box()["height"] <= 32)
+    checks.add("chart export row is compact", pane.locator(".app-chart__tools").first.bounding_box()["height"] <= 32)
     layout = page.evaluate(LEGEND_BOXES)
     checks.add("doughnut legend does not overlap the plot", not boxes_overlap(layout["plot"], layout["legend"]), layout)
     checks.add(
@@ -651,10 +651,10 @@ def check_dashboard_tools(page, checks):
     page.get_by_role("menuitem", name="Copy data").click()
     settle(page, 200)
     checks.add("chart copy reports a result", bool(pane.locator("[role=status]").first.inner_text().strip()))
-    plot = pane.locator(".abh-chart--doughnut canvas").first.bounding_box()
+    plot = pane.locator(".app-chart--doughnut canvas").first.bounding_box()
     page.mouse.click(plot["x"] + plot["width"] / 2 + 0.4 * min(plot["width"], plot["height"]), plot["y"] + plot["height"] / 2)
     settle(page, 300)
-    selected = page.locator(".abh-mock__el--selected").count()
+    selected = page.locator(".app-mock__el--selected").count()
     checks.add("clicking a chart slice selects elements in the viewer", selected >= 1, selected)
     pane.get_by_role("button", name="Dashboard settings").click()
     dialog = page.get_by_role("dialog", name="Dashboard settings")
@@ -662,7 +662,7 @@ def check_dashboard_tools(page, checks):
     view = page.viewport_size
     checks.add("dashboard settings is centred vertically", abs((box["y"] + box["height"] / 2) - view["height"] / 2) <= 40 or box["height"] >= view["height"] - 40, box)
     pick_preset(page, dialog, "Model health")
-    boards = pane.locator(".abh-board canvas").count()
+    boards = pane.locator(".app-board canvas").count()
     checks.add("a dashboard preset shows several charts", boards >= 2, boards)
     page.set_viewport_size({"width": MOBILE[0], "height": MOBILE[1]})
     settle(page, 300)
@@ -687,11 +687,11 @@ def check_dashboard_tools(page, checks):
     page.keyboard.press("Escape")
     keep_one_chart(page, pane)
     settle(page, 300)
-    checks.add("preset change in main settings reaches the pane", pane.locator(".abh-chart").count() == 1)
+    checks.add("preset change in main settings reaches the pane", pane.locator(".app-chart").count() == 1)
     pane.get_by_role("button", name=re.compile(r"^Options for ")).first.click()
     page.get_by_role("menuitemcheckbox", name="Chart type: Bar").click()
     settle(page, 200)
-    checks.add("the chart menu switches to the bar chart", pane.locator(".abh-chart--doughnut").count() == 0 and pane.locator(".abh-chart--bar").count() == 1)
+    checks.add("the chart menu switches to the bar chart", pane.locator(".app-chart--doughnut").count() == 0 and pane.locator(".app-chart--bar").count() == 1)
     pane.get_by_role("button", name="Add chart").click()
     settle(page, 200)
     check_dashboard_presets(page, checks)
@@ -827,7 +827,7 @@ def check_layout(page, checks, notes):
         checks.add("pointer drag docks the dashboard left of the viewer", True)
     else:
         notes.setdefault("drag", []).append(f"pointer drag did not move the pane: {before} -> {after}")
-        page.evaluate("mw:() => window.__abhLayout.movePane('dashboard', 'left')")
+        page.evaluate("mw:() => window.__appLayout.movePane('dashboard', 'left')")
         settle(page)
         found = groups(page)
         checks.add(
@@ -921,7 +921,7 @@ def check_layout(page, checks, notes):
 def check_layout_undo(page, checks):
     page.set_viewport_size({"width": DESKTOP[0], "height": DESKTOP[1]})
     settle(page)
-    read_root = "mw:() => JSON.stringify(window.__abhLayout.read().dock?.grid?.root ?? null).replace(/\"size\":[0-9.]+/g, '\"size\":0')"
+    read_root = "mw:() => JSON.stringify(window.__appLayout.read().dock?.grid?.root ?? null).replace(/\"size\":[0-9.]+/g, '\"size\":0')"
     page.get_by_role("tab", name="Model summary").click()
     settle(page, 200)
     before = page.evaluate(read_root)
@@ -978,7 +978,7 @@ def check_lock_maximize(page, checks):
     page.get_by_role("button", name="Layout", exact=True).click()
     page.get_by_role("menuitemcheckbox", name="Lock layout").click()
     settle(page)
-    checks.add("locked layout is stored", page.evaluate("() => localStorage.getItem('abh.layout.locked')") == "true")
+    checks.add("locked layout is stored", page.evaluate("() => localStorage.getItem('app.layout.locked')") == "true")
     checks.add("locked layout hides tab close buttons", page.locator(".dv-default-tab-action").count() == 0, page.locator(".dv-default-tab-action").count())
     tab_box = page.get_by_role("tab", name="Dashboard").bounding_box()
     viewer_box = page.locator(".dv-groupview:has([data-active='true'] .model-viewer) .dv-content-container").bounding_box()
@@ -997,7 +997,7 @@ def check_lock_maximize(page, checks):
     page.get_by_role("button", name="Layout", exact=True).click()
     page.get_by_role("menuitemcheckbox", name="Lock layout").click()
     settle(page)
-    checks.add("unlock stores false", page.evaluate("() => localStorage.getItem('abh.layout.locked')") == "false")
+    checks.add("unlock stores false", page.evaluate("() => localStorage.getItem('app.layout.locked')") == "false")
     checks.add("unlocked tabs have close buttons again", page.locator(".dv-default-tab-action").count() > 0)
 
 
@@ -1111,7 +1111,7 @@ def check_tool_switches(page, checks):
     checks.add("the Excel export switch starts on", switch.is_checked())
     switch.click()
     settle(page, 400)
-    stored = page.evaluate("() => JSON.parse(localStorage.getItem('abh.tool.excel.v1') || '{}').enabled")
+    stored = page.evaluate("() => JSON.parse(localStorage.getItem('app.tool.excel.v1') || '{}').enabled")
     checks.add("turning a tool off in main settings persists it", stored is False, stored)
     checks.add("a tool's own settings window has no enable switch", main.get_by_role("button", name="Excel export settings").count() == 1)
     main.get_by_role("button", name="Excel export settings").click()
@@ -1208,8 +1208,8 @@ QUICK_GEOMETRY = """([paneSel, label]) => {
   const sec = document.querySelector(paneSel + ' section');
   const box = sec.getBoundingClientRect();
   const header = sec.querySelector('header');
-  const body = sec.querySelector('[data-slot="drawer-body"], .abh-summary__body');
-  const panel = sec.querySelector('.abh-quick');
+  const body = sec.querySelector('[data-slot="drawer-body"], .app-summary__body');
+  const panel = sec.querySelector('.app-quick');
   const toggle = sec.querySelector(`[aria-label="${label}"]`);
   const t = toggle.getBoundingClientRect();
   const over = (r) => r.width > 0 && r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top;
@@ -1341,16 +1341,16 @@ def check_saved_items(page, checks):
     checks.add("main settings has a saved items section", main.get_by_role("button", name="Export saved items").count() == 1)
     with page.expect_download(timeout=8000) as info:
         main.get_by_role("button", name="Export saved items").click()
-    target = OUTPUT_DIR / "abh-saved.json"
+    target = OUTPUT_DIR / "app-saved.json"
     info.value.save_as(str(target))
-    checks.add("saved items export is abh-saved JSON", '"format": "abh-saved"' in target.read_text(), info.value.suggested_filename)
+    checks.add("saved items export is app-saved JSON", '"format": "app-saved"' in target.read_text(), info.value.suggested_filename)
     bad = OUTPUT_DIR / "bad-saved.json"
-    bad.write_text('{"format":"abh-saved","version":99,"items":[]}')
+    bad.write_text('{"format":"app-saved","version":99,"items":[]}')
     main.get_by_label("Saved items file").set_input_files(str(bad))
     settle(page, 300)
     checks.add("a newer-version file shows an error", "newer version" in main.get_by_role("alert").inner_text())
     good = OUTPUT_DIR / "good-saved.json"
-    good.write_text('{"format":"abh-saved","version":1,"items":[{"id":"smoke","kind":"dashboard-preset","name":"Smoke preset","data":{"chartType":"bar"}}]}')
+    good.write_text('{"format":"app-saved","version":1,"items":[{"id":"smoke","kind":"dashboard-preset","name":"Smoke preset","data":{"chartType":"bar"}}]}')
     main.get_by_label("Saved items file").set_input_files(str(good))
     settle(page, 300)
     saved = main.get_by_role("region", name="Saved items")
@@ -1412,9 +1412,9 @@ def check_paint_palette(page, checks):
     page.keyboard.press("Escape")
     settle(page, 400)
     page.locator("button[title='Paint selection']").first.click()
-    swatches = page.locator(".abh-mock__flyout:visible button:not([data-button-id^='paint-reset'])")
+    swatches = page.locator(".app-mock__flyout:visible button:not([data-button-id^='paint-reset'])")
     ids = swatches.evaluate_all("els => els.map(el => el.dataset.buttonId)")
-    colour = swatches.first.locator(".abh-mock__icon").evaluate("el => getComputedStyle(el).backgroundColor")
+    colour = swatches.first.locator(".app-mock__icon").evaluate("el => getComputedStyle(el).backgroundColor")
     checks.add("toolbar swatches follow the palette", len(ids) == 4 and ids[0].startswith("paint-112233"), ids)
     checks.add("first swatch uses the custom colour", colour == "rgb(17, 34, 51)", colour)
     page.keyboard.press("Escape")
@@ -1507,8 +1507,8 @@ def check_strip(page, checks):
     checks.add("the tree row remove button is at least 24px", remove_box["width"] >= 24 and remove_box["height"] >= 24, remove_box)
     page.get_by_role("tab", name="Models", exact=True).click()
     settle(page, 400)
-    row = page.locator(".abh-models__row").first
-    name_box = row.locator(".abh-models__name").bounding_box()
+    row = page.locator(".app-models__row").first
+    name_box = row.locator(".app-models__name").bounding_box()
     remove_button = row.get_by_role("button", name=re.compile(r"^Remove ")).bounding_box()
     checks.add("the Models row keeps Remove on the name line", abs((remove_button["y"] + remove_button["height"] / 2) - (name_box["y"] + name_box["height"] / 2)) <= 12, f"{name_box} {remove_button}")
     page.screenshot(path=str(OUTPUT_DIR / "mock-models-tab.png"))
@@ -1526,10 +1526,10 @@ def check_strip(page, checks):
     settle(page, 1500)
     state = models(page)
     modal_urn = state["active"]
-    floating = wait_until(page, lambda: page.evaluate(f"mw:() => window.__abhLayout.location('viewer:{modal_urn}')") == "floating")
+    floating = wait_until(page, lambda: page.evaluate(f"mw:() => window.__appLayout.location('viewer:{modal_urn}')") == "floating")
     checks.add("Open as modal floats the model in its own pane", modal_urn != first_urn and bool(floating), modal_urn)
     page.screenshot(path=str(OUTPUT_DIR / "mock-open-as-modal.png"))
-    page.evaluate(f"mw:() => window.__abhLayout.closeModel('{modal_urn}')")
+    page.evaluate(f"mw:() => window.__appLayout.closeModel('{modal_urn}')")
     settle(page, 800)
 
     page.set_viewport_size({"width": MOBILE[0], "height": MOBILE[1]})
@@ -1610,7 +1610,7 @@ def check_tree_metadata(page, checks):
     page.get_by_role("menuitemcheckbox", name="Show author").click()
     settle(page, 300)
     checks.add("author column adds the modifier", all(" · " in d for d in tree_item_dates(page)), tree_item_dates(page))
-    checks.add("tree view choice is stored", "modified" in page.evaluate("() => localStorage.getItem('abh.tree.view')"))
+    checks.add("tree view choice is stored", "modified" in page.evaluate("() => localStorage.getItem('app.tree.view')"))
     page.evaluate("() => { document.querySelector('.tree-panel').style.width = '260px'; }")
     settle(page, 300)
     hidden = page.evaluate("() => [...document.querySelectorAll('.tree-row__meta')].every((el) => getComputedStyle(el).display === 'none')")
@@ -1754,7 +1754,7 @@ def check_multi_model(page, checks, notes):
         checks.add("dragging a tab splits two models side by side", all(rendered(v) for v in split), views)
     else:
         notes.setdefault("drag", []).append(f"tab drag did not split: {views}")
-        page.evaluate(f"mw:() => window.__abhLayout.movePane('viewer:{second_urn}', 'right')")
+        page.evaluate(f"mw:() => window.__appLayout.movePane('viewer:{second_urn}', 'right')")
         settle(page, 1000)
         split = [v for v in viewers(page) if v["width"] > 0]
         checks.add("mock layout API splits two models side by side (drag fallback)", len(split) == 2 and all(rendered(v) for v in split), split)
@@ -1802,7 +1802,7 @@ def check_multi_model(page, checks, notes):
     settle(page, 1000)
     for model in models(page)["models"]:
         if model["urn"] != now:
-            page.evaluate(f"mw:() => window.__abhLayout.closeModel('{model['urn']}')")
+            page.evaluate(f"mw:() => window.__appLayout.closeModel('{model['urn']}')")
     page.get_by_role("button", name="Layout", exact=True).click()
     page.get_by_role("menuitem", name="Reset layout").click()
     settle(page)
@@ -1812,9 +1812,9 @@ COMBINED_GROUPS = """() => [...document.querySelectorAll("[data-active='true'] [
     id: group.dataset.modelId,
     hidden: group.getAttribute('display') === 'none',
     shapes: group.querySelectorAll('polygon').length,
-    themed: group.querySelectorAll('.abh-mock__el--themed').length,
+    themed: group.querySelectorAll('.app-mock__el--themed').length,
 }))"""
-MOCK_VIEWERS = "() => document.querySelectorAll('.pane-model .abh-mock').length"
+MOCK_VIEWERS = "() => document.querySelectorAll('.pane-model .app-mock').length"
 FIRST_COUNT = """() => {
     const row = document.querySelector('.pane-summary tbody tr');
     return row ? Number(row.querySelectorAll('td')[2]?.textContent.replace(/,/g, '') || 0) : 0;
@@ -1823,7 +1823,7 @@ FIRST_COUNT = """() => {
 
 def close_all_models(page):
     for model in models(page)["models"]:
-        page.evaluate(f"mw:() => window.__abhLayout.closeModel('{model['urn']}')")
+        page.evaluate(f"mw:() => window.__appLayout.closeModel('{model['urn']}')")
     settle(page, 800)
 
 
@@ -1832,7 +1832,7 @@ def combined_groups(page):
 
 
 def models_trigger(page):
-    return page.locator("[data-active='true'] .abh-viewer-models .abh-viewer-models__trigger")
+    return page.locator("[data-active='true'] .app-viewer-models .app-viewer-models__trigger")
 
 
 def xlsx_has_model_column(path):
@@ -1885,8 +1885,8 @@ def check_combined(page, checks, notes):
     first, second = [group["id"] for group in combined_groups(page)][:2]
     page.locator(f"[data-active='true'] [data-model-id='{first}'] polygon").nth(10).dispatch_event("click")
     page.locator(f"[data-active='true'] [data-model-id='{second}'] polygon").nth(10).dispatch_event("click", {"ctrlKey": True})
-    page.locator("[data-active='true'] .abh-mock__button[title='Paint selection']").click()
-    page.locator("[data-active='true'] .abh-mock__button[title='Paint selected items in red (1)']").click()
+    page.locator("[data-active='true'] .app-mock__button[title='Paint selection']").click()
+    page.locator("[data-active='true'] .app-mock__button[title='Paint selected items in red (1)']").click()
     settle(page, 400)
     painted = [group["themed"] for group in combined_groups(page)]
     checks.add("combined: paint covers the selection in both models", painted[:2] == [1, 1], painted)
@@ -1967,13 +1967,13 @@ STUB_CLIPBOARD = """mw:() => {
     return true;
 }"""
 COPIED = "mw:() => window.__copied"
-CAMERA = "() => document.querySelector(\"[data-active='true'] .abh-mock\")?.dataset.camera || ''"
-SELECTED = "() => document.querySelectorAll(\"[data-active='true'] .abh-mock__el--selected\").length"
+CAMERA = "() => document.querySelector(\"[data-active='true'] .app-mock\")?.dataset.camera || ''"
+SELECTED = "() => document.querySelectorAll(\"[data-active='true'] .app-mock__el--selected\").length"
 PNG_MAGIC = b"\x89PNG"
 
 
 def share_menu(page, item):
-    page.locator(f"{ACTIVE_VIEWER} .abh-viewer-share button").click()
+    page.locator(f"{ACTIVE_VIEWER} .app-viewer-share button").click()
     page.get_by_role("menuitem", name=item).click()
 
 
@@ -2015,15 +2015,15 @@ def check_viewer_links(page, checks):
     download_info.value.save_as(str(target))
     checks.add("snapshot: Save image downloads a PNG", target.read_bytes()[:4] == PNG_MAGIC and target.stat().st_size > 200, target.stat().st_size)
 
-    chip = page.locator(f"{ACTIVE_VIEWER} .abh-viewer-models .abh-viewer-models__trigger").first
+    chip = page.locator(f"{ACTIVE_VIEWER} .app-viewer-models .app-viewer-models__trigger").first
     text = (chip.inner_text() if chip.count() else "") + " | " + (chip.get_attribute("title") or "")
     checks.add("meter: the chip shows how many of 16 models are open and its tooltip the parts estimate", "2 of 16 models" in text and "parts (estimate)" in text, text)
-    checks.add("meter: no plain summary text sits over the 3D scene", page.locator(f"{ACTIVE_VIEWER} .abh-viewer-cost__count, {ACTIVE_VIEWER} .abh-viewer-cost__parts").count() == 0)
+    checks.add("meter: no plain summary text sits over the 3D scene", page.locator(f"{ACTIVE_VIEWER} .app-viewer-cost__count, {ACTIVE_VIEWER} .app-viewer-cost__parts").count() == 0)
 
     page.set_viewport_size({"width": MOBILE[0], "height": MOBILE[1]})
     settle(page, 600)
-    share = page.locator(f"{ACTIVE_VIEWER} .abh-viewer-share button").bounding_box()
-    trigger = page.locator(f"{ACTIVE_VIEWER} .abh-viewer-models .abh-viewer-models__trigger").first.bounding_box()
+    share = page.locator(f"{ACTIVE_VIEWER} .app-viewer-share button").bounding_box()
+    trigger = page.locator(f"{ACTIVE_VIEWER} .app-viewer-models .app-viewer-models__trigger").first.bounding_box()
     fits = bool(share and trigger) and share["x"] + share["width"] <= MOBILE[0] and (trigger["x"] + trigger["width"] <= share["x"])
     checks.add("narrow: Share and Models controls fit side by side", fits, f"{share} {trigger}")
     checks.add("narrow: no horizontal overflow with the meter and share", horizontal_overflow(page) <= 0, horizontal_overflow(page))
@@ -2033,7 +2033,7 @@ def check_viewer_links(page, checks):
     nearly = ",".join(f"{urn}-m{index}" for index in range(14))
     page.goto(f"{BASE_URL}/model/{urn}?with={nearly}", wait_until="networkidle")
     settle(page, 2000)
-    text = page.locator(f"{ACTIVE_VIEWER} .abh-viewer-cost").inner_text()
+    text = page.locator(f"{ACTIVE_VIEWER} .app-viewer-cost").inner_text()
     checks.add("meter: warns before the last model", "One more model fits" in text, text)
 
     page.goto(f"{BASE_URL}/model/{urn}?with={urn}-processing,{urn}-nogeom", wait_until="networkidle")
@@ -2058,8 +2058,8 @@ def check_viewer_links(page, checks):
     checks.add("models pane: Documents stays the active tab", docs_tab.get_attribute("aria-selected") == "true")
     models_tab.click()
     pane = page.locator(".pane-models")
-    wait_until(page, lambda: pane.count() == 1 and pane.locator(".abh-models__row").count() == 2)
-    rows = pane.locator(".abh-models__row")
+    wait_until(page, lambda: pane.count() == 1 and pane.locator(".app-models__row").count() == 2)
+    rows = pane.locator(".app-models__row")
     checks.add("models pane: lists both models with a status", rows.count() == 2 and pane.locator("[data-status='ready']").count() >= 2, rows.count())
     pane.get_by_role("button", name=re.compile(r"^Hide ")).first.click()
     settle(page, 400)
@@ -2077,7 +2077,7 @@ def check_viewer_links(page, checks):
     if toggle.get_attribute("aria-expanded") == "false":
         toggle.click()
         settle(page, 400)
-    checks.add("models pane: Alignment sits in the quick settings", pane.locator(".abh-quick [aria-label='Model alignment']").count() == 1)
+    checks.add("models pane: Alignment sits in the quick settings", pane.locator(".app-quick [aria-label='Model alignment']").count() == 1)
     page.screenshot(path=str(OUTPUT_DIR / "mock-models-quick.png"))
     pane.get_by_role("button", name="Models settings").click()
     dialog = page.get_by_role("dialog", name="Models settings")
@@ -2220,7 +2220,7 @@ def check_far_apart(page, checks):
     urn = models(page)["active"]
     far = f"{urn}-far"
     page.goto(f"{BASE_URL}/model/{urn}?with={far}", wait_until="networkidle")
-    warning = page.locator("[data-active='true'] .abh-viewer-models__far")
+    warning = page.locator("[data-active='true'] .app-viewer-models__far")
     wait_until(page, lambda: warning.count() == 1)
     text = warning.inner_text() if warning.count() else ""
     checks.add("far apart: the models menu warns with the distance", "far apart in model space" in text and " km" in text, text[:160])
@@ -2290,7 +2290,7 @@ def check_presentation_mode(page, checks):
             "() => ({present: document.documentElement.hasAttribute('data-presenting'),"
             " top: getComputedStyle(document.querySelector('.topbar')).display,"
             " tabs: [...document.querySelectorAll('.dv-tabs-and-actions-container')].every(e => getComputedStyle(e).display === 'none'),"
-            " viewerShare: document.querySelector('.abh-viewer-pane').getBoundingClientRect().width / innerWidth})"
+            " viewerShare: document.querySelector('.app-viewer-pane').getBoundingClientRect().width / innerWidth})"
         )
         checks.add(
             "presentation mode hides the chrome and leaves one pane",
@@ -2324,7 +2324,7 @@ def snapshot_to(page, target):
     download_info.value.save_as(str(target))
 
 
-SNAPSHOT_KEY = "abh.snapshot.v1"
+SNAPSHOT_KEY = "app.snapshot.v1"
 
 
 def set_snapshot_settings(page, value):
@@ -2334,11 +2334,11 @@ def set_snapshot_settings(page, value):
 def drop_viewpoints(page):
     page.evaluate(
         """() => {
-            const raw = localStorage.getItem('abh.saved.v1');
+            const raw = localStorage.getItem('app.saved.v1');
             if (!raw) return;
             const data = JSON.parse(raw);
             data.items = data.items.filter((item) => item.kind !== 'viewpoint');
-            localStorage.setItem('abh.saved.v1', JSON.stringify(data));
+            localStorage.setItem('app.saved.v1', JSON.stringify(data));
         }"""
     )
 
@@ -2375,7 +2375,7 @@ def check_snapshots_viewpoints_present(page, checks):
         for _ in range(2):
             share_menu(page, "Save viewpoint")
             page.wait_for_timeout(300)
-        page.locator(f"{ACTIVE_VIEWER} .abh-viewer-share button").click()
+        page.locator(f"{ACTIVE_VIEWER} .app-viewer-share button").click()
         page.get_by_role("menuitem", name="Save viewpoint").wait_for(timeout=3000)
         listed = page.get_by_role("menuitem").filter(has_text="Go to Viewpoint").count()
         page.screenshot(path=str(OUTPUT_DIR / "mock-viewpoints-menu.png"))
@@ -2428,7 +2428,7 @@ def check_snapshots_viewpoints_present(page, checks):
         narrow = page.evaluate(
             "() => ({present: document.documentElement.hasAttribute('data-presenting'),"
             " tabs: getComputedStyle(document.querySelector('.stack__models')).display,"
-            " viewer: document.querySelector('.abh-viewer-pane').getBoundingClientRect().height / innerHeight})"
+            " viewer: document.querySelector('.app-viewer-pane').getBoundingClientRect().height / innerHeight})"
         )
         page.keyboard.press("ArrowRight")
         page.wait_for_timeout(300)
@@ -2679,7 +2679,7 @@ def check_search_pane(page, checks):
     box.fill("Search elements")
     palette(page).get_by_role("option", name=re.compile("^Search elements")).first.click()
     settle(page, 800)
-    pane = page.locator(".pane-search .abh-search")
+    pane = page.locator(".pane-search .app-search")
     checks.add("search pane: the palette opens Search elements", pane.count() == 1, pane.count())
     field = pane.get_by_role("searchbox", name="Search elements")
     field.fill("Basic Wall")
@@ -2945,7 +2945,7 @@ def check_export_tasks(page, checks):
     checks.add("export task: the list shows the three exports with counts", all(label in text for label in ("Exporting Excel", "Exporting geometry (GLB)", "Exporting IFC")) and "Exported" in text, text)
     checks.add("export task: no export offers a cancel after finishing", popover.get_by_role("button", name="Cancel").count() == 0)
     page.keyboard.press("Escape")
-    checks.add("export task: the pane no longer shows an export badge", page.locator(".abh-viewer-badge").count() == 0)
+    checks.add("export task: the pane no longer shows an export badge", page.locator(".app-viewer-badge").count() == 0)
 
 
 def first_tile_property(page):
@@ -2979,13 +2979,13 @@ def check_pane_families(page, checks):
     page.get_by_role("menuitemcheckbox", name="Group by Level").click()
     settle(page, 500)
     stored = lambda key: page.evaluate(f"() => JSON.parse(localStorage.getItem('{key}') || 'null')")
-    checks.add("a chart spec is saved per instance", ((stored("abh.pane.chart.2.v1") or {}).get("charts") or [{}])[0].get("property") == "Level" and stored("abh.pane.chart.1.v1") is None, stored("abh.pane.chart.2.v1"))
+    checks.add("a chart spec is saved per instance", ((stored("app.pane.chart.2.v1") or {}).get("charts") or [{}])[0].get("property") == "Level" and stored("app.pane.chart.1.v1") is None, stored("app.pane.chart.2.v1"))
     page.get_by_role("button", name="Panes").click()
     page.get_by_role("menuitem", name="New model summary").click()
     settle(page, 500)
     summaries = lambda: page.locator(".dv-tab").filter(has_text=re.compile(r"^Model summary \d$"))
     checks.add("New model summary opens a pane", summaries().count() == 1, summaries().count())
-    checks.add("the summary pane is pinned to the model it was made for", (stored("abh.pane.modelSummary.1.v1") or {}).get("scope") == models(page)["active"], stored("abh.pane.modelSummary.1.v1"))
+    checks.add("the summary pane is pinned to the model it was made for", (stored("app.pane.modelSummary.1.v1") or {}).get("scope") == models(page)["active"], stored("app.pane.modelSummary.1.v1"))
     page.get_by_role("button", name="Panes").click()
     page.get_by_role("menuitem", name="New model summary").click()
     settle(page, 500)
@@ -2999,10 +2999,10 @@ def check_pane_families(page, checks):
     settle(page, 300)
     page.keyboard.press("Escape")
     settle(page, 400)
-    spec_one = stored("abh.pane.modelSummary.1.v1") or {}
-    spec_two = stored("abh.pane.modelSummary.2.v1") or {}
+    spec_one = stored("app.pane.modelSummary.1.v1") or {}
+    spec_two = stored("app.pane.modelSummary.2.v1") or {}
     checks.add("one summary instance keeps its own density and sort", (spec_one.get("view") or {}).get("density") == "compact" and (spec_one.get("view") or {}).get("sort") == "value", spec_one)
-    checks.add("another summary instance and the main pane are unchanged", (spec_two.get("view") or {}).get("density") == "comfortable" and (spec_two.get("view") or {}).get("sort") == "count" and (stored("abh.summary.view.v1") or {}).get("density", "comfortable") == "comfortable", [spec_two, stored("abh.summary.view.v1")])
+    checks.add("another summary instance and the main pane are unchanged", (spec_two.get("view") or {}).get("density") == "comfortable" and (spec_two.get("view") or {}).get("sort") == "count" and (stored("app.summary.view.v1") or {}).get("density", "comfortable") == "comfortable", [spec_two, stored("app.summary.view.v1")])
     tab = summaries().nth(1)
     tab.hover()
     tab.locator(".dv-default-tab-action").click()
@@ -3019,13 +3019,13 @@ def check_pane_families(page, checks):
     checks.add("chart specs survive a reload", second == "Level" and first != "Level", [first, second])
     checks.add("the summary pane survives a reload", summaries().count() == 1, summaries().count())
     for urn in [model["urn"] for model in models(page)["models"]]:
-        page.evaluate(f"mw:() => window.__abhLayout.closeModel('{urn}')")
+        page.evaluate(f"mw:() => window.__appLayout.closeModel('{urn}')")
     wait_until(page, lambda: not models(page)["models"])
     page.reload()
     settle(page, 1500)
     checks.add("user panes are restored with no model open", charts().count() == 2 and summaries().count() == 1, [charts().count(), summaries().count()])
     checks.add("user panes show an empty state with no model open", page.get_by_text("No charts yet").count() >= 1 and page.get_by_text("No model loaded yet").count() == 1, [page.get_by_text("No charts yet").count(), page.get_by_text("No model loaded yet").count()])
-    page.evaluate("mw:() => window.__abhLayout.movePane('chart:1', 'left')")
+    page.evaluate("mw:() => window.__appLayout.movePane('chart:1', 'left')")
     settle(page, 500)
     home_side = tab_side(page, "Chart 1")
     checks.add("a user pane placed at home sits left of Documents", home_side == "left", home_side)
@@ -3038,7 +3038,7 @@ def check_pane_families(page, checks):
     settle(page, 1500)
     checks.add("a user pane keeps its placement after a reload", tab_side(page, "Chart 1") == "left", tab_side(page, "Chart 1"))
     for urn in [model["urn"] for model in models(page)["models"]]:
-        page.evaluate(f"mw:() => window.__abhLayout.closeModel('{urn}')")
+        page.evaluate(f"mw:() => window.__appLayout.closeModel('{urn}')")
     wait_until(page, lambda: not models(page)["models"])
     expand_to_viewable(page).click()
     wait_until(page, lambda: models(page)["active"])
@@ -3048,7 +3048,7 @@ def check_pane_families(page, checks):
     tab.hover()
     tab.locator(".dv-default-tab-action").click()
     settle(page, 500)
-    checks.add("closing the summary pane clears its spec", summaries().count() == 0 and stored("abh.pane.modelSummary.1.v1") is None, stored("abh.pane.modelSummary.1.v1"))
+    checks.add("closing the summary pane clears its spec", summaries().count() == 0 and stored("app.pane.modelSummary.1.v1") is None, stored("app.pane.modelSummary.1.v1"))
     tab = charts().first
     tab.hover()
     tab.locator(".dv-default-tab-action").click()
@@ -3086,28 +3086,28 @@ def check_properties_pane(page, checks):
     settle(page, 600)
     tab = page.locator(".dv-tab").filter(has_text=re.compile(r"^Properties \d$"))
     checks.add("New properties opens a pane", tab.count() == 1, tab.count())
-    stored = page.evaluate("() => JSON.parse(localStorage.getItem('abh.pane.properties.1.v1') || 'null')")
+    stored = page.evaluate("() => JSON.parse(localStorage.getItem('app.pane.properties.1.v1') || 'null')")
     checks.add("the properties pane is bound to the active model", (stored or {}).get("scope") == models(page)["active"], stored)
     checks.add("the properties pane asks for a selection", page.get_by_text("Select an element").count() == 1, page.get_by_text("Select an element").count())
     page.locator("[data-active='true'] [data-dbid]").first.click(force=True)
     settle(page, 800)
-    checks.add("selecting an element lists its properties by category", page.locator(".abh-props").get_by_text("Identity Data", exact=True).count() == 1 and page.locator(".abh-props").get_by_text("Assembly Code", exact=True).count() == 1, page.locator(".abh-props").inner_text())
+    checks.add("selecting an element lists its properties by category", page.locator(".app-props").get_by_text("Identity Data", exact=True).count() == 1 and page.locator(".app-props").get_by_text("Assembly Code", exact=True).count() == 1, page.locator(".app-props").inner_text())
     page.get_by_label("Filter properties").fill("level")
     settle(page, 300)
-    props = page.locator(".abh-props")
+    props = page.locator(".app-props")
     checks.add("the properties filter narrows the list", props.get_by_text("Assembly Code", exact=True).count() == 0 and props.get_by_text("Level", exact=True).count() == 1, props.inner_text())
     page.get_by_label("Filter properties").fill("")
-    page.evaluate("mw:() => window.__abhLayout.movePane('properties:1', 'float')")
+    page.evaluate("mw:() => window.__appLayout.movePane('properties:1', 'float')")
     settle(page, 500)
-    checks.add("a properties pane floats", page.evaluate("mw:() => window.__abhLayout.location('properties:1')") == "floating", "")
+    checks.add("a properties pane floats", page.evaluate("mw:() => window.__appLayout.location('properties:1')") == "floating", "")
     page.reload()
     settle(page, 1500)
-    checks.add("a floating properties pane survives a reload", page.locator(".dv-tab").filter(has_text=re.compile(r"^Properties \d$")).count() == 1 and page.evaluate("mw:() => window.__abhLayout.location('properties:1')") == "floating", "")
+    checks.add("a floating properties pane survives a reload", page.locator(".dv-tab").filter(has_text=re.compile(r"^Properties \d$")).count() == 1 and page.evaluate("mw:() => window.__appLayout.location('properties:1')") == "floating", "")
     tab = page.locator(".dv-tab").filter(has_text=re.compile(r"^Properties \d$")).first
     tab.hover()
     tab.locator(".dv-default-tab-action").click()
     settle(page, 500)
-    checks.add("closing the properties pane clears its spec", page.locator(".dv-tab").filter(has_text=re.compile(r"^Properties \d$")).count() == 0 and page.evaluate("() => localStorage.getItem('abh.pane.properties.1.v1')") is None, "")
+    checks.add("closing the properties pane clears its spec", page.locator(".dv-tab").filter(has_text=re.compile(r"^Properties \d$")).count() == 0 and page.evaluate("() => localStorage.getItem('app.pane.properties.1.v1')") is None, "")
 
 
 def palette(page):

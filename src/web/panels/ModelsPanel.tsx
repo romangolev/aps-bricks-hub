@@ -156,16 +156,16 @@ export function ModelsPanel({
   return (
     <Card
       ref={sectionRef}
-      className="abh-models"
+      className="app-models"
       aria-labelledby={titleId}
       data-compact={!(hasQuick && quick.open)}
     >
-      <CardHeader className="abh-models__header">
+      <CardHeader className="app-models__header">
         <CardTitle id={titleId}>{t('models.title')}</CardTitle>
         {onAdd ? (
           <Button size="small" onClick={onAdd}>
             <Icon name="plus" size={14} />
-            <span className="abh-models__add-label">{t('models.add')}</span>
+            <span className="app-models__add-label">{t('models.add')}</span>
           </Button>
         ) : null}
         {onOpenSettings ? (
@@ -183,7 +183,7 @@ export function ModelsPanel({
             open={quick.open}
             onToggle={quick.toggle}
           >
-            <label className="abh-models__ghost">
+            <label className="app-models__ghost">
               <Checkbox
                 checked={tints.ghostOthers}
                 onChange={toggleGhost}
@@ -200,13 +200,13 @@ export function ModelsPanel({
             </Button>
             {showAlignment ? (
               <section
-                className="abh-models__alignment-list"
+                className="app-models__alignment-list"
                 aria-label={t('models.alignment')}
               >
-                <h3 className="abh-models__subtitle">
+                <h3 className="app-models__subtitle">
                   {t('models.alignmentTitle')}
                 </h3>
-                <ul className="abh-models__list">
+                <ul className="app-models__list">
                   {ready.map((model) => (
                     <li key={model.id}>
                       <ModelAlignment
@@ -229,14 +229,14 @@ export function ModelsPanel({
       {resolved && models.length > 0 ? (
         <>
           <CostMeter adapter={resolved} models={models} />
-          <ul className="abh-models__list">
+          <ul className="app-models__list">
             {models.map((model) => {
               const failure =
                 model.status === 'error' ? explainFailure(model.reason) : null;
               return (
                 <li
                   key={model.id}
-                  className="abh-models__row abh-models__row--model"
+                  className="app-models__row app-models__row--model"
                   data-status={model.status}
                 >
                   <IconButton
@@ -251,10 +251,10 @@ export function ModelsPanel({
                   >
                     <Icon name={model.visible ? 'layers' : 'ban'} size={14} />
                   </IconButton>
-                  <span className="abh-models__main">
-                    <span className="abh-models__name" title={model.name}>
+                  <span className="app-models__main">
+                    <span className="app-models__name" title={model.name}>
                       <span
-                        className="abh-models__dot"
+                        className="app-models__dot"
                         data-status={model.status}
                         role="img"
                         aria-label={statusLabel(model, t)}
@@ -297,10 +297,10 @@ export function ModelsPanel({
                           }
                         />
                       ) : null}
-                      <span className="abh-models__label">{model.name}</span>
+                      <span className="app-models__label">{model.name}</span>
                     </span>
                     {failure ? (
-                      <span className="abh-error" title={model.error}>
+                      <span className="app-error" title={model.error}>
                         {t('models.failure', {
                           title: failure.title,
                           text: failure.text,
@@ -309,7 +309,7 @@ export function ModelsPanel({
                     ) : null}
                     {failure?.retry ||
                     (model.status === 'ready' && models.length > 1) ? (
-                      <span className="abh-models__more">
+                      <span className="app-models__more">
                         {failure?.retry ? (
                           <Button
                             size="small"
@@ -350,7 +350,7 @@ export function ModelsPanel({
                       </span>
                     ) : null}
                   </span>
-                  <span className="abh-models__actions">
+                  <span className="app-models__actions">
                     <Button
                       size="small"
                       aria-label={t('models.removeAria', { name: model.name })}

@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ABH_KEYS } from '../storage.js';
+import { APP_KEYS } from '../storage.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import { fireEvent, render, screen } from '../test/render.js';
 import { MockViewerAdapter } from '../viewer/MockViewerAdapter.js';
@@ -57,7 +57,7 @@ async function open() {
 
 function stored() {
   return JSON.parse(
-    window.localStorage.getItem(ABH_KEYS.personal.dashboardView) ?? '{}',
+    window.localStorage.getItem(APP_KEYS.personal.dashboardView) ?? '{}',
   );
 }
 
@@ -178,7 +178,7 @@ describe('DashboardPanel auto-collapsing controls', () => {
 
   it('starts from a stored manual choice', async () => {
     window.localStorage.setItem(
-      ABH_KEYS.personal.dashboardView,
+      APP_KEYS.personal.dashboardView,
       JSON.stringify({ controls: false }),
     );
     await open();
@@ -200,7 +200,7 @@ describe('DashboardPanel auto-collapsing controls', () => {
 
   it('keeps the manual choice over a saved preset that carries one', async () => {
     window.localStorage.setItem(
-      'abh.saved.v1',
+      'app.saved.v1',
       JSON.stringify({
         version: 1,
         items: [

@@ -1,5 +1,5 @@
 import { isRecord } from '../../shared/guards.js';
-import { ABH_KEYS, defineRecord } from '../storage.js';
+import { APP_KEYS, defineRecord } from '../storage.js';
 import { SHARE_INCLUDE_ALL, type ShareInclude } from './shareLink.js';
 
 export function readShareInclude(raw: unknown): ShareInclude {
@@ -12,7 +12,7 @@ export function readShareInclude(raw: unknown): ShareInclude {
 }
 
 export const SHARE_INCLUDE = defineRecord<ShareInclude>({
-  key: ABH_KEYS.preference.shareInclude,
+  key: APP_KEYS.preference.shareInclude,
   initial: SHARE_INCLUDE_ALL,
   sanitize: readShareInclude,
 });

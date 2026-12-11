@@ -61,8 +61,8 @@
     </div>
     <script src="https://developer.api.autodesk.com/modelderivative/v2/viewers/7.*/viewer3D.min.js"></script>
     <script>
-      window.__abhState = { stage: 'boot', errors: [] };
-      const state = window.__abhState;
+      window.__appState = { stage: 'boot', errors: [] };
+      const state = window.__appState;
       const mark = (stage) => {
         state.stage = stage;
         console.log('[glb-harness] ' + stage);
@@ -109,7 +109,7 @@
                       return;
                     }
                     const count = model.getFragmentList().getCount();
-                    window.__abhViewerReady = true;
+                    window.__appViewerReady = true;
                     document.getElementById('status').textContent =
                       count + ' fragments loaded';
                     mark('ready:' + count);

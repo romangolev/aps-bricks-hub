@@ -1,7 +1,7 @@
 import { hexToRgba } from '../extensions/paintBrushes.js';
 import type { MessageId } from '../i18n/en.js';
 import { translateNow } from '../i18n/i18n.js';
-import { ABH_KEYS, defineRecord } from '../storage.js';
+import { APP_KEYS, defineRecord } from '../storage.js';
 import { colorLayersFor } from '../viewer/colorLayers.js';
 import { claimGhosting, releaseGhosting } from '../viewer/ghosting.js';
 import type { Rgba, ViewerAdapter } from '../viewer/ViewerAdapter.js';
@@ -119,7 +119,7 @@ export function sanitizeModelTints(raw: unknown): ModelTintState {
 }
 
 export const MODEL_TINTS = defineRecord<ModelTintState>({
-  key: ABH_KEYS.personal.modelTints,
+  key: APP_KEYS.personal.modelTints,
   initial: INITIAL_MODEL_TINTS,
   sanitize: sanitizeModelTints,
 });

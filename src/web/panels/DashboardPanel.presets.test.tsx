@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PropertyRow } from '../../shared/types.js';
 import { availableProperties } from '../extensions/dashboardData.js';
 import { DASHBOARD_PRESETS } from '../extensions/dashboardPresets.js';
-import { ABH_KEYS } from '../storage.js';
+import { APP_KEYS } from '../storage.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import { fireEvent, render, screen } from '../test/render.js';
 import { MockViewerAdapter } from '../viewer/MockViewerAdapter.js';
@@ -53,7 +53,7 @@ const partial: PropertyRow[] = [
 
 function stored() {
   return JSON.parse(
-    window.localStorage.getItem(ABH_KEYS.personal.dashboardView) ?? '{}',
+    window.localStorage.getItem(APP_KEYS.personal.dashboardView) ?? '{}',
   );
 }
 
@@ -112,7 +112,7 @@ describe('DashboardPanel presets', () => {
 
   it('shows a clear message and keeps the Presets menu when no preset chart fits the model', async () => {
     window.localStorage.setItem(
-      ABH_KEYS.personal.dashboardView,
+      APP_KEYS.personal.dashboardView,
       JSON.stringify({ preset: 'discipline' }),
     );
     const adapter = await loaded();
@@ -133,7 +133,7 @@ describe('DashboardPanel presets', () => {
 
   it('keeps a tile with a message for a chart whose property is absent', async () => {
     window.localStorage.setItem(
-      ABH_KEYS.personal.dashboardView,
+      APP_KEYS.personal.dashboardView,
       JSON.stringify({ preset: 'quantities' }),
     );
     const adapter = await loaded();

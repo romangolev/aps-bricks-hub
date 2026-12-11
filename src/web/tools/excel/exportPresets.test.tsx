@@ -158,7 +158,7 @@ describe('the export preset saved kind', () => {
     expect(upsertSaved(newer)).toBe(false);
     expect(
       importSaved(
-        JSON.stringify({ format: 'abh-saved', version: 2, items: [newer] }),
+        JSON.stringify({ format: 'app-saved', version: 2, items: [newer] }),
       ),
     ).toMatchObject({ accepted: 0, rejected: 1 });
     expect(EXPORT_PRESETS.list()).toEqual([]);

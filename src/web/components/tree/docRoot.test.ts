@@ -53,7 +53,7 @@ describe('sanitizeDocRoot', () => {
 
 describe('DOC_ROOT', () => {
   it('is a personal record under the portable pane prefix', () => {
-    expect(DOC_ROOT_KEY.startsWith('abh.pane.')).toBe(true);
+    expect(DOC_ROOT_KEY.startsWith('app.pane.')).toBe(true);
     DOC_ROOT.write({ hubId: 'h1', projectId: 'p1' });
     expect(DOC_ROOT.read()).toEqual({ hubId: 'h1', projectId: 'p1' });
     forgetPersonal();

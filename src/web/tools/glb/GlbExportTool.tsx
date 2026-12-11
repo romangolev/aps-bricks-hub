@@ -18,7 +18,7 @@ import {
   ViewerTool,
 } from '../kernel/ViewerTool.js';
 
-export const GLB_SETTINGS_KEY = 'abh.tool.glb.v1';
+export const GLB_SETTINGS_KEY = 'app.tool.glb.v1';
 
 export type GlbToolSettings = ToolSettings;
 
@@ -56,7 +56,7 @@ export class GlbExportTool extends ViewerTool<GlbToolSettings> {
           this.id,
           {
             id: 'export-glb',
-            icon: 'abh-ico-glb',
+            icon: 'app-ico-glb',
             tooltip: this.exportTitle,
             label: translateNow('tools.glb.task'),
           },

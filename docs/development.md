@@ -66,45 +66,49 @@ Helpers:
 - `setStorageAdapter(memoryAdapter())` swaps storage for tests. `installMemoryStorage()` in `src/web/test/mockApi.ts` gives component tests a working `localStorage`.
 - `createPaneLifecycle` runs with fakes, without dockview.
 
+## Product name
+
+Code identifiers carry no product name: storage keys, CSS classes and test hooks use the `app` prefix, the session cookie is `app-session` and the viewer extension is `App.Tools`. The display name, the short name, the repository URL and the docs URL live in `src/shared/brand.ts`. Two static files cannot import it and are edited by hand when the name changes: the `<title>` in `index.html` and `public/manifest.webmanifest`. `e2e/mock_smoke.py` has its own `APP_NAME`.
+
 ## Storage keys
 
-All browser storage goes through `src/web/storage.ts`. `ABH_KEYS` lists the fixed keys and `ABH_PERSONAL_PREFIXES` the personal families (`abh.pane.`, `abh.paint.`). Personal keys are cleared on sign-out. Preference keys stay.
+All browser storage goes through `src/web/storage.ts`. `APP_KEYS` lists the fixed keys and `APP_PERSONAL_PREFIXES` the personal families (`app.pane.`, `app.paint.`). Personal keys are cleared on sign-out. Preference keys stay.
 
 | Key | Class | Holds |
 |---|---|---|
-| `abh.layout.v2` | personal | Dock arrangement (see [layout.md](layout.md#persistence)) |
-| `abh.layout.instances.v1` | personal | Added pane instances |
-| `abh.models.open` | personal | Open model tabs (`sessionStorage`): the URN and context of each tab, the active one, and per-tab offsets, spread, view state, `remember: false` and `pinned: true` |
-| `abh.models.session.v1` | personal | Tabs from the last visit (`localStorage`) without view state. Read at start when "Reopen my tabs after the browser restarts" is on; removed when the switch turns off or on sign-out |
-| `abh.models.owner`, `abh.models.recent`, `abh.models.hidden` | personal | Owner id, recent models, hidden models |
-| `abh.models.tints.v1` | personal | Per-model tint colour and strength, the global tint palette, a palette per model set, and ghost others |
-| `abh.models.views.v1` | personal | Per-document view preferences: the start view, favorite view ids and hidden view ids. Holds up to 200 documents; the least recently changed is dropped |
-| `abh.docs.pinned` | personal | Pinned model URNs |
-| `abh.summary.*`, `abh.dashboard.*` | personal | View, properties, scope and click action of the main panes. The dashboard view includes its property list |
-| `abh.pane.<kind>.<n>.v1` | personal | Spec of a chart, summary or properties pane instance. A chart spec includes its property list |
-| `abh.pane.docs.root.v1` | personal | Documents root: the hub and project the tree starts at |
-| `abh.pane.appearance.v1` | personal | Pane titles and colour tags, keyed by panel id (`summary`, `chart:1`). Under the `abh.pane.` prefix |
-| `abh.pane.colors.v1` | personal | Colors pane: mode, property or rules, top N, overrides and the working rule set |
-| `abh.pane.search.v1` | personal | Search elements pane: the last text and the attribute names it searches. Under the `abh.pane.` prefix |
-| `abh.hint.onboarding.v1` | personal | Onboarding hints dismissed |
-| `abh.topbar.v1` | preference | Top bar: whether the model breadcrumb shows the full path, the file name only or nothing |
-| `abh.saved.v1` | personal | Saved items: dashboard presets, export presets, summary presets, report templates, colour rules, selection sets, viewpoints, model sets, document searches |
-| `abh.workspaces.v1` | personal | Named workspaces: `{ version: 1, items }`, each with a name, a layout and pane appearances |
-| `abh.commands.recent.v1` | personal | Recent palette commands |
-| `abh.paint.<hash>` | personal | One paint record per model version: an ordered, bounded list of paint actions and the undo cursor. The hash covers the URN and the model version |
-| `abh.hint.hubs.dismissed.v1` | personal | No-hubs notice dismissed |
-| `abh-settings-v1` | preference | App settings, version 4: theme (`system`, `light`, `dark`), density, text size (100, 112, 125), reduced motion, reopen last session, language (`en`, `ru`), units (`metric`, `imperial`), session warning, recents length |
-| `abh.layout.locked` | preference | Layout lock |
-| `abh.tree.view` | preference | Tree sort and metadata columns, the open mode, what a click on a file does (`itemOpen`: expand, latest, last opened), whether thumbnails load and whether rows are a list or thumbnails (`thumbnails`, `rows`), whether a filter search covers the loaded folders or the whole project (`searchScope`), and which Home sections show |
-| `abh.snapshot.v1` | preference | Snapshot and Present options |
-| `abh.notify.v1` | preference | Toast position, duration and quiet mode |
-| `abh.charts.v1` | preference | Chart palette, pattern fills and whether the data table starts open |
-| `abh.share.v1` | preference | Which parts a Share link carries (selection, panes and charts, hidden and isolated). The camera is always included |
-| `abh.commands.pinned.v1` | preference | Pinned palette commands |
-| `abh.commands.viewer.keys.v1` | preference | Rebound viewer shortcuts, keyed by command id. Commands missing here use the defaults |
-| `abh.tool.<id>.v1` | preference | Per-tool settings (`paint`, `excel`, `glb`, `ifc`, `toolbar`, `display`). Excel stores its chosen columns in `properties`, the column format per property in `columnFormats`, the colour toggles, the group-by, the empty label and the confirmation threshold; paint stores the palette, restore-on-open and history depth; toolbar stores the profile and its custom hidden-control list; display stores the light preset and the rendering toggles |
+| `app.layout.v2` | personal | Dock arrangement (see [layout.md](layout.md#persistence)) |
+| `app.layout.instances.v1` | personal | Added pane instances |
+| `app.models.open` | personal | Open model tabs (`sessionStorage`): the URN and context of each tab, the active one, and per-tab offsets, spread, view state, `remember: false` and `pinned: true` |
+| `app.models.session.v1` | personal | Tabs from the last visit (`localStorage`) without view state. Read at start when "Reopen my tabs after the browser restarts" is on; removed when the switch turns off or on sign-out |
+| `app.models.owner`, `app.models.recent`, `app.models.hidden` | personal | Owner id, recent models, hidden models |
+| `app.models.tints.v1` | personal | Per-model tint colour and strength, the global tint palette, a palette per model set, and ghost others |
+| `app.models.views.v1` | personal | Per-document view preferences: the start view, favorite view ids and hidden view ids. Holds up to 200 documents; the least recently changed is dropped |
+| `app.docs.pinned` | personal | Pinned model URNs |
+| `app.summary.*`, `app.dashboard.*` | personal | View, properties, scope and click action of the main panes. The dashboard view includes its property list |
+| `app.pane.<kind>.<n>.v1` | personal | Spec of a chart, summary or properties pane instance. A chart spec includes its property list |
+| `app.pane.docs.root.v1` | personal | Documents root: the hub and project the tree starts at |
+| `app.pane.appearance.v1` | personal | Pane titles and colour tags, keyed by panel id (`summary`, `chart:1`). Under the `app.pane.` prefix |
+| `app.pane.colors.v1` | personal | Colors pane: mode, property or rules, top N, overrides and the working rule set |
+| `app.pane.search.v1` | personal | Search elements pane: the last text and the attribute names it searches. Under the `app.pane.` prefix |
+| `app.hint.onboarding.v1` | personal | Onboarding hints dismissed |
+| `app.topbar.v1` | preference | Top bar: whether the model breadcrumb shows the full path, the file name only or nothing |
+| `app.saved.v1` | personal | Saved items: dashboard presets, export presets, summary presets, report templates, colour rules, selection sets, viewpoints, model sets, document searches |
+| `app.workspaces.v1` | personal | Named workspaces: `{ version: 1, items }`, each with a name, a layout and pane appearances |
+| `app.commands.recent.v1` | personal | Recent palette commands |
+| `app.paint.<hash>` | personal | One paint record per model version: an ordered, bounded list of paint actions and the undo cursor. The hash covers the URN and the model version |
+| `app.hint.hubs.dismissed.v1` | personal | No-hubs notice dismissed |
+| `app-settings-v1` | preference | App settings, version 4: theme (`system`, `light`, `dark`), density, text size (100, 112, 125), reduced motion, reopen last session, language (`en`, `ru`), units (`metric`, `imperial`), session warning, recents length |
+| `app.layout.locked` | preference | Layout lock |
+| `app.tree.view` | preference | Tree sort and metadata columns, the open mode, what a click on a file does (`itemOpen`: expand, latest, last opened), whether thumbnails load and whether rows are a list or thumbnails (`thumbnails`, `rows`), whether a filter search covers the loaded folders or the whole project (`searchScope`), and which Home sections show |
+| `app.snapshot.v1` | preference | Snapshot and Present options |
+| `app.notify.v1` | preference | Toast position, duration and quiet mode |
+| `app.charts.v1` | preference | Chart palette, pattern fills and whether the data table starts open |
+| `app.share.v1` | preference | Which parts a Share link carries (selection, panes and charts, hidden and isolated). The camera is always included |
+| `app.commands.pinned.v1` | preference | Pinned palette commands |
+| `app.commands.viewer.keys.v1` | preference | Rebound viewer shortcuts, keyed by command id. Commands missing here use the defaults |
+| `app.tool.<id>.v1` | preference | Per-tool settings (`paint`, `excel`, `glb`, `ifc`, `toolbar`, `display`). Excel stores its chosen columns in `properties`, the column format per property in `columnFormats`, the colour toggles, the group-by, the empty label and the confirmation threshold; paint stores the palette, restore-on-open and history depth; toolbar stores the profile and its custom hidden-control list; display stores the light preset and the rendering toggles |
 
-To reset the layout, run `localStorage.removeItem('abh.layout.v2')` or use Reset layout in the Layout menu or Settings > General > Defaults. In mock mode `window.__abhLayout` exposes the layout API for tests and `window.__abhMeasureRows()` returns the current adapter's cached leaf rows for `e2e/measure_rows.py`. Neither exists in production builds.
+To reset the layout, run `localStorage.removeItem('app.layout.v2')` or use Reset layout in the Layout menu or Settings > General > Defaults. In mock mode `window.__appLayout` exposes the layout API for tests and `window.__appMeasureRows()` returns the current adapter's cached leaf rows for `e2e/measure_rows.py`. Neither exists in production builds.
 
 ## CSP
 

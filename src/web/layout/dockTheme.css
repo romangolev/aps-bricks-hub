@@ -17,7 +17,7 @@
   height: 100%;
 }
 
-.abh-dock {
+.app-dock {
   --dv-group-view-background-color: var(--color-graphite);
   --dv-tabs-and-actions-container-background-color: var(--color-graphite);
   --dv-tabs-and-actions-container-height: calc(var(--hit-target) + 1px);
@@ -64,11 +64,11 @@
   font-family: var(--font-sans);
 }
 
-.abh-dock .dv-dockview {
+.app-dock .dv-dockview {
   background: var(--color-void);
 }
 
-.abh-dock .dv-groupview {
+.app-dock .dv-groupview {
   overflow: hidden;
   border: var(--border-hairline);
   border-radius: var(--radius-card);
@@ -76,30 +76,30 @@
   box-shadow: var(--shadow-inset);
 }
 
-.abh-dock .dv-resize-container {
+.app-dock .dv-resize-container {
   border: 0;
   border-radius: var(--radius-card);
   box-shadow: none;
 }
 
-.abh-dock .dv-floating-titlebar {
+.app-dock .dv-floating-titlebar {
   border-radius: var(--radius-card) var(--radius-card) 0 0;
 }
 
-.abh-dock .dv-resize-container-with-titlebar .dv-groupview {
+.app-dock .dv-resize-container-with-titlebar .dv-groupview {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }
 
-.abh-dock .dv-tabs-and-actions-container {
+.app-dock .dv-tabs-and-actions-container {
   border-bottom: var(--border-hairline);
 }
 
-.abh-dock .dv-scrollable > .dv-tabs-container:not(.dv-tabs-container-vertical) {
+.app-dock .dv-scrollable > .dv-tabs-container:not(.dv-tabs-container-vertical) {
   overflow: hidden;
 }
 
-.abh-dock .dv-tab {
+.app-dock .dv-tab {
   display: flex;
   flex-shrink: 1;
   align-items: center;
@@ -110,22 +110,22 @@
   letter-spacing: var(--tracking-body);
 }
 
-.abh-dock .dv-tab.dv-inactive-tab {
+.app-dock .dv-tab.dv-inactive-tab {
   flex-shrink: 100000;
   min-width: 2.5rem;
 }
 
-.abh-dock .dv-tab:hover,
-.abh-dock .dv-tab:focus-within,
-.abh-dock .dv-tab.dv-active-tab {
+.app-dock .dv-tab:hover,
+.app-dock .dv-tab:focus-within,
+.app-dock .dv-tab.dv-active-tab {
   padding-inline-end: var(--space-2);
 }
 
-.abh-dock .dv-active-group .dv-tab.dv-active-tab {
+.app-dock .dv-active-group .dv-tab.dv-active-tab {
   box-shadow: inset 0 -1px 0 var(--color-signal-blue);
 }
 
-.abh-dock .dv-default-tab[data-tag] .dv-default-tab-content::before {
+.app-dock .dv-default-tab[data-tag] .dv-default-tab-content::before {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
@@ -137,7 +137,7 @@
   content: "";
 }
 
-.abh-dock .dv-groupview.dv-active-group:not([data-collapsed])::after {
+.app-dock .dv-groupview.dv-active-group:not([data-collapsed])::after {
   position: absolute;
   inset: 0;
   z-index: var(--z-raised);
@@ -148,19 +148,19 @@
   pointer-events: none;
 }
 
-.abh-dock .dv-tab:focus-visible,
-.abh-dock .dv-groupview:focus-visible {
+.app-dock .dv-tab:focus-visible,
+.app-dock .dv-groupview:focus-visible {
   outline: var(--ring-width) solid var(--color-ring-blue);
   outline-offset: -2px;
 }
 
-.abh-dock .dv-default-tab-action {
+.app-dock .dv-default-tab-action {
   min-width: var(--target-min);
   min-height: var(--target-min);
   border-radius: var(--radius-badge);
 }
 
-.abh-dock .dv-tab .dv-default-tab-action {
+.app-dock .dv-tab .dv-default-tab-action {
   position: absolute;
   display: flex;
   flex: none;
@@ -177,31 +177,31 @@
   overflow: hidden;
 }
 
-.abh-dock .dv-right-actions-container {
+.app-dock .dv-right-actions-container {
   display: flex;
   align-items: center;
   gap: var(--space-1);
   padding: 0 var(--space-1);
 }
 
-.abh-dock .dv-right-actions-container > .dv-react-part {
+.app-dock .dv-right-actions-container > .dv-react-part {
   display: flex;
   align-items: center;
   gap: var(--space-1);
 }
 
-.abh-dock .dv-groupview[data-collapsed] > .dv-content-container {
+.app-dock .dv-groupview[data-collapsed] > .dv-content-container {
   display: none;
 }
 
-.abh-dock
+.app-dock
   .dv-groupview[data-collapsed="height"]
   > .dv-tabs-and-actions-container {
   height: var(--hit-target);
   border-bottom: 0;
 }
 
-.abh-dock
+.app-dock
   .dv-groupview[data-collapsed="width"]
   > .dv-tabs-and-actions-container {
   flex-direction: column;
@@ -211,59 +211,59 @@
   border-bottom: 0;
 }
 
-.abh-dock
+.app-dock
   .dv-groupview[data-collapsed="width"]
   .dv-right-actions-container
   > .dv-react-part {
   flex-direction: column;
 }
 
-.abh-dock .dv-groupview[data-collapsed="width"] .dv-right-actions-container {
+.app-dock .dv-groupview[data-collapsed="width"] .dv-right-actions-container {
   order: -1;
   padding: 0;
 }
 
-.abh-dock .dv-groupview[data-collapsed="width"] .dv-scrollable {
+.app-dock .dv-groupview[data-collapsed="width"] .dv-scrollable {
   flex: 0 1 auto;
   min-height: 0;
   overflow: hidden;
   writing-mode: vertical-rl;
 }
 
-.abh-dock .dv-groupview[data-collapsed="width"] .dv-tab {
+.app-dock .dv-groupview[data-collapsed="width"] .dv-tab {
   min-width: 0;
   padding: var(--space-3) 0;
   box-shadow: none;
 }
 
-.abh-dock .dv-groupview[data-collapsed="width"] .dv-scrollbar,
-.abh-dock .dv-groupview[data-collapsed="width"] .dv-pre-actions-container,
-.abh-dock .dv-groupview[data-collapsed="width"] .dv-left-actions-container {
+.app-dock .dv-groupview[data-collapsed="width"] .dv-scrollbar,
+.app-dock .dv-groupview[data-collapsed="width"] .dv-pre-actions-container,
+.app-dock .dv-groupview[data-collapsed="width"] .dv-left-actions-container {
   display: none;
 }
 
-.abh-dock .dv-groupview[data-collapsed="width"] .dv-void-container {
+.app-dock .dv-groupview[data-collapsed="width"] .dv-void-container {
   flex: 1;
 }
 
-.abh-dock .dv-groupview[data-collapsed="width"] .dv-default-tab-action {
+.app-dock .dv-groupview[data-collapsed="width"] .dv-default-tab-action {
   min-width: 0;
   min-height: 0;
 }
 
-.abh-dock .dv-tab:hover .dv-default-tab-action,
-.abh-dock .dv-tab:focus-within .dv-default-tab-action,
-.abh-dock .dv-tab.dv-active-tab .dv-default-tab-action {
+.app-dock .dv-tab:hover .dv-default-tab-action,
+.app-dock .dv-tab:focus-within .dv-default-tab-action,
+.app-dock .dv-tab.dv-active-tab .dv-default-tab-action {
   position: static;
   clip-path: none;
 }
 
-.abh-dock .dv-tab .dv-default-tab-action:hover {
+.app-dock .dv-tab .dv-default-tab-action:hover {
   background: var(--ui-fill-hover);
 }
 
 @media (hover: none) {
-  .abh-dock .dv-tab .dv-default-tab-action {
+  .app-dock .dv-tab .dv-default-tab-action {
     position: static;
     clip-path: none;
   }
@@ -386,24 +386,24 @@
   box-shadow: none;
 }
 
-.pane-slot--dock .abh-summary {
+.pane-slot--dock .app-summary {
   position: relative;
 }
 
-.pane-slot--dock .abh-summary[data-compact="true"] {
+.pane-slot--dock .app-summary[data-compact="true"] {
   gap: 0;
 }
 
-.pane-slot--dock .abh-summary__header {
+.pane-slot--dock .app-summary__header {
   justify-content: flex-end;
 }
 
-.pane-slot--dock .abh-summary .abh-quick__inner {
+.pane-slot--dock .app-summary .app-quick__inner {
   justify-content: flex-end;
   padding: 0 calc(var(--hit-target) + var(--space-2)) 0 0;
 }
 
-.pane-slot--dock .abh-summary .abh-quick__toggle {
+.pane-slot--dock .app-summary .app-quick__toggle {
   position: absolute;
   top: var(--padding-panel);
   right: var(--padding-panel);
@@ -411,8 +411,8 @@
 }
 
 .pane-slot--dock
-  .abh-summary[data-compact="true"]
-  .abh-summary__body
+  .app-summary[data-compact="true"]
+  .app-summary__body
   > :first-child {
   padding-inline-end: calc(var(--hit-target) + var(--space-2));
 }
@@ -432,14 +432,14 @@
   min-height: 0;
 }
 
-.pane-slot--dock [data-slot="drawer"] .abh-quick__inner {
+.pane-slot--dock [data-slot="drawer"] .app-quick__inner {
   justify-content: flex-end;
   padding: var(--space-2)
     calc(var(--padding-panel) + var(--hit-target) + var(--space-2))
     var(--space-2) var(--padding-panel);
 }
 
-.pane-slot--dock [data-slot="drawer"] .abh-quick__toggle {
+.pane-slot--dock [data-slot="drawer"] .app-quick__toggle {
   position: absolute;
   top: var(--space-2);
   right: var(--padding-panel);
@@ -453,15 +453,15 @@
   border-top-width: 0;
 }
 
-.pane-slot--dock [data-slot="drawer"][data-compact="true"] .abh-chart__tools {
+.pane-slot--dock [data-slot="drawer"][data-compact="true"] .app-chart__tools {
   padding-inline-end: calc(var(--hit-target) + var(--space-2));
 }
 
-.pane-slot--dock .abh-board {
+.pane-slot--dock .app-board {
   height: 100%;
 }
 
-.abh-dock
+.app-dock
   .dv-groupview[data-collapsed="width"]
   .dock-action__chevron[data-expanded="false"] {
   transform: rotate(180deg);
@@ -474,48 +474,48 @@
 }
 
 @media (forced-colors: active) {
-  .abh-dock .dv-tab.dv-active-tab {
+  .app-dock .dv-tab.dv-active-tab {
     border-bottom: 2px solid Highlight;
   }
 
-  .abh-dock .dv-groupview {
+  .app-dock .dv-groupview {
     border: 1px solid CanvasText;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .abh-dock,
-  .abh-dock .dv-drop-target-container,
-  .abh-dock .dv-drop-target {
+  .app-dock,
+  .app-dock .dv-drop-target-container,
+  .app-dock .dv-drop-target {
     --dv-transition-duration: 0ms;
   }
 }
 
-:root[data-reduced-motion="true"] .abh-dock,
-:root[data-reduced-motion="true"] .abh-dock .dv-drop-target-container,
-:root[data-reduced-motion="true"] .abh-dock .dv-drop-target {
+:root[data-reduced-motion="true"] .app-dock,
+:root[data-reduced-motion="true"] .app-dock .dv-drop-target-container,
+:root[data-reduced-motion="true"] .app-dock .dv-drop-target {
   --dv-transition-duration: 0ms;
 }
 
-.abh-dock .dv-default-tab {
+.app-dock .dv-default-tab {
   display: flex;
   align-items: center;
   min-width: 0;
   gap: var(--space-1);
 }
 
-.abh-dock .dv-default-tab-content {
+.app-dock .dv-default-tab-content {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.abh-dock .dv-default-tab[data-tag] .dv-default-tab-content {
+.app-dock .dv-default-tab[data-tag] .dv-default-tab-content {
   position: relative;
   padding-inline-start: calc(7px + var(--space-2));
 }
 
-.abh-dock .dv-groupview[data-collapsed="width"] .dv-default-tab-content {
+.app-dock .dv-groupview[data-collapsed="width"] .dv-default-tab-content {
   margin: 0;
 }

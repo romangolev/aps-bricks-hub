@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_DASHBOARD_PROPERTIES } from '../extensions/dashboardData.js';
-import { ABH_KEYS } from '../storage.js';
+import { APP_KEYS } from '../storage.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import { act, fireEvent, render, screen, waitFor } from '../test/render.js';
 import { publishActiveAdapter } from '../viewer/activeAdapterStore.js';
@@ -52,7 +52,7 @@ function storedView(): {
   properties?: string[];
 } {
   return JSON.parse(
-    window.localStorage.getItem(ABH_KEYS.personal.dashboardView) ?? '{}',
+    window.localStorage.getItem(APP_KEYS.personal.dashboardView) ?? '{}',
   );
 }
 
@@ -112,7 +112,7 @@ describe('dashboard chart properties', () => {
 
   it('keeps the chosen list when no catalog is available', () => {
     window.localStorage.setItem(
-      ABH_KEYS.personal.dashboardView,
+      APP_KEYS.personal.dashboardView,
       JSON.stringify({ properties: ['Name', 'Level'] }),
     );
     render(<DashboardSettingsBody />);
@@ -141,7 +141,7 @@ describe('dashboard chart properties', () => {
 
   it('resets the view and its properties', () => {
     window.localStorage.setItem(
-      ABH_KEYS.personal.dashboardView,
+      APP_KEYS.personal.dashboardView,
       JSON.stringify({ charts: [{ property: 'Name' }] }),
     );
     render(<DashboardSettingsBody />);

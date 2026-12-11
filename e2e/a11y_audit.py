@@ -16,7 +16,7 @@ from common import (
     watch,
 )
 
-SETTINGS_KEY = "abh-settings-v1"
+SETTINGS_KEY = "app-settings-v1"
 SHELL_TIMEOUT_MS = 20000
 MODEL_TIMEOUT_MS = 30000
 SETTLE_MS = 1500
@@ -68,7 +68,7 @@ STACK_BUTTONS = """() => [...document.querySelectorAll('.stack button')]
   .map((el) => ({
     label: (el.getAttribute('aria-label') || el.textContent.trim() || 'button').slice(0, 40),
     height: Math.round(el.getBoundingClientRect().height),
-    inline: el.matches('.abh-row-pick'),
+    inline: el.matches('.app-row-pick'),
   }))
   .filter((row) => row.height < 44)
 """
@@ -79,7 +79,7 @@ STACK_ROWS = """() => [...document.querySelectorAll('.stack .tree-row')]
   .filter((height) => height < 44)
 """
 
-DOCK = "mw:() => JSON.stringify(window.__abhLayout.read().dock ?? null)"
+DOCK = "mw:() => JSON.stringify(window.__appLayout.read().dock ?? null)"
 
 GROUP_FOCUSED = """(title) => {
   const el = document.activeElement;
@@ -112,7 +112,7 @@ CYRILLIC_ROW = """() => {
 }"""
 
 FORCED = """() => {
-  const tab = document.querySelector('.abh-dock .dv-tab.dv-active-tab');
+  const tab = document.querySelector('.app-dock .dv-tab.dv-active-tab');
   const focused = document.activeElement;
   return {
     active: matchMedia('(forced-colors: active)').matches,
@@ -242,7 +242,7 @@ def check_targets(page, checks, notes, label):
     )
     if links:
         notes["inline_links"] = (
-            f"{len(links)} inline table links (.abh-row-pick) keep their text "
+            f"{len(links)} inline table links (.app-row-pick) keep their text "
             "height; WCAG 2.5.8 exempts targets inside a sentence"
         )
     rows = page.evaluate(STACK_ROWS)
@@ -254,7 +254,7 @@ def check_targets(page, checks, notes, label):
 
 
 def check_dock_keyboard(page, checks, notes, label):
-    tabs = page.locator(".abh-dock .dv-tab")
+    tabs = page.locator(".app-dock .dv-tab")
     tabs.first.wait_for(timeout=SHELL_TIMEOUT_MS)
     summary = tabs.filter(has_text=re.compile(f"^{SUMMARY_TAB}$")).first
     summary.focus()
@@ -350,7 +350,7 @@ def run_forced_colors(browser, checks, notes):
         seed(page, {})
         wait_for_shell(page)
         open_model(page)
-        page.locator(".abh-dock .dv-tab.dv-active-tab").first.click()
+        page.locator(".app-dock .dv-tab.dv-active-tab").first.click()
         page.keyboard.press("F6")
         page.wait_for_timeout(400)
         state = page.evaluate(FORCED)

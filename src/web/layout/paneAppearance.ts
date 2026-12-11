@@ -3,7 +3,7 @@ import { defineRecord, usePersisted } from '../storage.js';
 import type { PaneTitle, PaneTitles } from './layoutContext.js';
 import { type PanelId, parsePanelId } from './paneRegistry.js';
 
-export const PANE_APPEARANCE_KEY = 'abh.pane.appearance.v1';
+export const PANE_APPEARANCE_KEY = 'app.pane.appearance.v1';
 export const PANE_TITLE_MAX = 48;
 
 export type PaneColor =

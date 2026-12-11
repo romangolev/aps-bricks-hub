@@ -1,9 +1,9 @@
-import { ABH_KEYS, defineRecord } from '../storage.js';
+import { APP_KEYS, defineRecord } from '../storage.js';
 import { type ModelContext, parseModelContext } from './modelContext.js';
 
-export const MODEL_STORE_KEY = ABH_KEYS.personal.recentModels;
+export const MODEL_STORE_KEY = APP_KEYS.personal.recentModels;
 export const MODEL_STORE_LIMIT = 50;
-export const PINNED_KEY = ABH_KEYS.personal.pinned;
+export const PINNED_KEY = APP_KEYS.personal.pinned;
 
 interface StoredModel extends ModelContext {
   urn: string;

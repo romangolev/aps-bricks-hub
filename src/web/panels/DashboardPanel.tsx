@@ -340,7 +340,7 @@ export function DashboardPanel({
         <CardTitle id={`${uid}-title`}>{title}</CardTitle>
         {toggleable ? (
           <Button
-            className="abh-dashboard__toggle"
+            className="app-dashboard__toggle"
             aria-expanded={!isCollapsed}
             aria-controls={bodyId}
             onClick={toggle}
@@ -348,10 +348,10 @@ export function DashboardPanel({
             <Icon
               name="chevron"
               size={16}
-              className="abh-dashboard__toggle-icon"
+              className="app-dashboard__toggle-icon"
               data-expanded={!isCollapsed}
             />
-            <span className="abh-dashboard__toggle-label">
+            <span className="app-dashboard__toggle-label">
               {isCollapsed ? t('dashboard.expand') : t('dashboard.collapse')}
             </span>
           </Button>
@@ -368,7 +368,7 @@ export function DashboardPanel({
             />
             {chartSpecs.length > 1 ? (
               <fieldset
-                className="abh-kinds"
+                className="app-kinds"
                 aria-label={t('dashboard.chartLayout')}
               >
                 {orientations.map((orientation) => (

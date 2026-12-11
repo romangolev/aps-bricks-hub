@@ -1,19 +1,19 @@
-.abh-muted {
+.app-muted {
   margin: 0;
   color: var(--color-ash);
 }
 
-.abh-error {
+.app-error {
   margin: 0;
   color: var(--color-coral);
 }
 
-.abh-select {
+.app-select {
   max-width: 15rem;
   text-overflow: ellipsis;
 }
 
-.abh-paint__swatch {
+.app-paint__swatch {
   display: block;
   width: 1rem;
   height: 1rem;
@@ -21,33 +21,33 @@
   box-shadow: inset 0 0 0 0.5px var(--color-swatch-ring);
 }
 
-.abh-paint__chip {
+.app-paint__chip {
   flex: none;
 }
 
-.abh-paint__reset {
+.app-paint__reset {
   flex: none;
   color: var(--color-fog);
 }
 
-.abh-paint__reset:hover:not(:disabled):not([aria-disabled="true"]) {
+.app-paint__reset:hover:not(:disabled):not([aria-disabled="true"]) {
   color: var(--color-snow);
 }
 
-.abh-table-wrap {
+.app-table-wrap {
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
 
-.abh-table {
+.app-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: var(--text-13);
 }
 
-.abh-table th {
+.app-table th {
   position: sticky;
   top: 0;
   z-index: var(--z-raised);
@@ -60,13 +60,13 @@
   border-bottom: var(--border-hairline);
 }
 
-.abh-table td {
+.app-table td {
   padding: var(--row-padding);
   color: var(--color-chalk);
   border-bottom: 0.5px solid var(--color-hairline-faint);
 }
 
-.abh-clamp {
+.app-clamp {
   display: -webkit-box;
   overflow: hidden;
   overflow-wrap: anywhere;
@@ -76,27 +76,27 @@
   white-space: normal;
 }
 
-.abh-table--summary td,
-.abh-table--summary th {
+.app-table--summary td,
+.app-table--summary th {
   vertical-align: top;
 }
 
-.abh-table--summary .abh-col-property {
+.app-table--summary .app-col-property {
   width: 1%;
 }
 
-.abh-table--summary .abh-col-property .abh-clamp {
+.app-table--summary .app-col-property .app-clamp {
   display: block;
   overflow-wrap: normal;
   white-space: nowrap;
 }
 
-.abh-table--summary .abh-col-value {
+.app-table--summary .app-col-value {
   width: auto;
 }
 
-.abh-table .abh-num,
-.abh-table [data-numeric] {
+.app-table .app-num,
+.app-table [data-numeric] {
   width: 1%;
   min-width: 9ch;
   text-align: end;
@@ -104,19 +104,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-.abh-table .abh-num .abh-clamp {
+.app-table .app-num .app-clamp {
   display: block;
   overflow: visible;
   white-space: nowrap;
 }
 
-.abh-table[data-fixed] .abh-num,
-.abh-table[data-fixed] [data-numeric] {
+.app-table[data-fixed] .app-num,
+.app-table[data-fixed] [data-numeric] {
   min-width: 0;
 }
 
-.abh-table[data-fixed] .abh-num .abh-clamp,
-.abh-table[data-fixed] .abh-col-property .abh-clamp {
+.app-table[data-fixed] .app-num .app-clamp,
+.app-table[data-fixed] .app-col-property .app-clamp {
   overflow: hidden;
   text-overflow: ellipsis;
 }

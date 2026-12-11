@@ -1,5 +1,5 @@
 import { isRecord } from '../../shared/guards.js';
-import { ABH_KEYS } from '../storage.js';
+import { APP_KEYS } from '../storage.js';
 import { DEFAULT_DISMISSED } from './defaultLayout.js';
 import {
   hasPlainPanel,
@@ -16,7 +16,7 @@ import {
   TREE_WIDTH_DEFAULT,
 } from './paneRegistry.js';
 
-export const LAYOUT_KEY = ABH_KEYS.personal.layout;
+export const LAYOUT_KEY = APP_KEYS.personal.layout;
 export const LAYOUT_VERSION = 2;
 export const TREE_WIDTH_MIN = 260;
 export const TREE_WIDTH_MAX = 480;

@@ -106,7 +106,7 @@
   border-inline-start: var(--border-hairline);
 }
 
-.mockup__summary .abh-table-wrap {
+.mockup__summary .app-table-wrap {
   overflow: hidden;
 }
 
@@ -242,7 +242,7 @@
   gap: var(--space-4);
 }
 
-.preview__export .abh-table-wrap {
+.preview__export .app-table-wrap {
   width: 100%;
 }
 
@@ -260,8 +260,8 @@
   font-size: var(--text-13);
 }
 
-.preview__toolbar .abh-paint__chip,
-.preview__toolbar .abh-paint__reset,
+.preview__toolbar .app-paint__chip,
+.preview__toolbar .app-paint__reset,
 .preview__export-button {
   display: inline-flex;
   align-items: center;
@@ -271,15 +271,15 @@
   cursor: default;
 }
 
-.preview__export .abh-table-wrap,
-.mockup__summary .abh-table-wrap {
+.preview__export .app-table-wrap,
+.mockup__summary .app-table-wrap {
   flex: 1 1 auto;
   width: 100%;
   overflow-x: auto;
   overflow-y: visible;
 }
 
-.mockup__summary .abh-table-wrap {
+.mockup__summary .app-table-wrap {
   align-self: flex-start;
 }
 

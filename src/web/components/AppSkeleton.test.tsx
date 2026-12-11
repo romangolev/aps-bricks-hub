@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STACKED_QUERY } from '../layout/breakpoint.js';
-import { ABH_KEYS } from '../storage.js';
+import { APP_KEYS } from '../storage.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import { AppSkeleton } from './AppSkeleton.js';
 
@@ -35,7 +35,7 @@ describe('AppSkeleton hints', () => {
 
   it('counts the last session fallback when picking the hint', () => {
     window.localStorage.setItem(
-      ABH_KEYS.personal.lastSession,
+      APP_KEYS.personal.lastSession,
       JSON.stringify({ models: [{ urn: 'abc123' }], active: 'abc123' }),
     );
     render(<AppSkeleton hints />);
@@ -43,7 +43,7 @@ describe('AppSkeleton hints', () => {
   });
 
   it('hides the hint when the layout is locked', () => {
-    window.localStorage.setItem(ABH_KEYS.preference.layoutLocked, 'true');
+    window.localStorage.setItem(APP_KEYS.preference.layoutLocked, 'true');
     render(<AppSkeleton hints />);
     expect(screen.queryByTestId('hint')).toBeNull();
   });

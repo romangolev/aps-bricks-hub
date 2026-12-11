@@ -95,11 +95,11 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
   };
 
   return (
-    <div className="abh-color-rules">
-      <ul className="abh-color-rules__list">
+    <div className="app-color-rules">
+      <ul className="app-color-rules__list">
         {value.rules.map((rule, index) => (
-          <li key={rule.id} className="abh-color-rules__row">
-            <div className="abh-color-rules__fields">
+          <li key={rule.id} className="app-color-rules__row">
+            <div className="app-color-rules__fields">
               <Select
                 aria-label={t('colors.ruleProperty', { name: rule.label })}
                 value={rule.property}
@@ -138,7 +138,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
                       min={Number.MIN_SAFE_INTEGER}
                       integer={false}
                       onValueCommitted={(min) => update(rule.id, { min })}
-                      className="abh-number--narrow"
+                      className="app-number--narrow"
                     />
                   </FieldLabel>
                   <FieldLabel layout="inline" variant="quiet">
@@ -148,7 +148,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
                       min={Number.MIN_SAFE_INTEGER}
                       integer={false}
                       onValueCommitted={(max) => update(rule.id, { max })}
-                      className="abh-number--narrow"
+                      className="app-number--narrow"
                     />
                   </FieldLabel>
                 </>
@@ -180,7 +180,7 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
                 }
               />
             </div>
-            <div className="abh-color-rules__actions">
+            <div className="app-color-rules__actions">
               <Button
                 aria-label={t('colors.moveRuleUp', { name: rule.label })}
                 disabled={index === 0}
@@ -210,12 +210,12 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
           </li>
         ))}
       </ul>
-      <div className="abh-color-rules__actions">
+      <div className="app-color-rules__actions">
         <Button disabled={value.rules.length >= MAX_RULES} onClick={add}>
           {t('colors.addRule')}
         </Button>
       </div>
-      <div className="abh-color-rules__fields">
+      <div className="app-color-rules__fields">
         <FieldLabel layout="inline" variant="quiet">
           <Checkbox
             checked={value.fallback !== null}
@@ -248,9 +248,9 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
           {t('colors.ghostRest')}
         </FieldLabel>
       </div>
-      <div className="abh-color-rules__presets">
+      <div className="app-color-rules__presets">
         <Select
-          className="abh-select"
+          className="app-select"
           aria-label={t('colors.preset')}
           value=""
           onChange={(event) => {
@@ -282,9 +282,9 @@ export function ColorRules({ value, onChange, properties }: ColorRulesProps) {
         </Button>
       </div>
       {presets.length > 0 ? (
-        <ul className="abh-color-rules__presets">
+        <ul className="app-color-rules__presets">
           {presets.map((item) => (
-            <li key={item.id} className="abh-color-rules__presets">
+            <li key={item.id} className="app-color-rules__presets">
               <span>{item.name}</span>
               <Button
                 aria-label={t('colors.duplicatePreset', { name: item.name })}

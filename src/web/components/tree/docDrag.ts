@@ -3,7 +3,7 @@ import {
   parseModelContext,
 } from '../../api/modelContext.js';
 
-export const MODEL_DRAG_TYPE = 'application/x-abh-model';
+export const MODEL_DRAG_TYPE = 'application/x-app-model';
 
 export interface DraggedModel {
   urn: string;

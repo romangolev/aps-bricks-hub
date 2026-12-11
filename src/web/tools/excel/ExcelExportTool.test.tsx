@@ -141,7 +141,7 @@ describe('ExcelExportTool', () => {
 
   it('contributes one export with a stable id and the viewer suffix', () => {
     expect(tool.contribute(context())).toMatchObject({
-      exports: [{ id: 'export-xlsx', icon: 'abh-ico-export' }],
+      exports: [{ id: 'export-xlsx', icon: 'app-ico-export' }],
     });
     const keyed = tool.contribute(context({ suffix: 'k' }));
     expect(keyed.exports?.[0]?.id).toBe('export-xlsx-k');

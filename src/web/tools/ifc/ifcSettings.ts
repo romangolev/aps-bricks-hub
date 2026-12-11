@@ -5,7 +5,7 @@ import { readEnabled, type ToolSettings } from '../kernel/ViewerTool.js';
 
 export type IfcToolSettings = IfcSettings & ToolSettings;
 
-export const IFC_SETTINGS_KEY = 'abh.tool.ifc.v1';
+export const IFC_SETTINGS_KEY = 'app.tool.ifc.v1';
 
 export const DEFAULT_IFC_TOOL_SETTINGS: IfcToolSettings = {
   enabled: true,

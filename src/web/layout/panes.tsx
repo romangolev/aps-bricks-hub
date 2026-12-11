@@ -205,8 +205,8 @@ export function ModelPaneBody({ instance }: { instance: string }) {
             }}
           />
         ) : (
-          <div className="abh-viewer-pane" data-state="paused">
-            <div className="abh-viewer-overlay">
+          <div className="app-viewer-pane" data-state="paused">
+            <div className="app-viewer-overlay">
               <StateBlock
                 variant="empty"
                 title={t('paused.title')}

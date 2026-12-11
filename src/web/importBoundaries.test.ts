@@ -107,7 +107,7 @@ function runBiome(target: string, cwd?: string): string {
 }
 
 function lintProbes(probes: Probe[]): { file: string; flagged: boolean }[] {
-  const root = mkdtempSync(join(tmpdir(), 'abh-imports-'));
+  const root = mkdtempSync(join(tmpdir(), 'app-imports-'));
   copyFileSync('biome.json', join(root, 'biome.json'));
   const files = [...probes, CANARY].map(
     ([dir, extension, specifier, form], index) => {

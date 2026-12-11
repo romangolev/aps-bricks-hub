@@ -1,4 +1,4 @@
-.abh-props__tools {
+.app-props__tools {
   display: flex;
   flex: none;
   flex-wrap: wrap;
@@ -6,30 +6,30 @@
   gap: var(--space-2);
 }
 
-.abh-props__tools :is([data-slot="input"], [data-slot="select"]) {
+.app-props__tools :is([data-slot="input"], [data-slot="select"]) {
   flex: 1;
   min-width: 8rem;
 }
 
-.abh-props__notice {
+.app-props__notice {
   color: var(--color-ash);
   font-size: var(--text-13);
 }
 
-.abh-props__body {
+.app-props__body {
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
 
-.abh-props__name {
+.app-props__name {
   margin: var(--space-3) 0 var(--space-1);
   color: var(--color-snow);
   font-size: var(--text-14);
   font-weight: var(--weight-ui);
 }
 
-.abh-props__category {
+.app-props__category {
   padding: var(--space-2) 0;
   color: var(--color-ash);
   font-size: var(--text-13);
@@ -37,34 +37,34 @@
   cursor: pointer;
 }
 
-.abh-props__table {
+.app-props__table {
   width: 100%;
   margin-bottom: var(--space-2);
 }
 
-.abh-props__key-cell {
+.app-props__key-cell {
   width: 40%;
   text-align: start;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 
-.abh-props__value-cell {
+.app-props__value-cell {
   white-space: normal;
 }
 
-.abh-props__value-row {
+.app-props__value-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
-.abh-props__value {
+.app-props__value {
   overflow-wrap: anywhere;
 }
 
-.abh-props__copy {
+.app-props__copy {
   flex: none;
   min-height: var(--hit-target);
   padding: 0 var(--space-2);
@@ -76,34 +76,34 @@
   opacity: 0;
 }
 
-.abh-props__table tr:hover .abh-props__copy,
-.abh-props__copy:focus-visible {
+.app-props__table tr:hover .app-props__copy,
+.app-props__copy:focus-visible {
   opacity: 1;
 }
 
-.abh-props__copy:hover {
+.app-props__copy:hover {
   color: var(--color-snow);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .abh-summary,
-  .abh-summary__wrap,
-  .abh-summary[data-collapsed="true"] .abh-summary__wrap,
-  .abh-summary__toggle-icon,
-  .abh-quick,
-  .abh-quick[data-open="false"],
-  .abh-quick__inner {
+  .app-summary,
+  .app-summary__wrap,
+  .app-summary[data-collapsed="true"] .app-summary__wrap,
+  .app-summary__toggle-icon,
+  .app-quick,
+  .app-quick[data-open="false"],
+  .app-quick__inner {
     transition: none;
   }
 }
 
-.abh-summary-blocks {
+.app-summary-blocks {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-.abh-summary-blocks__tools {
+.app-summary-blocks__tools {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-1);

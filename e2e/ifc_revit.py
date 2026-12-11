@@ -118,7 +118,7 @@ def main():
                     False,
                     f"{type(error).__name__}: {str(error)[:200]}",
                 )
-            notes["export_status"] = page.evaluate("mw: () => window.__abhIfcStatus")
+            notes["export_status"] = page.evaluate("mw: () => window.__appIfcStatus")
             checks.add("no uncaught page errors", not notes["page_errors"], notes["page_errors"][:2])
             checks.add(
                 "no console errors from the app",
