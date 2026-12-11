@@ -18,7 +18,6 @@ const WORKSPACES_VERSION = 1;
 const WORKSPACE_NAME_MAX = 40;
 export const MAX_WORKSPACES = 20;
 const WORKSPACE_KIND = 'app.workspace';
-const LEGACY_WORKSPACE_KIND = 'bsh.workspace';
 
 export interface Workspace {
   id: string;
@@ -341,10 +340,7 @@ export function parseWorkspace(raw: string): ParsedWorkspace {
   } catch {
     return { error: translateNow('workspace.error.invalidJson') };
   }
-  if (
-    !isRecord(parsed) ||
-    (parsed.kind !== WORKSPACE_KIND && parsed.kind !== LEGACY_WORKSPACE_KIND)
-  ) {
+  if (!isRecord(parsed) || parsed.kind !== WORKSPACE_KIND) {
     return { error: translateNow('workspace.error.notWorkspace') };
   }
   if (parsed.version !== WORKSPACES_VERSION) {

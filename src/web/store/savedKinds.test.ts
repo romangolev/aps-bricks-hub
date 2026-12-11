@@ -173,9 +173,4 @@ describe('typed saved kinds', () => {
     expect(upsertSaved(item)).toBe(true);
     expect(importSaved(exportSaved())).toMatchObject({ accepted: 1 });
   });
-
-  it('still imports a file exported under the old format name', () => {
-    const legacy = exportSaved().replace('"app-saved"', '"bsh-saved"');
-    expect(importSaved(legacy)).not.toHaveProperty('error');
-  });
 });

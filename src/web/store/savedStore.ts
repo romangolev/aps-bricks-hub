@@ -15,7 +15,6 @@ import {
 
 export const SAVED_KEY = APP_KEYS.personal.saved;
 export const SAVED_FORMAT = 'app-saved';
-const LEGACY_SAVED_FORMAT = 'bsh-saved';
 export const SAVED_VERSION = 2;
 export const MAX_IMPORT_BYTES = 1_000_000;
 export const MAX_ITEMS = 500;
@@ -248,7 +247,7 @@ export function importSaved(text: string): ImportResult {
   }
   if (
     !isRecord(parsed) ||
-    (parsed.format !== SAVED_FORMAT && parsed.format !== LEGACY_SAVED_FORMAT) ||
+    parsed.format !== SAVED_FORMAT ||
     !Array.isArray(parsed.items) ||
     typeof parsed.version !== 'number' ||
     !Number.isInteger(parsed.version) ||

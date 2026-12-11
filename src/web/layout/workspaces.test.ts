@@ -181,15 +181,6 @@ describe('workspace store', () => {
 });
 
 describe('workspace JSON', () => {
-  it('still reads a workspace exported under the old kind', () => {
-    const text = serializeWorkspace({
-      name: 'House',
-      layout: model,
-      appearances: {},
-    }).replace('"app.workspace"', '"bsh.workspace"');
-    expect(parseWorkspace(text)).toHaveProperty('workspace');
-  });
-
   it('round-trips a workspace with its appearances', () => {
     const text = serializeWorkspace({
       name: 'House',
