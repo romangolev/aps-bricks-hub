@@ -22,7 +22,7 @@ type Client = Pick<
 
 export function userIdOf(subject: string): string {
   return createHash('sha256')
-    .update(`abh-user:${subject}`)
+    .update(`bsh-user:${subject}`)
     .digest('base64url')
     .slice(0, 32);
 }

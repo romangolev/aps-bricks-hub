@@ -38,4 +38,13 @@ describe('migrateLegacyStorage', () => {
     expect(adapter.get('local', 'bshx')).toBe('2');
     expect(adapter.get('local', 'abh.pane.dashboard.v1')).toBe('3');
   });
+
+  it('keeps the old key when the copy cannot be written', () => {
+    const base = memoryAdapter();
+    base.set('local', 'bsh.saved.v1', 'precious');
+    const full = { ...base, set: () => false };
+    migrateLegacyStorage(full);
+    expect(full.get('local', 'bsh.saved.v1')).toBe('precious');
+    expect(full.get('local', 'abh.saved.v1')).toBeNull();
+  });
 });

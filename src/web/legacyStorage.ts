@@ -12,9 +12,8 @@ export function migrateLegacyStorage(
       if (!/^bsh[.-]/.test(key)) continue;
       const next = CURRENT_PREFIX + key.slice(LEGACY_PREFIX.length);
       const value = adapter.get(area, key);
-      if (value !== null && adapter.get(area, next) === null) {
-        adapter.set(area, next, value);
-      }
+      const needsCopy = value !== null && adapter.get(area, next) === null;
+      if (needsCopy && !adapter.set(area, next, value)) continue;
       adapter.remove(area, key);
     }
   }
