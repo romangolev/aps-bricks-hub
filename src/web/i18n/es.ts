@@ -27,6 +27,8 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'help.openActivity': 'Abrir el registro de actividad',
   'userMenu.account': 'Cuenta',
   'userMenu.signOut': 'Cerrar sesión',
+  'demo.userName': 'Visitante de la demo',
+  'demo.leave': 'Salir de la demo',
   'userMenu.signOutFailed': 'No se pudo cerrar la sesión. Inténtalo de nuevo.',
   'documents.homeAria': 'Inicio de documentos',
   'documents.homeTitle': 'Inicio',
@@ -1425,6 +1427,10 @@ export const ES: Partial<Record<CatalogKey, string>> = {
   'landing.signIn': 'Iniciar sesión con Autodesk',
   'landing.signInStartFailed':
     'No se pudo iniciar el inicio de sesión. Inténtalo de nuevo.',
+  'landing.tryDemo': 'Probar la demo',
+  'landing.tryDemoNote':
+    'La demo abre modelos de ejemplo sin una cuenta de Autodesk.',
+  'landing.demoStartFailed': 'No se pudo iniciar la demo. Inténtalo de nuevo.',
   'landing.previewLabel': 'Vista previa del producto',
   'landing.featuresTitle': 'Del árbol de archivos a la hoja de cálculo',
   'landing.footerCopy':

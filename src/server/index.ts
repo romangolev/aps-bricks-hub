@@ -2,11 +2,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cookieSession from 'cookie-session';
 import express, { type Express } from 'express';
+import { createAppTokenSource } from './auth/appToken.js';
 import { createApsAuth } from './auth/apsAuth.js';
 import { SESSION_MAX_AGE_MS } from './auth/sessionTokens.js';
 import { loadConfig, type ServerConfig } from './config.js';
 import { FRAME_OPTIONS, REPORT_ONLY_CSP } from './csp.js';
 import { createApsDataService } from './data/apsDataService.js';
+import { createDemo } from './data/demoDataService.js';
 import { errorHandler } from './errors.js';
 import { createMockDataService } from './mock/index.js';
 import { type AppDeps, apiRouter } from './routes/index.js';
@@ -15,6 +17,11 @@ import { APP_VERSION } from './version.js';
 function defaultDeps(config: ServerConfig): AppDeps {
   return {
     auth: createApsAuth(config),
+    demo: config.mock
+      ? null
+      : createDemo(
+          createAppTokenSource(config.aps.clientId, config.aps.clientSecret),
+        ),
     data: config.mock
       ? createMockDataService(undefined, {
           emptyHubs: process.env.MOCK_EMPTY_HUBS === '1',

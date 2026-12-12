@@ -1,3 +1,4 @@
+import { isDemoObject } from './demo.js';
 import { decodeBase64Url } from './urn.js';
 
 export type ViewerRegion = 'US' | 'EU';
@@ -8,7 +9,9 @@ export interface UrnRegion {
 }
 
 export function regionOf(urn: string): UrnRegion {
-  const decoded = decodeBase64Url(urn)?.toLowerCase() ?? '';
+  const raw = decodeBase64Url(urn) ?? '';
+  if (isDemoObject(raw)) return { region: 'EU', certain: true };
+  const decoded = raw.toLowerCase();
   if (decoded.includes('emea')) return { region: 'EU', certain: true };
   if (decoded.includes('wipprod')) return { region: 'US', certain: true };
   return { region: 'US', certain: false };

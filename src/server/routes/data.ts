@@ -1,42 +1,22 @@
-import { type Request, type RequestHandler, Router } from 'express';
-import { getAccessToken, type SessionCodec } from '../auth/sessionTokens.js';
-import type { ApsAuth } from '../auth/types.js';
-import type { ServerConfig } from '../config.js';
+import { type RequestHandler, Router } from 'express';
 import type { ThumbnailSize } from '../data/thumbnails.js';
 import type { DataService } from '../data/types.js';
 import { HttpError } from '../errors.js';
 import { decodeId, decodeUrn } from '../ids.js';
-import { clearOnRejection, sessionOf } from './session.js';
+import type { AccessFor } from './access.js';
 
-const MOCK_TOKEN = 'mock-token';
 const THUMBNAIL_SIZES = new Set([100, 200, 400]);
 
-export function dataRouter(
-  config: ServerConfig,
-  auth: ApsAuth,
-  data: DataService,
-  codec: SessionCodec,
-): Router {
+export function dataRouter(access: AccessFor): Router {
   const router = Router();
-
-  async function tokenFor(req: Request): Promise<string> {
-    if (config.mock) {
-      return MOCK_TOKEN;
-    }
-    return (
-      await getAccessToken(
-        sessionOf(req),
-        auth,
-        codec,
-        Date.now(),
-        clearOnRejection(req),
-      )
-    ).accessToken;
-  }
 
   function route<T>(
     path: string,
-    load: (token: string, params: Record<string, string>) => Promise<T>,
+    load: (
+      data: DataService,
+      token: string,
+      params: Record<string, string>,
+    ) => Promise<T>,
     paramNames: string[],
   ): void {
     const handler: RequestHandler = async (req, res) => {
@@ -44,27 +24,27 @@ export function dataRouter(
       for (const name of paramNames) {
         params[name] = decodeId(String(req.params[name]));
       }
-      const token = await tokenFor(req);
-      res.json(await load(token, params));
+      const { service, token } = await access(req).data();
+      res.json(await load(service, token, params));
     };
     router.get(path, handler);
   }
 
-  route('/hubs', (token) => data.listHubs(token), []);
+  route('/hubs', (data, token) => data.listHubs(token), []);
   route(
     '/hubs/:hubId/projects',
-    (token, p) => data.listProjects(token, p.hubId as string),
+    (data, token, p) => data.listProjects(token, p.hubId as string),
     ['hubId'],
   );
   route(
     '/hubs/:hubId/projects/:projectId/folders',
-    (token, p) =>
+    (data, token, p) =>
       data.listTopFolders(token, p.hubId as string, p.projectId as string),
     ['hubId', 'projectId'],
   );
   route(
     '/projects/:projectId/folders/:folderId/contents',
-    (token, p) =>
+    (data, token, p) =>
       data.listFolderContents(
         token,
         p.projectId as string,
@@ -74,14 +54,14 @@ export function dataRouter(
   );
   route(
     '/projects/:projectId/items/:itemId/versions',
-    (token, p) =>
+    (data, token, p) =>
       data.listItemVersions(token, p.projectId as string, p.itemId as string),
     ['projectId', 'itemId'],
   );
 
   route(
     '/projects/:projectId/items/:itemId/versions/:versionId/view-state',
-    (token, p) =>
+    (data, token, p) =>
       data.versionViewState(
         token,
         p.projectId as string,
@@ -98,12 +78,12 @@ export function dataRouter(
     if (!THUMBNAIL_SIZES.has(size)) {
       throw new HttpError(400, 'Invalid size');
     }
-    const token = await tokenFor(req);
+    const { service, token } = await access(req).data();
     const closed = new AbortController();
     res.on('close', () => {
       if (!res.writableFinished) closed.abort();
     });
-    const thumb = await data.versionThumbnail(
+    const thumb = await service.versionThumbnail(
       token,
       urn,
       size as ThumbnailSize,

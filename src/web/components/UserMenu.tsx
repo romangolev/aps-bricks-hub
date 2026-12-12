@@ -14,7 +14,8 @@ export function UserMenu({ user }: { user: Session }) {
   const modal = useModal();
   const t = useT();
 
-  const initial = user.name.trim().charAt(0).toUpperCase() || '?';
+  const name = user.demo ? t('demo.userName') : user.name;
+  const initial = name.trim().charAt(0).toUpperCase() || '?';
 
   return (
     <div className="user-menu">
@@ -39,11 +40,11 @@ export function UserMenu({ user }: { user: Session }) {
               {initial}
             </span>
           )}
-          <span className="user-menu__name">{user.name}</span>
+          <span className="user-menu__name">{name}</span>
         </MenuTrigger>
         <MenuPopup aria-label={t('userMenu.account')} sideOffset={8}>
           <div className="user-menu__who" role="presentation">
-            {user.name}
+            {name}
           </div>
           <MenuItem
             onClick={() => {
@@ -59,7 +60,7 @@ export function UserMenu({ user }: { user: Session }) {
             onClick={() => signOut.mutate()}
           >
             <Icon name="logout" size={14} />
-            {t('userMenu.signOut')}
+            {user.demo ? t('demo.leave') : t('userMenu.signOut')}
           </MenuItem>
           {signOut.isError ? (
             <div className="user-menu__error" role="alert">

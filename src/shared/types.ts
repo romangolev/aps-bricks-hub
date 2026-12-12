@@ -35,6 +35,7 @@ export interface SessionUser {
   appClientId?: string;
   expiresAt?: number;
   expiresInMs?: number;
+  demo?: boolean;
 }
 
 export interface ViewerToken {

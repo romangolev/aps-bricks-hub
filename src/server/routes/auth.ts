@@ -1,26 +1,19 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
-import type { SessionUser, ViewerToken } from '../../shared/types.js';
 import {
   clearAuth,
-  getAccessToken,
   MAX_COOKIE_BYTES,
   readUser,
   type SessionCodec,
   sessionCookieBytes,
-  sessionExpiresAt,
   storeTokens,
   storeUser,
 } from '../auth/sessionTokens.js';
 import type { ApsAuth } from '../auth/types.js';
 import type { ServerConfig } from '../config.js';
 import { HttpError } from '../errors.js';
-import {
-  MOCK_APP_CLIENT_ID,
-  MOCK_USER,
-  MOCK_VIEWER_TOKEN,
-} from '../mock/index.js';
-import { clearOnRejection, sessionOf } from './session.js';
+import type { AccessFor } from './access.js';
+import { sessionOf } from './session.js';
 
 function statesMatch(expected: unknown, received: unknown): boolean {
   if (typeof expected !== 'string' || typeof received !== 'string') {
@@ -39,10 +32,19 @@ export function authRouter(
   config: ServerConfig,
   auth: ApsAuth,
   codec: SessionCodec,
+  access: AccessFor,
+  demoAvailable: boolean,
 ): Router {
   const router = Router();
   const home = `${config.clientOrigin}/`;
   const authErrorUrl = (code: string) => `${home}?auth_error=${code}`;
+
+  router.post('/auth/*path', (req, _res, next) => {
+    if (req.get('Sec-Fetch-Site') === 'cross-site') {
+      throw new HttpError(403, 'Forbidden');
+    }
+    next();
+  });
 
   router.use(['/session', '/viewer/token'], (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -50,25 +52,7 @@ export function authRouter(
   });
 
   router.get('/session', (req, res) => {
-    if (config.mock) {
-      res.json({
-        ...MOCK_USER,
-        appClientId: MOCK_APP_CLIENT_ID,
-      } satisfies SessionUser);
-      return;
-    }
-    const session = sessionOf(req);
-    const user = readUser(session);
-    const expiresAt = sessionExpiresAt(session, codec);
-    if (!user || expiresAt === null) {
-      throw new HttpError(401, 'Not signed in');
-    }
-    res.json({
-      ...user,
-      appClientId: config.aps.clientId,
-      expiresAt,
-      expiresInMs: Math.max(0, expiresAt - Date.now()),
-    } satisfies SessionUser);
+    res.json(access(req).user());
   });
 
   router.get('/auth/url', (req, res) => {
@@ -79,6 +63,18 @@ export function authRouter(
     const state = randomBytes(24).toString('base64url');
     sessionOf(req).oauthState = state;
     res.json({ url: auth.authorizeUrl(state) });
+  });
+
+  router.post('/auth/demo', (req, res) => {
+    if (!demoAvailable) {
+      throw new HttpError(404, 'Not found');
+    }
+    const session = sessionOf(req);
+    if (readUser(session) || session.aps) {
+      throw new HttpError(409, 'Already signed in');
+    }
+    session.demo = true;
+    res.status(204).end();
   });
 
   router.get('/auth/callback', async (req, res) => {
@@ -107,6 +103,7 @@ export function authRouter(
       const user = await auth.getUser(tokens.accessToken);
       storeTokens(session, tokens, codec);
       storeUser(session, user);
+      delete session.demo;
       if (sessionCookieBytes(session) > MAX_COOKIE_BYTES) {
         throw new Error('session too large');
       }
@@ -138,22 +135,7 @@ export function authRouter(
   });
 
   router.get('/viewer/token', async (req, res) => {
-    if (config.mock) {
-      res.json(MOCK_VIEWER_TOKEN satisfies ViewerToken);
-      return;
-    }
-    const token = await getAccessToken(
-      sessionOf(req),
-      auth,
-      codec,
-      Date.now(),
-      clearOnRejection(req),
-    );
-    const body: ViewerToken = {
-      access_token: token.accessToken,
-      expires_in: token.expiresIn,
-    };
-    res.json(body);
+    res.json(await access(req).viewerToken());
   });
 
   return router;

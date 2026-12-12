@@ -43,6 +43,18 @@
   font-size: var(--text-18);
 }
 
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.hero__note {
+  margin: 0;
+  color: var(--color-fog);
+  font-size: var(--text-13);
+}
+
 .hero__error {
   margin: 0;
   color: var(--color-coral);
