@@ -1,5 +1,5 @@
 import { AuthenticationClient, type Scopes } from '@aps_sdk/authentication';
-import { toHttpError } from '../errors.js';
+import { HttpError, toHttpError } from '../errors.js';
 
 export interface AppToken {
   accessToken: string;
@@ -38,7 +38,10 @@ export function createAppTokenSource(
         expiresAt: now() + token.expires_in * 1000,
       };
     } catch (err) {
-      throw toHttpError(err);
+      const error = toHttpError(err);
+      throw error.status === 401 || error.status === 403
+        ? new HttpError(502, 'Upstream service error')
+        : error;
     }
   }
 

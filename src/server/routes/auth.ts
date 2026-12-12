@@ -1,7 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import type { SessionUser, ViewerToken } from '../../shared/types.js';
-import type { AppTokenSource } from '../auth/appToken.js';
 import {
   clearAuth,
   getAccessToken,
@@ -15,7 +14,7 @@ import {
 } from '../auth/sessionTokens.js';
 import type { ApsAuth } from '../auth/types.js';
 import type { ServerConfig } from '../config.js';
-import { DEMO_VIEWER_SCOPES } from '../data/demoDataService.js';
+import type { Demo } from '../data/demoDataService.js';
 import { HttpError } from '../errors.js';
 import {
   MOCK_APP_CLIENT_ID,
@@ -41,11 +40,18 @@ export function authRouter(
   config: ServerConfig,
   auth: ApsAuth,
   codec: SessionCodec,
-  appTokens: AppTokenSource | null = null,
+  demo: Demo | null = null,
 ): Router {
   const router = Router();
   const home = `${config.clientOrigin}/`;
   const authErrorUrl = (code: string) => `${home}?auth_error=${code}`;
+
+  router.post('/auth/*path', (req, _res, next) => {
+    if (req.get('Sec-Fetch-Site') === 'cross-site') {
+      throw new HttpError(403, 'Forbidden');
+    }
+    next();
+  });
 
   router.use(['/session', '/viewer/token'], (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -61,7 +67,7 @@ export function authRouter(
       return;
     }
     const session = sessionOf(req);
-    if (appTokens && isDemoSession(req)) {
+    if (demo && isDemoSession(req)) {
       res.json({
         name: '',
         picture: null,
@@ -94,11 +100,13 @@ export function authRouter(
   });
 
   router.post('/auth/demo', (req, res) => {
-    if (!appTokens) {
+    if (!demo) {
       throw new HttpError(404, 'Not found');
     }
     const session = sessionOf(req);
-    clearAuth(session);
+    if (readUser(session) || session.aps) {
+      throw new HttpError(409, 'Already signed in');
+    }
     session.demo = true;
     res.status(204).end();
   });
@@ -165,8 +173,8 @@ export function authRouter(
       res.json(MOCK_VIEWER_TOKEN satisfies ViewerToken);
       return;
     }
-    if (appTokens && isDemoSession(req)) {
-      const token = await appTokens.get(DEMO_VIEWER_SCOPES);
+    if (demo && isDemoSession(req)) {
+      const token = await demo.viewerToken();
       res.json({
         access_token: token.accessToken,
         expires_in: token.expiresIn,

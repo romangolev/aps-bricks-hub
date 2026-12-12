@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { regionOf } from '../../shared/region.js';
-import type { ViewState } from '../../shared/viewState.js';
-import type { AppTokenSource } from '../auth/appToken.js';
 import { encodeId } from '../ids.js';
+import type { DemoBucket, DemoObject } from './demoBucket.js';
 import {
   createDemoDataService,
   DEMO_FOLDER_ID,
@@ -10,54 +9,24 @@ import {
   DEMO_PROJECT_ID,
 } from './demoDataService.js';
 
-const objectId = (key: string) =>
-  `urn:adsk.objects:os.object:aps_bricks_demo/${encodeURIComponent(key)}`;
-
-function page(keys: string[], next = '') {
-  return {
-    items: keys.map((key) => ({
-      objectKey: key,
-      objectId: objectId(key),
-      size: 10,
-    })),
-    ...(next ? { next } : {}),
-  };
+function demoObject(key: string): DemoObject {
+  const objectId = `urn:adsk.objects:os.object:aps_bricks_demo/${encodeURIComponent(key)}`;
+  return { key, objectId, urn: encodeId(objectId), size: 10 };
 }
 
-function setup(
-  states: Record<string, ViewState>,
-  pages = [page(Object.keys(states))],
-) {
-  const tokens: AppTokenSource = {
-    get: vi.fn().mockResolvedValue({ accessToken: 'app', expiresIn: 3600 }),
+function setup(keys: string[] = []) {
+  const bucket: DemoBucket = {
+    objects: vi.fn().mockResolvedValue(keys.map(demoObject)),
+    readToken: vi.fn().mockResolvedValue('app'),
+    viewerToken: vi.fn(),
+    viewState: vi.fn().mockResolvedValue('ready'),
   };
-  const queue = [...pages];
-  const fetchImpl = vi.fn(async () => ({
-    ok: true,
-    status: 200,
-    json: async () => queue.shift() ?? page([]),
-  }));
-  const views = {
-    check: vi.fn(async (_token: string, urn: string) => {
-      const key = Object.keys(states).find(
-        (k) => encodeId(objectId(k)) === urn,
-      );
-      return key ? (states[key] as ViewState) : 'unknown';
-    }),
-    clear: vi.fn(),
-  };
-  const now = { value: 0 };
-  const service = createDemoDataService(tokens, {
-    fetchImpl,
-    views,
-    now: () => now.value,
-  });
-  return { service, fetchImpl, now };
+  return { service: createDemoDataService(bucket), bucket };
 }
 
 describe('createDemoDataService', () => {
   it('lists one hub, project and folder', async () => {
-    const { service } = setup({});
+    const { service } = setup();
     expect((await service.listHubs('')).map((n) => n.kind)).toEqual(['hub']);
     expect((await service.listProjects('', DEMO_HUB_ID))[0]?.kind).toBe(
       'project',
@@ -73,22 +42,22 @@ describe('createDemoDataService', () => {
     });
   });
 
-  it('shows only translated objects, sorted, across bucket pages', async () => {
-    const { service } = setup(
-      { 'B.rvt': 'ready', 'A.rvt': 'ready', 'C.rvt': 'processing' },
-      [page(['B.rvt', 'C.rvt'], 'https://next.test/page2'), page(['A.rvt'])],
-    );
+  it('maps bucket objects to items keyed by object key', async () => {
+    const { service } = setup(['A.rvt', 'B.rvt']);
     const items = await service.listFolderContents(
       '',
       DEMO_PROJECT_ID,
       DEMO_FOLDER_ID,
     );
-    expect(items.map((n) => n.name)).toEqual(['A.rvt', 'B.rvt']);
-    expect(items[0]?.tipUrn).toBe(encodeId(objectId('A.rvt')));
+    expect(items.map((n) => [n.id, n.name])).toEqual([
+      [encodeId('A.rvt'), 'A.rvt'],
+      [encodeId('B.rvt'), 'B.rvt'],
+    ]);
+    expect(items[0]?.tipUrn).toBe(demoObject('A.rvt').urn);
   });
 
   it('gives each model one viewable latest version in the EU region', async () => {
-    const { service } = setup({ 'A.rvt': 'ready' });
+    const { service } = setup(['A.rvt']);
     const [version] = await service.listItemVersions(
       '',
       DEMO_PROJECT_ID,
@@ -96,6 +65,7 @@ describe('createDemoDataService', () => {
     );
     expect(version).toMatchObject({
       kind: 'version',
+      name: 'v1',
       viewable: true,
       latest: true,
     });
@@ -103,28 +73,19 @@ describe('createDemoDataService', () => {
       region: 'EU',
       certain: true,
     });
-  });
-
-  it('reads the bucket once per five minutes', async () => {
-    const { service, fetchImpl, now } = setup({ 'A.rvt': 'ready' }, [
-      page(['A.rvt']),
-      page(['A.rvt']),
-    ]);
-    await service.listFolderContents('', DEMO_PROJECT_ID, DEMO_FOLDER_ID);
-    await service.listItemVersions('', DEMO_PROJECT_ID, 'A.rvt');
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
-    now.value = 6 * 60 * 1000;
-    await service.listFolderContents('', DEMO_PROJECT_ID, DEMO_FOLDER_ID);
-    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    await expect(
+      service.listItemVersions('', DEMO_PROJECT_ID, 'missing.rvt'),
+    ).rejects.toMatchObject({ status: 404 });
   });
 
   it('refuses thumbnails outside the demo bucket', async () => {
-    const { service } = setup({});
+    const { service, bucket } = setup();
     const other = encodeId('urn:adsk.objects:os.object:other-bucket/x.rvt');
     await expect(
       service.versionThumbnail('', other, 200),
     ).rejects.toMatchObject({
       status: 404,
     });
+    expect(bucket.readToken).not.toHaveBeenCalled();
   });
 });

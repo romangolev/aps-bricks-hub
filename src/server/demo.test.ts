@@ -1,6 +1,5 @@
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
-import type { AppTokenSource } from './auth/appToken.js';
 import type { ApsAuth } from './auth/types.js';
 import { loadConfig } from './config.js';
 import type { DataService } from './data/types.js';
@@ -37,21 +36,24 @@ function demoService(): DataService {
 }
 
 function demoApp() {
-  const appTokens: AppTokenSource = {
-    get: vi
-      .fn()
-      .mockResolvedValue({ accessToken: 'app-token', expiresIn: 3500 }),
-  };
+  const viewerToken = vi
+    .fn()
+    .mockResolvedValue({ accessToken: 'app-token', expiresIn: 3500 });
   const config = loadConfig({ SESSION_SECRET: 'test-secret' });
-  const user = createMockDataService();
+  const auth = fakeAuth();
   const demo = demoService();
   const app = createApp(config, {
-    auth: fakeAuth(),
-    data: user,
-    appTokens,
-    demo,
+    auth,
+    data: createMockDataService(),
+    demo: { data: demo, viewerToken },
   });
-  return { app, appTokens, demo };
+  return { app, auth, demo, viewerToken };
+}
+
+async function signIn(agent: ReturnType<typeof request.agent>) {
+  const url = await agent.get('/api/auth/url');
+  const state = new URL(url.body.url).searchParams.get('state');
+  await agent.get('/api/auth/callback').query({ code: 'abc', state });
 }
 
 describe('demo session', () => {
@@ -74,13 +76,13 @@ describe('demo session', () => {
     expect(demo.listHubs).toHaveBeenCalled();
   });
 
-  it('gives the viewer an app token limited to viewables:read', async () => {
-    const { app, appTokens } = demoApp();
+  it('gives the viewer the demo viewer token', async () => {
+    const { app, viewerToken } = demoApp();
     const agent = request.agent(app);
     await agent.post('/api/auth/demo');
     const token = await agent.get('/api/viewer/token');
     expect(token.body).toEqual({ access_token: 'app-token', expires_in: 3500 });
-    expect(appTokens.get).toHaveBeenCalledWith(['viewables:read']);
+    expect(viewerToken).toHaveBeenCalled();
   });
 
   it('ends on sign-out', async () => {
@@ -94,15 +96,40 @@ describe('demo session', () => {
   it('is replaced by a real sign-in', async () => {
     const agent = request.agent(demoApp().app);
     await agent.post('/api/auth/demo');
-    const url = await agent.get('/api/auth/url');
-    const state = new URL(url.body.url).searchParams.get('state');
-    await agent.get('/api/auth/callback').query({ code: 'abc', state });
+    await signIn(agent);
     const session = await agent.get('/api/session');
     expect(session.body).toMatchObject({ name: 'Sam Smith' });
     expect(session.body.demo).toBeUndefined();
   });
 
-  it('is unavailable without app tokens', async () => {
+  it('does not replace a signed-in session', async () => {
+    const { app, auth } = demoApp();
+    const agent = request.agent(app);
+    await signIn(agent);
+    expect((await agent.post('/api/auth/demo')).status).toBe(409);
+    const session = await agent.get('/api/session');
+    expect(session.body).toMatchObject({ name: 'Sam Smith' });
+    expect(session.body.demo).toBeUndefined();
+    expect(auth.revoke).not.toHaveBeenCalled();
+  });
+
+  it('refuses cross-site auth posts', async () => {
+    const agent = request.agent(demoApp().app);
+    await signIn(agent);
+    for (const path of ['/api/auth/demo', '/api/auth/signout']) {
+      const res = await agent.post(path).set('Sec-Fetch-Site', 'cross-site');
+      expect(res.status).toBe(403);
+    }
+    expect((await agent.get('/api/session')).body).toMatchObject({
+      name: 'Sam Smith',
+    });
+    const sameOrigin = await agent
+      .post('/api/auth/signout')
+      .set('Sec-Fetch-Site', 'same-origin');
+    expect(sameOrigin.status).toBe(204);
+  });
+
+  it('is unavailable without a demo', async () => {
     const config = loadConfig({ SESSION_SECRET: 'test-secret' });
     const app = createApp(config, {
       auth: fakeAuth(),

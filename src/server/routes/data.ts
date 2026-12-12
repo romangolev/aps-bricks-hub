@@ -20,26 +20,23 @@ export function dataRouter(
 ): Router {
   const router = Router();
 
-  function serviceFor(req: Request): DataService {
-    return demo && isDemoSession(req) ? demo : data;
-  }
-
-  async function tokenFor(req: Request): Promise<string> {
-    if (config.mock) {
-      return MOCK_TOKEN;
-    }
+  async function sourceFor(
+    req: Request,
+  ): Promise<{ service: DataService; token: string }> {
     if (demo && isDemoSession(req)) {
-      return '';
+      return { service: demo, token: '' };
     }
-    return (
-      await getAccessToken(
-        sessionOf(req),
-        auth,
-        codec,
-        Date.now(),
-        clearOnRejection(req),
-      )
-    ).accessToken;
+    if (config.mock) {
+      return { service: data, token: MOCK_TOKEN };
+    }
+    const { accessToken } = await getAccessToken(
+      sessionOf(req),
+      auth,
+      codec,
+      Date.now(),
+      clearOnRejection(req),
+    );
+    return { service: data, token: accessToken };
   }
 
   function route<T>(
@@ -56,8 +53,8 @@ export function dataRouter(
       for (const name of paramNames) {
         params[name] = decodeId(String(req.params[name]));
       }
-      const token = await tokenFor(req);
-      res.json(await load(serviceFor(req), token, params));
+      const { service, token } = await sourceFor(req);
+      res.json(await load(service, token, params));
     };
     router.get(path, handler);
   }
@@ -110,12 +107,12 @@ export function dataRouter(
     if (!THUMBNAIL_SIZES.has(size)) {
       throw new HttpError(400, 'Invalid size');
     }
-    const token = await tokenFor(req);
+    const { service, token } = await sourceFor(req);
     const closed = new AbortController();
     res.on('close', () => {
       if (!res.writableFinished) closed.abort();
     });
-    const thumb = await serviceFor(req).versionThumbnail(
+    const thumb = await service.versionThumbnail(
       token,
       urn,
       size as ThumbnailSize,

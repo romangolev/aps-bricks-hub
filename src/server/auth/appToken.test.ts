@@ -50,4 +50,30 @@ describe('createAppTokenSource', () => {
       'viewables:read',
     ]);
   });
+
+  it('reports a refused app token as an upstream error, not an expired session', async () => {
+    for (const status of [401, 403]) {
+      const client = {
+        getTwoLeggedToken: vi.fn().mockRejectedValue({
+          httpStatusCode: () => status,
+        }),
+      };
+      const tokens = createAppTokenSource('id', 'secret', client as never);
+      await expect(tokens.get([Scopes.DataRead])).rejects.toMatchObject({
+        status: 502,
+      });
+    }
+  });
+
+  it('keeps a rate limit as 429', async () => {
+    const client = {
+      getTwoLeggedToken: vi
+        .fn()
+        .mockRejectedValue({ httpStatusCode: () => 429 }),
+    };
+    const tokens = createAppTokenSource('id', 'secret', client as never);
+    await expect(tokens.get([Scopes.DataRead])).rejects.toMatchObject({
+      status: 429,
+    });
+  });
 });
