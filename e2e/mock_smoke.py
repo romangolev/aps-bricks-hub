@@ -1425,9 +1425,14 @@ def check_paint_palette(page, checks):
     settle(page, 400)
 
 
+def show_documents_controls(page):
+    set_quick(page, page.locator("#document-panel"), "Hubs and recent models", True)
+
+
 def check_recents(page, checks):
     page.set_viewport_size({"width": DESKTOP[0], "height": DESKTOP[1]})
     settle(page)
+    show_documents_controls(page)
     page.get_by_role("button", name=STRIP_TOGGLE).click()
     settle(page, 200)
     recent = page.get_by_role("region", name="Recent")
@@ -1441,6 +1446,7 @@ def check_recents(page, checks):
     checks.add("pinning moves the model to Pinned", pinned.count() == 1 and pinned.get_by_role("listitem").count() == 1)
     page.reload(wait_until="networkidle")
     settle(page, 1500)
+    show_documents_controls(page)
     page.get_by_role("button", name=STRIP_TOGGLE).click()
     settle(page, 200)
     checks.add("pin survives a reload", page.get_by_role("region", name="Pinned").count() == 1)
@@ -1473,6 +1479,7 @@ def strip_geometry(page):
 def check_strip(page, checks):
     page.set_viewport_size({"width": DESKTOP[0], "height": DESKTOP[1]})
     settle(page)
+    show_documents_controls(page)
     page.mouse.move(DESKTOP[0] - 10, DESKTOP[1] - 10)
     page.wait_for_timeout(400)
     toggle = page.locator(".recent-strip__toggle")
@@ -2767,6 +2774,7 @@ def check_deep_search(page, checks):
     page.set_viewport_size({"width": DESKTOP[0], "height": DESKTOP[1]})
     close_all_models(page)
     focus_documents(page)
+    show_documents_controls(page)
     page.get_by_role("button", name="Documents hub").click()
     page.get_by_role("menuitemcheckbox", name="Northwind Architects").click()
     settle(page, 700)
@@ -3368,8 +3376,9 @@ def run(context, checks, notes):
     expected = f"{file_name} · {version.group(1)}" if version else file_name
     tab = page.evaluate(VIEWER_TAB) or {}
     checks.add("viewer tab shows the file name and version", tab.get("text") == expected, f"{tab.get('text')!r} vs {expected!r}")
-    path, _, urn = tab.get("title", "").partition("\n")
-    checks.add("viewer tab tooltip holds the breadcrumb path and the urn", path.count(" / ") >= 2 and path.endswith(expected) and len(urn) > 10, tab.get("title"))
+    path = tab.get("title", "")
+    urn = models(page)["active"] or ""
+    checks.add("viewer tab tooltip holds the breadcrumb path and no urn", path.count(" / ") >= 2 and path.endswith(expected) and len(urn) > 10 and urn not in path, path)
     fill = page.evaluate(VIEWER_FILL) or {}
     text = fill.get("text", "")
     checks.add(
