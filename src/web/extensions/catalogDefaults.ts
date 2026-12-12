@@ -32,6 +32,13 @@ const REVIT_ONLY_NAMES: ReadonlySet<string> = new Set([
   'Type Name',
   'Family and Type',
 ]);
+const REVIT_ROW_MARKERS: readonly string[] = [
+  'Category',
+  'Assembly Code',
+  'Classification Code',
+  'Family',
+  'Type Name',
+];
 const SKIPPED_NAMES: ReadonlySet<string> = new Set([
   'GUID',
   'IfcGUID',
@@ -88,30 +95,81 @@ const GENERAL_PREFERRED: readonly string[] = [
   'Name',
 ];
 
+export interface DefaultProfile {
+  revit: readonly string[];
+  ifc: readonly string[];
+  general: readonly string[];
+  count: number;
+}
+
+export const SUMMARY_PROFILE: DefaultProfile = {
+  revit: DEFAULT_SUMMARY_PROPERTIES,
+  ifc: IFC_SUMMARY_PREFERRED,
+  general: GENERAL_PREFERRED,
+  count: 3,
+};
+export const DASHBOARD_PROFILE: DefaultProfile = {
+  revit: DEFAULT_DASHBOARD_PROPERTIES,
+  ifc: IFC_DASHBOARD_PREFERRED,
+  general: GENERAL_PREFERRED,
+  count: 4,
+};
+
 function visible(catalog: readonly PropertyInfo[]): PropertyInfo[] {
   return catalog.filter((info) => !isInternalProperty(info));
 }
 
-function onlyIfcFiles(names: readonly string[] | undefined): boolean {
+function fileExtension(name: string, extension: string): boolean {
+  return name.trim().toLowerCase().endsWith(extension);
+}
+
+export function onlyIfcFiles(names: readonly string[] | undefined): boolean {
   const named = (names ?? []).filter((name) => name.trim() !== '');
-  return (
-    named.length > 0 &&
-    named.every((name) => name.trim().toLowerCase().endsWith('.ifc'))
-  );
+  return named.length > 0 && named.every((name) => fileExtension(name, '.ifc'));
 }
 
 export function detectModelSource(
   catalog: readonly PropertyInfo[],
   modelNames?: readonly string[],
 ): ModelSource {
+  const named = (modelNames ?? []).filter((name) => name.trim() !== '');
+  if (
+    named.some((name) => fileExtension(name, '.rvt')) &&
+    named.some((name) => fileExtension(name, '.ifc'))
+  ) {
+    return 'revit';
+  }
   const infos = visible(catalog);
-  const ifc = infos.some(
-    (info) => IFC_NAMES.has(info.name) || IFC_CATEGORIES.has(info.category),
+  if (
+    infos.some(
+      (info) => IFC_NAMES.has(info.name) || IFC_CATEGORIES.has(info.category),
+    ) ||
+    onlyIfcFiles(named)
+  ) {
+    return 'ifc';
+  }
+  return infos.some(
+    (info) => REVIT_ONLY_NAMES.has(info.name) || info.name === 'Category',
+  )
+    ? 'revit'
+    : 'other';
+}
+
+export function hasRevitRowMarkers(rows: readonly PropertyRow[]): boolean {
+  return rows.some((row) =>
+    REVIT_ROW_MARKERS.some((name) => filled(row, name) !== null),
   );
-  const revit = infos.some((info) => REVIT_ONLY_NAMES.has(info.name));
-  if (revit) return 'revit';
-  if (ifc || onlyIfcFiles(modelNames)) return 'ifc';
-  return infos.some((info) => info.name === 'Category') ? 'revit' : 'other';
+}
+
+export function initialDefaultsFromModels(
+  modelNames: readonly string[],
+  profile: DefaultProfile,
+): string[] {
+  if (!onlyIfcFiles(modelNames)) return [...profile.revit];
+  const columns = profile.ifc.slice(0, profile.count);
+  return columns.includes('IfcMaterial') && !columns.includes('Material')
+    ? [...columns, 'Material']
+    : [...columns];
 }
 
 function filled(row: PropertyRow, name: string): string | null {
@@ -164,20 +222,15 @@ export function pickCandidateProperties(
 
 export function needsRowScoring(
   catalog: readonly PropertyInfo[],
-  kind: 'summary' | 'dashboard',
+  profile: DefaultProfile,
   modelNames?: readonly string[],
 ): boolean {
   if (catalog.length === 0) return false;
   const source = detectModelSource(catalog, modelNames);
   if (source === 'revit') return false;
   if (source === 'other') return true;
-  const summary = kind === 'summary';
   return (
-    matchPreferred(
-      catalog,
-      summary ? IFC_SUMMARY_PREFERRED : IFC_DASHBOARD_PREFERRED,
-      summary ? 3 : 4,
-    ).length < (summary ? 3 : 4)
+    matchPreferred(catalog, profile.ifc, profile.count).length < profile.count
   );
 }
 
@@ -249,18 +302,19 @@ function withFallback(
   ];
 }
 
-export function deriveSummaryDefaults(
+export function deriveDefaults(
   catalog: readonly PropertyInfo[],
+  profile: DefaultProfile,
   rows?: readonly PropertyRow[],
-  count = 3,
   modelNames?: readonly string[],
 ): string[] {
-  if (catalog.length === 0) return [...DEFAULT_SUMMARY_PROPERTIES];
+  if (catalog.length === 0) return [...profile.revit];
   const source = detectModelSource(catalog, modelNames);
-  if (source === 'revit') return [...DEFAULT_SUMMARY_PROPERTIES];
+  if (source === 'revit') return [...profile.revit];
+  const { count } = profile;
   if (source === 'ifc') {
     return withFallback(
-      matchPreferred(catalog, IFC_SUMMARY_PREFERRED, count),
+      matchPreferred(catalog, profile.ifc, count),
       catalog,
       rows,
       count,
@@ -270,33 +324,12 @@ export function deriveSummaryDefaults(
     rows && rows.length > 0
       ? pickFallbackProperties(catalog, rows, count)
       : withFallback(
-          matchPreferred(catalog, GENERAL_PREFERRED, count),
+          matchPreferred(catalog, profile.general, count),
           catalog,
           rows,
           count,
         );
-  return picked.length > 0 ? picked : [...DEFAULT_SUMMARY_PROPERTIES];
-}
-
-export function deriveDashboardDefaults(
-  catalog: readonly PropertyInfo[],
-  rows?: readonly PropertyRow[],
-  count = 4,
-  modelNames?: readonly string[],
-): string[] {
-  if (catalog.length === 0) return [...DEFAULT_DASHBOARD_PROPERTIES];
-  const source = detectModelSource(catalog, modelNames);
-  if (source === 'revit') return [...DEFAULT_DASHBOARD_PROPERTIES];
-  if (source === 'ifc') {
-    return withFallback(
-      matchPreferred(catalog, IFC_DASHBOARD_PREFERRED, count),
-      catalog,
-      rows,
-      count,
-    );
-  }
-  const picked = pickFallbackProperties(catalog, rows, count);
-  return picked.length > 0 ? picked : [...DEFAULT_DASHBOARD_PROPERTIES];
+  return picked.length > 0 ? picked : [...profile.revit];
 }
 
 export function hasIfcSchemaProperty(
@@ -319,16 +352,8 @@ export function resolveSummaryCatalogProperties(
   rows?: readonly PropertyRow[],
   modelNames?: readonly string[],
 ): string[] {
-  if (catalog.length === 0) return [...propertyNames];
-  if (isDefaultSummaryProperties(propertyNames)) {
-    return deriveSummaryDefaults(catalog, rows, 3, modelNames);
+  if (catalog.length === 0 || !isDefaultSummaryProperties(propertyNames)) {
+    return [...propertyNames];
   }
-  const known = new Set(
-    catalog
-      .filter((info) => !isInternalProperty(info))
-      .map((info) => info.name),
-  );
-  return propertyNames.some((name) => known.has(name))
-    ? [...propertyNames]
-    : deriveSummaryDefaults(catalog, rows, 3, modelNames);
+  return deriveDefaults(catalog, SUMMARY_PROFILE, rows, modelNames);
 }

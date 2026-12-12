@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/icons.js';
 import { PaneActionsMenu } from '../components/PaneActionsMenu.js';
 import { StateBlock } from '../components/StateBlock.js';
@@ -8,6 +8,7 @@ import {
   needsRowScoring,
   pickCandidateProperties,
   resolveSummaryCatalogProperties,
+  SUMMARY_PROFILE,
 } from '../extensions/catalogDefaults.js';
 import { writeClipboard } from '../extensions/clipboard.js';
 import { saveBlob } from '../extensions/download.js';
@@ -37,15 +38,13 @@ import { useT } from '../i18n/i18n.js';
 import { SUMMARY_PANEL, useSummarySpec } from '../layout/instanceSettings.js';
 import type { PanelId } from '../layout/paneRegistry.js';
 import { useSettings } from '../settings/SettingsContext.js';
-import { readySignature } from '../viewer/modelSet.js';
-import { useModels } from '../viewer/useModels.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { ModelScopeSelect } from './ModelScope.js';
 import { QuickSettings, useQuickSettings } from './QuickSettings.js';
 import { ScopedRowsStatus } from './ScopedRowsStatus.js';
 import { openSummaryProperty } from './SummaryPropertyDialog.js';
 import { SummaryTable } from './SummaryTable.js';
-import { usePropertyCatalog } from './usePropertyCatalog.js';
+import { useCatalogDefaults } from './useCatalogDefaults.js';
 import { useResolvedAdapter, useScopedRows } from './useScopedRows.js';
 import './panels.css';
 import { Badge } from '../ui/Badge.js';
@@ -98,29 +97,31 @@ export function ModelSummaryPanel({
   const { properties: propertyNames, view, action } = spec;
   const setProperties = (properties: readonly string[]) =>
     setSpec((prev) => ({ ...prev, properties }));
-  const { catalog, status: catalogStatus } = usePropertyCatalog(resolved);
-  const models = useModels(resolved);
-  const hasReadyModels = readySignature(models) !== '';
-  const catalogPending =
-    catalogStatus === 'loading' || (catalogStatus === 'idle' && hasReadyModels);
-  const modelNames = useMemo(() => models.map((m) => m.name), [models]);
+  const defaultColumns = isDefaultSummaryProperties(propertyNames);
+  const { catalog, modelNames, initial, observe } = useCatalogDefaults(
+    resolved,
+    scope?.value,
+    defaultColumns,
+    SUMMARY_PROFILE,
+  );
   const baseProperties = useMemo(
     () =>
-      resolveSummaryCatalogProperties(
-        propertyNames,
-        catalog,
-        undefined,
-        modelNames,
-      ),
-    [catalog, propertyNames, modelNames],
+      defaultColumns && catalog.length === 0
+        ? initial
+        : resolveSummaryCatalogProperties(
+            propertyNames,
+            catalog,
+            undefined,
+            modelNames,
+          ),
+    [catalog, defaultColumns, initial, propertyNames, modelNames],
   );
   const candidates = useMemo(
     () =>
-      isDefaultSummaryProperties(propertyNames) &&
-      needsRowScoring(catalog, 'summary', modelNames)
+      defaultColumns && needsRowScoring(catalog, SUMMARY_PROFILE, modelNames)
         ? pickCandidateProperties(catalog, 12)
         : [],
-    [catalog, propertyNames, modelNames],
+    [catalog, defaultColumns, modelNames],
   );
   const schemaExposed = hasIfcSchemaProperty(catalog);
   const readNames = useMemo(
@@ -137,25 +138,31 @@ export function ModelSummaryPanel({
       ),
     [baseProperties, candidates, schemaExposed, view.columns],
   );
-  const state = useScopedRows(catalogPending ? null : resolved, {
+  const state = useScopedRows(resolved, {
     names: readNames,
     autoRefresh: view.autoRefresh,
     ...(scope ? { models: scope } : {}),
   });
+  const settledRows = state.rows;
+  const settledScope = state.models.scope;
+  useEffect(
+    () => observe(settledRows, settledScope),
+    [observe, settledRows, settledScope],
+  );
   const sourceRows = state.rows.length > 0 ? state.rows : state.partialRows;
   const effectiveProperties = useMemo(
     () =>
-      candidates.length > 0 && sourceRows.length > 0
+      candidates.length > 0 && settledRows.length > 0
         ? resolveSummaryCatalogProperties(
             propertyNames,
             catalog,
-            sourceRows,
+            settledRows,
             modelNames,
           )
         : baseProperties,
     [
       candidates,
-      sourceRows,
+      settledRows,
       propertyNames,
       catalog,
       modelNames,
@@ -363,10 +370,8 @@ export function ModelSummaryPanel({
           <ScopedRowsStatus state={state} resolved={resolved} />
           {resolved &&
             entries.length === 0 &&
-            (catalogStatus === 'loading' ||
-              (state.status === 'loading' && state.total === 0)) && (
-              <StateBlock variant="loading" rows={5} />
-            )}
+            state.status === 'loading' &&
+            state.total === 0 && <StateBlock variant="loading" rows={5} />}
           {state.status === 'ready' &&
             entries.length === 0 &&
             !state.pending && (

@@ -419,7 +419,7 @@ export function resolveChartProperties(
     if (pool.length > 0) {
       const used = new Set<string>();
       return charts.map(() => {
-        const picked = pool.find((name) => !used.has(name)) ?? pool[0] ?? null;
+        const picked = pool.find((name) => !used.has(name)) ?? null;
         if (picked) used.add(picked);
         return picked;
       });
@@ -446,8 +446,7 @@ export function resolveChartProperties(
   );
   const used = new Set<string>();
   return charts.map(() => {
-    const picked =
-      fallbackPool.find((name) => !used.has(name)) ?? fallbackPool[0] ?? null;
+    const picked = fallbackPool.find((name) => !used.has(name)) ?? null;
     if (picked) used.add(picked);
     return picked;
   });

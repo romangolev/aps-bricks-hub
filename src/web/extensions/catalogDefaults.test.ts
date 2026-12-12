@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest';
 import type { PropertyRow } from '../../shared/types.js';
 import type { PropertyInfo } from '../viewer/propertyReads.js';
 import {
-  deriveDashboardDefaults,
-  deriveSummaryDefaults,
+  DASHBOARD_PROFILE,
+  deriveDefaults,
   detectModelSource,
   extractIfcSchema,
   hasIfcSchemaProperty,
+  initialDefaultsFromModels,
   pickCandidateProperties,
   pickFallbackProperties,
   resolveSummaryCatalogProperties,
+  SUMMARY_PROFILE,
 } from './catalogDefaults.js';
 import {
   DEFAULT_DASHBOARD_PROPERTIES,
@@ -68,7 +70,7 @@ describe('detectModelSource', () => {
   it('detects Revit, IFC with Category, mixed and other catalogs', () => {
     expect(detectModelSource(REVIT)).toBe('revit');
     expect(detectModelSource(IFC4)).toBe('ifc');
-    expect(detectModelSource([...REVIT, ...IFC4])).toBe('revit');
+    expect(detectModelSource([...REVIT, ...IFC4])).toBe('ifc');
     expect(detectModelSource([info('Item', 'Name')])).toBe('other');
     expect(detectModelSource([info('Element', 'Category')])).toBe('revit');
   });
@@ -84,32 +86,55 @@ describe('detectModelSource', () => {
     expect(detectModelSource(odd)).toBe('other');
     expect(detectModelSource(odd, ['Bridge.ifc'])).toBe('ifc');
     expect(detectModelSource(odd, ['Bridge.IFC', 'Road.ifc'])).toBe('ifc');
-    expect(detectModelSource(odd, ['Bridge.ifc', 'House.rvt'])).toBe('other');
-    expect(detectModelSource(REVIT, ['Bridge.ifc'])).toBe('revit');
+    expect(detectModelSource(odd, ['Bridge.ifc', 'House.rvt'])).toBe('revit');
+    expect(detectModelSource(REVIT, ['Bridge.ifc'])).toBe('ifc');
+  });
+
+  it('treats IFC4 exported from Revit as IFC despite Type Name and Family', () => {
+    const exported = [
+      info('Element', 'Category'),
+      info('Element', 'IfcClass'),
+      info('IFC Properties', 'IFC Schema'),
+      info('Item', 'Type Name'),
+      info('Item', 'Family'),
+    ];
+    expect(detectModelSource(exported)).toBe('ifc');
+    expect(
+      detectModelSource([
+        info('IFC Type', 'Type Name'),
+        info('Item', 'Family'),
+      ]),
+    ).toBe('ifc');
+  });
+
+  it('treats a mixed Revit and IFC scene as Revit', () => {
+    expect(detectModelSource(IFC4, ['Arch.rvt', 'Bridge.ifc'])).toBe('revit');
   });
 });
 
 describe('summary and dashboard defaults', () => {
   it('keeps Revit and empty-catalog defaults', () => {
-    expect(deriveSummaryDefaults(REVIT)).toEqual([
+    expect(deriveDefaults(REVIT, SUMMARY_PROFILE)).toEqual([
       ...DEFAULT_SUMMARY_PROPERTIES,
     ]);
-    expect(deriveDashboardDefaults(REVIT)).toEqual([
+    expect(deriveDefaults(REVIT, DASHBOARD_PROFILE)).toEqual([
       ...DEFAULT_DASHBOARD_PROPERTIES,
     ]);
-    expect(deriveSummaryDefaults([])).toEqual([...DEFAULT_SUMMARY_PROPERTIES]);
-    expect(deriveDashboardDefaults([])).toEqual([
+    expect(deriveDefaults([], SUMMARY_PROFILE)).toEqual([
+      ...DEFAULT_SUMMARY_PROPERTIES,
+    ]);
+    expect(deriveDefaults([], DASHBOARD_PROFILE)).toEqual([
       ...DEFAULT_DASHBOARD_PROPERTIES,
     ]);
   });
 
   it('uses IFC columns on a real IFC4 catalog even with Category', () => {
-    expect(deriveSummaryDefaults(IFC4)).toEqual([
+    expect(deriveDefaults(IFC4, SUMMARY_PROFILE)).toEqual([
       'IfcClass',
       'IfcSpatialContainer',
       'IfcMaterial',
     ]);
-    expect(deriveDashboardDefaults(IFC4)).toEqual([
+    expect(deriveDefaults(IFC4, DASHBOARD_PROFILE)).toEqual([
       'IfcClass',
       'IfcSpatialContainer',
       'IfcMaterial',
@@ -124,7 +149,7 @@ describe('summary and dashboard defaults', () => {
       info('Item', 'Name'),
       info('Item', 'Layer'),
     ];
-    expect(deriveSummaryDefaults(catalog).slice(0, 2)).toEqual([
+    expect(deriveDefaults(catalog, SUMMARY_PROFILE).slice(0, 2)).toEqual([
       'Layer',
       'Name',
     ]);
@@ -171,7 +196,43 @@ describe('summary and dashboard defaults', () => {
         P3: i % 4 ? 'x' : 'y',
       }),
     );
-    expect(deriveSummaryDefaults(catalog, rows, 2)).toEqual(['P2', 'P3']);
+    expect(
+      deriveDefaults(catalog, { ...SUMMARY_PROFILE, count: 2 }, rows),
+    ).toEqual(['P2', 'P3']);
+  });
+
+  it('uses the same general list for Summary and Dashboard on other sources', () => {
+    const other = [
+      info('Item', 'Name'),
+      info('Item', 'Layer'),
+      info('Element', 'Zone'),
+    ];
+    expect(detectModelSource(other)).toBe('other');
+    expect(deriveDefaults(other, SUMMARY_PROFILE)).toEqual([
+      'Layer',
+      'Name',
+      'Zone',
+    ]);
+    expect(deriveDefaults(other, DASHBOARD_PROFILE)).toEqual([
+      'Layer',
+      'Name',
+      'Zone',
+    ]);
+  });
+
+  it('reads IFC columns at once only for .ifc-only scoped models', () => {
+    expect(
+      initialDefaultsFromModels(['A.ifc', 'B.IFC'], SUMMARY_PROFILE),
+    ).toEqual(['IfcClass', 'IfcSpatialContainer', 'IfcMaterial', 'Material']);
+    expect(initialDefaultsFromModels(['A.rvt'], SUMMARY_PROFILE)).toEqual([
+      ...DEFAULT_SUMMARY_PROPERTIES,
+    ]);
+    expect(
+      initialDefaultsFromModels(['A.ifc', 'B.rvt'], DASHBOARD_PROFILE),
+    ).toEqual([...DEFAULT_DASHBOARD_PROPERTIES]);
+    expect(initialDefaultsFromModels([], SUMMARY_PROFILE)).toEqual([
+      ...DEFAULT_SUMMARY_PROPERTIES,
+    ]);
   });
 
   it('reads the IFC schema only when exposed', () => {
@@ -189,9 +250,27 @@ describe('resolveChartProperties with catalog defaults', () => {
         IFC4_ROWS,
         DEFAULT_DASHBOARD_VIEW.charts,
         DEFAULT_DASHBOARD_PROPERTIES,
-        deriveDashboardDefaults(IFC4),
+        deriveDefaults(IFC4, DASHBOARD_PROFILE),
       ),
     ).toEqual(['IfcClass', 'IfcSpatialContainer']);
+  });
+
+  it('returns null for charts beyond the usable properties', () => {
+    expect(
+      resolveChartProperties(
+        [row(1, { IfcClass: 'IfcWall' })],
+        DEFAULT_DASHBOARD_VIEW.charts,
+        DEFAULT_DASHBOARD_PROPERTIES,
+        ['IfcClass', 'IfcSpatialContainer'],
+      ),
+    ).toEqual(['IfcClass', null]);
+    expect(
+      resolveChartProperties(
+        [row(1, { IfcClass: 'IfcWall' })],
+        DEFAULT_DASHBOARD_VIEW.charts,
+        DEFAULT_DASHBOARD_PROPERTIES,
+      ),
+    ).toEqual(['IfcClass', null]);
   });
 
   it('keeps Category when no derived pool is given', () => {
@@ -206,10 +285,16 @@ describe('resolveChartProperties with catalog defaults', () => {
 });
 
 describe('resolveSummaryCatalogProperties', () => {
-  it('falls back to IFC defaults for a custom Revit Summary on IFC4', () => {
+  it('applies derived defaults to the default Summary columns on IFC4', () => {
+    expect(
+      resolveSummaryCatalogProperties([...DEFAULT_SUMMARY_PROPERTIES], IFC4),
+    ).toEqual(deriveDefaults(IFC4, SUMMARY_PROFILE));
+  });
+
+  it('keeps custom Summary columns untouched even when none match', () => {
     expect(
       resolveSummaryCatalogProperties(['Family', 'Type Name'], IFC4),
-    ).toEqual(deriveSummaryDefaults(IFC4));
+    ).toEqual(['Family', 'Type Name']);
   });
 
   it('keeps a custom Summary with at least one matching property', () => {
