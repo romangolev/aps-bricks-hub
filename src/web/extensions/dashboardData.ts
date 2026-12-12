@@ -391,11 +391,14 @@ export function isDefaultDashboardCharts(
   );
 }
 
-export function dashboardCandidates(properties: readonly string[]): string[] {
+export function dashboardCandidates(
+  properties: readonly string[],
+  derived: readonly string[] = IFC_DASHBOARD_PROPERTIES,
+): string[] {
   return [
     ...new Set([
       ...properties.filter((name) => name !== 'Name'),
-      ...IFC_DASHBOARD_PROPERTIES,
+      ...derived,
       ...properties,
     ]),
   ];
@@ -405,7 +408,23 @@ export function resolveChartProperties(
   rows: readonly PropertyRow[],
   charts: readonly { property: string }[],
   candidates: readonly string[] = DEFAULT_DASHBOARD_PROPERTIES,
+  derived?: readonly string[],
 ): (string | null)[] {
+  if (
+    derived &&
+    isDefaultDashboardProperties(candidates) &&
+    isDefaultDashboardCharts(charts)
+  ) {
+    const pool = availableProperties(rows, derived);
+    if (pool.length > 0) {
+      const used = new Set<string>();
+      return charts.map(() => {
+        const picked = pool.find((name) => !used.has(name)) ?? pool[0] ?? null;
+        if (picked) used.add(picked);
+        return picked;
+      });
+    }
+  }
   const present = charts.map(
     (chart) => availableProperties(rows, [chart.property]).length > 0,
   );

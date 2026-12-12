@@ -1,0 +1,223 @@
+import { describe, expect, it } from 'vitest';
+import type { PropertyRow } from '../../shared/types.js';
+import type { PropertyInfo } from '../viewer/propertyReads.js';
+import {
+  deriveDashboardDefaults,
+  deriveSummaryDefaults,
+  detectModelSource,
+  extractIfcSchema,
+  hasIfcSchemaProperty,
+  pickCandidateProperties,
+  pickFallbackProperties,
+  resolveSummaryCatalogProperties,
+} from './catalogDefaults.js';
+import {
+  DEFAULT_DASHBOARD_PROPERTIES,
+  resolveChartProperties,
+} from './dashboardData.js';
+import { DEFAULT_DASHBOARD_VIEW } from './dashboardPresets.js';
+import { DEFAULT_SUMMARY_PROPERTIES } from './modelSummary.js';
+
+const info = (category: string, name: string): PropertyInfo => ({
+  category,
+  name,
+});
+
+const REVIT = [
+  info('Element', 'Category'),
+  info('Element', 'Assembly Code'),
+  info('Element', 'Classification Code'),
+  info('Item', 'Name'),
+];
+
+const IFC4 = [
+  info('Element', 'Category'),
+  info('Element', 'IfcClass'),
+  info('Element', 'IfcSpatialContainer'),
+  info('Element', 'IfcMaterial'),
+  info('Element', 'IfcGUID'),
+  info('IFC Properties', 'IFC Schema'),
+  info('IFC Type', 'IfcElementType'),
+  info('Item', 'Name'),
+  info('Item', 'Material'),
+  info('Item', 'Source File'),
+];
+
+const row = (
+  dbId: number,
+  properties: PropertyRow['properties'],
+): PropertyRow => ({ dbId, name: `E${dbId}`, properties });
+
+const IFC4_ROWS = [
+  row(1, {
+    Category: 'Generic Models',
+    IfcClass: 'IfcWall',
+    IfcSpatialContainer: 'Level 1',
+    IfcMaterial: 'Concrete',
+    'IFC Schema': 'IFC4',
+  }),
+  row(2, {
+    Category: 'Generic Models',
+    IfcClass: 'IfcSlab',
+    IfcSpatialContainer: 'Level 2',
+    IfcMaterial: 'Steel',
+  }),
+];
+
+describe('detectModelSource', () => {
+  it('detects Revit, IFC with Category, mixed and other catalogs', () => {
+    expect(detectModelSource(REVIT)).toBe('revit');
+    expect(detectModelSource(IFC4)).toBe('ifc');
+    expect(detectModelSource([...REVIT, ...IFC4])).toBe('revit');
+    expect(detectModelSource([info('Item', 'Name')])).toBe('other');
+    expect(detectModelSource([info('Element', 'Category')])).toBe('revit');
+  });
+
+  it('does not treat a Revit IfcGUID export parameter as IFC', () => {
+    expect(detectModelSource([...REVIT, info('Element', 'IfcGUID')])).toBe(
+      'revit',
+    );
+  });
+
+  it('detects .ifc-only scenes with unusual property names', () => {
+    const odd = [info('Item', 'Name'), info('Element', 'Zone')];
+    expect(detectModelSource(odd)).toBe('other');
+    expect(detectModelSource(odd, ['Bridge.ifc'])).toBe('ifc');
+    expect(detectModelSource(odd, ['Bridge.IFC', 'Road.ifc'])).toBe('ifc');
+    expect(detectModelSource(odd, ['Bridge.ifc', 'House.rvt'])).toBe('other');
+    expect(detectModelSource(REVIT, ['Bridge.ifc'])).toBe('revit');
+  });
+});
+
+describe('summary and dashboard defaults', () => {
+  it('keeps Revit and empty-catalog defaults', () => {
+    expect(deriveSummaryDefaults(REVIT)).toEqual([
+      ...DEFAULT_SUMMARY_PROPERTIES,
+    ]);
+    expect(deriveDashboardDefaults(REVIT)).toEqual([
+      ...DEFAULT_DASHBOARD_PROPERTIES,
+    ]);
+    expect(deriveSummaryDefaults([])).toEqual([...DEFAULT_SUMMARY_PROPERTIES]);
+    expect(deriveDashboardDefaults([])).toEqual([
+      ...DEFAULT_DASHBOARD_PROPERTIES,
+    ]);
+  });
+
+  it('uses IFC columns on a real IFC4 catalog even with Category', () => {
+    expect(deriveSummaryDefaults(IFC4)).toEqual([
+      'IfcClass',
+      'IfcSpatialContainer',
+      'IfcMaterial',
+    ]);
+    expect(deriveDashboardDefaults(IFC4)).toEqual([
+      'IfcClass',
+      'IfcSpatialContainer',
+      'IfcMaterial',
+      'IfcElementType',
+    ]);
+  });
+
+  it('fills IFC defaults from the catalog when IfcClass is absent', () => {
+    const catalog = [
+      info('IFC Properties', 'IFC Schema'),
+      info('Element', 'IfcGUID'),
+      info('Item', 'Name'),
+      info('Item', 'Layer'),
+    ];
+    expect(deriveSummaryDefaults(catalog).slice(0, 2)).toEqual([
+      'Layer',
+      'Name',
+    ]);
+  });
+
+  it('prefers filled low-cardinality properties and skips ids and constants', () => {
+    const catalog = [
+      info('Element', 'IfcGUID'),
+      info('Element', 'Constant'),
+      info('Element', 'Unique'),
+      info('Element', 'Kind'),
+      info('Element', 'Empty'),
+    ];
+    const rows = Array.from({ length: 40 }, (_, i) =>
+      row(i, {
+        IfcGUID: `g${i}`,
+        Constant: 'same',
+        Unique: `u${i}`,
+        Kind: i % 2 ? 'a' : 'b',
+        Empty: null,
+      }),
+    );
+    expect(pickFallbackProperties(catalog, rows, 1)).toEqual(['Kind']);
+    expect(pickFallbackProperties(catalog, rows, 5)).not.toContain('IfcGUID');
+    expect(pickFallbackProperties(catalog, rows, 5)).not.toContain('Empty');
+  });
+
+  it('picks at most 12 non-internal, non-id candidates and scores them by rows', () => {
+    const names = Array.from({ length: 20 }, (_, i) => `P${i}`);
+    const catalog = [
+      info('Element', 'IfcGUID'),
+      info('Element', 'Id'),
+      ...names.map((name) => info('Element', name)),
+    ];
+    const candidates = pickCandidateProperties(catalog, 12);
+    expect(candidates).toHaveLength(12);
+    expect(candidates).not.toContain('IfcGUID');
+    expect(candidates).not.toContain('Id');
+    const rows = Array.from({ length: 40 }, (_, i) =>
+      row(i, {
+        P0: `u${i}`,
+        P1: 'same',
+        P2: i % 2 ? 'a' : 'b',
+        P3: i % 4 ? 'x' : 'y',
+      }),
+    );
+    expect(deriveSummaryDefaults(catalog, rows, 2)).toEqual(['P2', 'P3']);
+  });
+
+  it('reads the IFC schema only when exposed', () => {
+    expect(hasIfcSchemaProperty(IFC4)).toBe(true);
+    expect(hasIfcSchemaProperty(REVIT)).toBe(false);
+    expect(extractIfcSchema(IFC4_ROWS)).toBe('IFC4');
+    expect(extractIfcSchema([row(1, { IfcClass: 'IfcWall' })])).toBeNull();
+  });
+});
+
+describe('resolveChartProperties with catalog defaults', () => {
+  it('replaces Generic Models Category charts on IFC4 with IFC properties', () => {
+    expect(
+      resolveChartProperties(
+        IFC4_ROWS,
+        DEFAULT_DASHBOARD_VIEW.charts,
+        DEFAULT_DASHBOARD_PROPERTIES,
+        deriveDashboardDefaults(IFC4),
+      ),
+    ).toEqual(['IfcClass', 'IfcSpatialContainer']);
+  });
+
+  it('keeps Category when no derived pool is given', () => {
+    expect(
+      resolveChartProperties(
+        IFC4_ROWS,
+        DEFAULT_DASHBOARD_VIEW.charts,
+        DEFAULT_DASHBOARD_PROPERTIES,
+      )[0],
+    ).toBe('Category');
+  });
+});
+
+describe('resolveSummaryCatalogProperties', () => {
+  it('falls back to IFC defaults for a custom Revit Summary on IFC4', () => {
+    expect(
+      resolveSummaryCatalogProperties(['Family', 'Type Name'], IFC4),
+    ).toEqual(deriveSummaryDefaults(IFC4));
+  });
+
+  it('keeps a custom Summary with at least one matching property', () => {
+    const custom = ['IfcClass', 'NonExistent'];
+    expect(resolveSummaryCatalogProperties(custom, IFC4)).toEqual(custom);
+  });
+
+  it('returns the names untouched for an empty catalog', () => {
+    expect(resolveSummaryCatalogProperties(['Family'], [])).toEqual(['Family']);
+  });
+});
