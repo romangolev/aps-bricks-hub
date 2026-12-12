@@ -238,8 +238,7 @@ describe('CommandPalette', () => {
         detail: 'nope',
       }),
     );
-    press('ArrowDown');
-    press('Enter');
+    fireEvent.click(await screen.findByRole('option', { name: /Throws/ }));
     expect(tasks.getSnapshot().tasks.at(-1)).toMatchObject({
       label: 'Throws',
       state: 'failed',
