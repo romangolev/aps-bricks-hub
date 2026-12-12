@@ -2,15 +2,11 @@
 
 A browser workspace for Autodesk Platform Services (APS) models. Sign in with Autodesk, browse your hubs, open one or many models in the Autodesk Viewer, and read their properties as tables, charts and exports.
 
-![A Revit model with Summary and Dashboard](docs/images/model.png)
-
 ## What it does
 
 **Find models.** Documents shows your hubs, projects, folders and versions, with Pinned and Recent, thumbnails, a deep search across unopened folders and the state of each version's translation.
 
 **Open several at once.** Each model opens in its own viewer tab, or up to 16 open together in one combined scene, aligned by shared coordinates. Saved model sets reopen a group in one click, and a share link opens the same models for anyone with access to them.
-
-![Several models in one combined viewer](docs/images/combined.png)
 
 **Read the properties.** Summary counts elements by any properties, Dashboard turns them into charts and KPIs, and Properties shows the selected element. Each pane works on all models or one, and on all, selected, visible or isolated elements or a saved selection set. Revit and IFC models get their own default columns.
 
@@ -19,10 +15,6 @@ A browser workspace for Autodesk Platform Services (APS) models. Sign in with Au
 **Export.** Excel, CSV and JSON from the property rows; GLB and IFC from the geometry. Long exports run in the Task Center.
 
 **Arrange the workspace.** Every pane can be moved, tabbed, floated, collapsed or opened more than once, and the layout is saved per browser. On narrow screens the panes stack. Dark and light themes, a command palette (Ctrl or Cmd+K) and English, German, Spanish and Russian.
-
-![Light theme](docs/images/model-light.png)
-
-The screenshots show sample models from a real Autodesk account.
 
 ## Quick start
 
@@ -54,7 +46,7 @@ For real data, create an APS app, copy `.env.example` to `.env`, fill it in and 
 
 ```
 api/          Vercel function entry
-docs/         Guides and screenshots
+docs/         Guides
 e2e/          Camoufox end-to-end scripts (Python)
 scripts/      Release tooling
 src/server/   Express app: config, auth, data, routes, mock data
