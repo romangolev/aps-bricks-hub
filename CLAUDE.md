@@ -43,3 +43,9 @@ Camoufox is the only browser for end-to-end tests and visual QA in this repo. Do
 - Real-APS checks use Revit test models, not only the Navisworks file. The owner's test hub has `.rvt` files (Snowdon Towers Sample Architectural, racbasicsampleproject, rmebasicsampleproject, House Design) plus a `.nwd`, `.nwc`, `.dwg` and `.dwf`. Run viewer, summary, export and layout checks on an `.rvt`, and use more than one model for anything about opening several models.
 - Real-model checks that need no sign-in (two-legged token and the harness in `e2e/harness/`): `npm run e2e:glb` opens `rac_advanced_sample_project.rvt` (SVF2, in the app's APS bucket) and `E2E_REVIT_URN` selects another model; `npm run e2e:ifc` validates the IFC export with IfcOpenShell (installed in the e2e venv only, never in `package.json`); `npm run e2e:state` checks viewer state capture and restore. Mock mode covers the exporters in `mock_smoke.py`.
 - Implementation plans and design specs are local working notes. They live in `docs/superpowers/plans/` and `docs/superpowers/specs/`, which are gitignored: never commit them and never link to them from tracked files.
+
+## APS quota: no Model Derivative jobs
+
+- Never start a Model Derivative job (`POST …/modelderivative/v2/designdata/job`, any format, with or without `x-ads-force`) from code, a script, a test or the command line. Each translation uses the app's limited complex-job quota.
+- This holds until the owner explicitly allows one specific translation in the current conversation. A task that would be easier with a fresh translation, such as testing a new file type, is not permission: use models that are already translated, or ask.
+- Reading existing derivatives (manifest, metadata, properties, thumbnails) is allowed.
