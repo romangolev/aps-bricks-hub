@@ -1,5 +1,7 @@
 import { useParams, useSearch } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
+import { DEMO_TRAIL } from '../../shared/demo.js';
+import { useSession } from '../api/hooks.js';
 import { useModelContext } from '../api/useModelContext.js';
 import { useOpenModels } from '../api/useOpenModels.js';
 import { useT } from '../i18n/i18n.js';
@@ -23,6 +25,7 @@ export function TreePanel({ onNavigate }: TreePanelProps) {
   const { urn } = useParams({ strict: false }) as { urn?: string };
   const search = useSearch({ strict: false }) as Record<string, unknown>;
   const { trail } = useModelContext(urn, search);
+  const demo = useSession().data?.demo === true;
   const [root, setRoot] = useState<TreeRoot>(() =>
     treeRootOf(DOC_ROOT.read(), undefined, undefined),
   );
@@ -76,7 +79,7 @@ export function TreePanel({ onNavigate }: TreePanelProps) {
         key={`${root.scope.kind}:${root.node.id}`}
         root={root}
         selectedUrn={urn}
-        revealTrail={trail}
+        revealTrail={trail ?? (demo ? DEMO_TRAIL : undefined)}
         pickPreview={openers.preview}
         onOpenModel={openers.open}
         onOpenTabs={openers.openTabs}
