@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Compute the version and notes without committing or tagging
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare version and changelog
+        id: prep
+        run: |
+          version=$(node scripts/calver.mjs --prepare)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -z "$version" ]; then
+            echo "No commits since the last tag, nothing to release."
+            exit 0
+          fi
+          awk -v v="## $version " 'index($0, v)==1 {f=1; next} /^## / {f=0} f' CHANGELOG.md > release-notes.md
+          cat release-notes.md
+      - name: Commit, tag and push
+        if: ${{ !inputs.dry_run && steps.prep.outputs.version != '' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          version="${{ steps.prep.outputs.version }}"
+          node scripts/calver.mjs --check-tag "v$version"
+          git add package.json package-lock.json src/server/version.ts CHANGELOG.md
+          git diff --cached --quiet || git commit -m "chore(release): v$version"
+          git push origin HEAD:main
+          git tag -a "v$version" -m "v$version"
+          git push origin "v$version"
+      - name: Create GitHub Release
+        if: ${{ !inputs.dry_run && steps.prep.outputs.version != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.prep.outputs.version }}" \
+            --title "v${{ steps.prep.outputs.version }}" \
+            --notes-file release-notes.md

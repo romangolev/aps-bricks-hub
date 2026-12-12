@@ -21,6 +21,7 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'help.restoreOrLeavePresent': 'Wiederherstellen oder Präsentation beenden',
   'help.filterDocuments': 'Dokumente filtern',
   'help.showHintsAgain': 'Hinweise erneut anzeigen',
+  'help.version': 'Version {version} (Build {commit})',
   'help.hintsWillShow': 'Hinweise werden wieder angezeigt',
   'help.openPane': 'Hilfebereich öffnen',
   'help.openActivity': 'Aktivitätsprotokoll öffnen',

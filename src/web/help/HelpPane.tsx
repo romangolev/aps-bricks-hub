@@ -3,6 +3,7 @@ import { useT } from '../i18n/i18n.js';
 import { resetHints } from '../onboarding/hints.js';
 import { notify } from '../tasks/notifications.js';
 import { Button } from '../ui/Button.js';
+import { APP_COMMIT, APP_VERSION } from '../version.js';
 import { ShortcutList } from './ShortcutList.js';
 
 export function HelpPane() {
@@ -36,6 +37,9 @@ export function HelpPane() {
         >
           {t('help.showHintsAgain')}
         </Button>
+      </p>
+      <p style={{ margin: 0 }}>
+        {t('help.version', { version: APP_VERSION, commit: APP_COMMIT })}
       </p>
     </div>
   );

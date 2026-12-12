@@ -10,6 +10,7 @@ import { createApsDataService } from './data/apsDataService.js';
 import { errorHandler } from './errors.js';
 import { createMockDataService } from './mock/index.js';
 import { type AppDeps, apiRouter } from './routes/index.js';
+import { APP_VERSION } from './version.js';
 
 function defaultDeps(config: ServerConfig): AppDeps {
   return {
@@ -69,7 +70,7 @@ if (isEntry) {
   const app = createApp(config);
   app.listen(config.port, () => {
     console.log(
-      `server listening on :${config.port}${config.mock ? ' (mock)' : ''}`,
+      `server v${APP_VERSION} listening on :${config.port}${config.mock ? ' (mock)' : ''}`,
     );
   });
 }

@@ -182,3 +182,12 @@ mkdir "$E2E_PROFILE_DIR.lock"
 ```
 
 `mkdir` is atomic. If it fails, another run holds the lock: wait 20 seconds and retry for up to 10 minutes. Run `rmdir "$E2E_PROFILE_DIR.lock"` when the run ends, including after a failure.
+
+## Release process
+
+Versions are CalVer, `YYYY.M.MICRO`: year, month (UTC, no zero padding, so it stays valid npm semver) and a counter that restarts at 0 each month (`2026.12.0`, `2026.12.1`, then `2027.1.0`). `package.json` `version` is the source, mirrored by `package-lock.json` and `src/server/version.ts` (a static constant, so the Vercel bundle needs no file read); git tags are `v<version>`.
+
+- GitHub: run the **Release** workflow (Actions, `workflow_dispatch`, branch `main`). It computes the next version, updates `package.json`, `package-lock.json`, `src/server/version.ts` and `CHANGELOG.md` from conventional commits since the last tag, validates the tag, pushes `main`, then tags and creates a GitHub Release. It does nothing when there are no commits since the last tag. Runs are serialized. If `main` has branch protection, the default `GITHUB_TOKEN` push is rejected (and no tag is created), so use a token that can bypass the rules or a PR-based flow. `dry_run` only prints the notes.
+- Local: `node scripts/calver.mjs` prints the next version; `--prepare` writes the version files and `CHANGELOG.md`; `--check-tag v2026.12.0` fails when the tag and `package.json` disagree. `--check-version` verifies the format, that all version files agree and that the version is not older than the latest `v*` tag. CI runs it on every push and on tags.
+
+The version and short commit show in Help (build time, `__APP_VERSION__` and `__APP_COMMIT__` from `vite.config.ts`) and in the server startup log, the unhandled error log and `/api/health`.

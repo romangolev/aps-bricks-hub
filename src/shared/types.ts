@@ -54,6 +54,7 @@ export interface ApiError {
 export interface HealthResponse {
   status: 'ok';
   mock: boolean;
+  version: string;
 }
 
 export interface PropertyRow {
