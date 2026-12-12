@@ -30,6 +30,8 @@ export const EN = {
   'help.openActivity': 'Open activity log',
   'userMenu.account': 'Account',
   'userMenu.signOut': 'Sign out',
+  'demo.userName': 'Demo visitor',
+  'demo.leave': 'Leave demo',
   'userMenu.signOutFailed': 'Could not sign out. Try again.',
   'documents.homeAria': 'Documents home',
   'documents.homeTitle': 'Home',

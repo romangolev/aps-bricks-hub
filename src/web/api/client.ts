@@ -141,6 +141,10 @@ export async function fetchAuthUrl(): Promise<string> {
   return body.url;
 }
 
+export async function startDemo(): Promise<void> {
+  await request('/api/auth/demo', { method: 'POST' });
+}
+
 export async function postSignOut(): Promise<void> {
   await request('/api/auth/signout', { method: 'POST' });
 }

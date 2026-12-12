@@ -12,6 +12,7 @@ import {
   fetchChildren,
   fetchSession,
   postSignOut,
+  startDemo,
   subscribeUnauthorized,
 } from './client.js';
 import { type NodeScope, scopeKey } from './scope.js';
@@ -90,6 +91,14 @@ export function useSignOut() {
       resetSessionEnded();
       client.setQueryData(sessionQueryKey, null);
     },
+  });
+}
+
+export function useStartDemo() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: startDemo,
+    onSuccess: () => client.invalidateQueries({ queryKey: sessionQueryKey }),
   });
 }
 

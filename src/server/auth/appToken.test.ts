@@ -1,0 +1,53 @@
+import { Scopes } from '@aps_sdk/authentication';
+import { describe, expect, it, vi } from 'vitest';
+import { createAppTokenSource } from './appToken.js';
+
+function source(now: { value: number }) {
+  let issued = 0;
+  const client = {
+    getTwoLeggedToken: vi.fn(async () => {
+      issued += 1;
+      return { access_token: `token-${issued}`, expires_in: 3600 };
+    }),
+  };
+  const tokens = createAppTokenSource(
+    'id',
+    'secret',
+    client as never,
+    () => now.value,
+  );
+  return { tokens, client };
+}
+
+describe('createAppTokenSource', () => {
+  it('reuses a token until five minutes before it expires', async () => {
+    const now = { value: 0 };
+    const { tokens, client } = source(now);
+    expect((await tokens.get([Scopes.ViewablesRead])).accessToken).toBe(
+      'token-1',
+    );
+    now.value = 50 * 60 * 1000;
+    const reused = await tokens.get([Scopes.ViewablesRead]);
+    expect(reused).toEqual({ accessToken: 'token-1', expiresIn: 600 });
+    now.value = 56 * 60 * 1000;
+    expect((await tokens.get([Scopes.ViewablesRead])).accessToken).toBe(
+      'token-2',
+    );
+    expect(client.getTwoLeggedToken).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps one token per scope set and shares a request in flight', async () => {
+    const { tokens, client } = source({ value: 0 });
+    const [a, b] = await Promise.all([
+      tokens.get([Scopes.DataRead, Scopes.BucketRead]),
+      tokens.get([Scopes.BucketRead, Scopes.DataRead]),
+    ]);
+    expect(a.accessToken).toBe(b.accessToken);
+    const viewer = await tokens.get([Scopes.ViewablesRead]);
+    expect(viewer.accessToken).not.toBe(a.accessToken);
+    expect(client.getTwoLeggedToken).toHaveBeenCalledTimes(2);
+    expect(client.getTwoLeggedToken).toHaveBeenLastCalledWith('id', 'secret', [
+      'viewables:read',
+    ]);
+  });
+});

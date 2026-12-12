@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PRODUCT_NAME, REPO_URL } from '../../shared/brand.js';
-import { useSignIn } from '../api/hooks.js';
+import { useSignIn, useStartDemo } from '../api/hooks.js';
 import type { SummaryEntry } from '../extensions/modelSummary.js';
 import { PAINT_PRESETS } from '../extensions/paintBrushes.js';
 import type { MessageId } from '../i18n/en.js';
@@ -339,6 +339,7 @@ function FeatureTabs() {
 
 export function Landing() {
   const signIn = useSignIn();
+  const demo = useStartDemo();
   const t = useT();
 
   return (
@@ -351,16 +352,30 @@ export function Landing() {
           </h1>
           <div className="hero__aside">
             <p className="hero__copy">{t('landing.heroCopy')}</p>
-            <Button
-              variant="primary"
-              onClick={() => signIn.mutate()}
-              disabled={signIn.isPending}
-            >
-              {t('landing.signIn')}
-            </Button>
+            <div className="hero__actions">
+              <Button
+                variant="primary"
+                onClick={() => signIn.mutate()}
+                disabled={signIn.isPending}
+              >
+                {t('landing.signIn')}
+              </Button>
+              <Button
+                onClick={() => demo.mutate()}
+                disabled={demo.isPending || signIn.isPending}
+              >
+                {t('landing.tryDemo')}
+              </Button>
+            </div>
+            <p className="hero__note">{t('landing.tryDemoNote')}</p>
             {signIn.isError ? (
               <p className="hero__error" role="alert">
                 {t('landing.signInStartFailed')}
+              </p>
+            ) : null}
+            {demo.isError ? (
+              <p className="hero__error" role="alert">
+                {t('landing.demoStartFailed')}
               </p>
             ) : null}
           </div>

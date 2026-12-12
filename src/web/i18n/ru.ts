@@ -26,6 +26,8 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'help.openActivity': 'Открыть журнал действий',
   'userMenu.account': 'Учётная запись',
   'userMenu.signOut': 'Выйти',
+  'demo.userName': 'Гость демо',
+  'demo.leave': 'Выйти из демо',
   'userMenu.signOutFailed': 'Не удалось выйти. Попробуйте снова.',
   'documents.homeAria': 'Главная документов',
   'documents.homeTitle': 'Главная',
@@ -1416,6 +1418,10 @@ export const RU: Partial<Record<CatalogKey, string>> = {
     'Войдите с учётной записью Autodesk, чтобы просматривать хабы и проекты, открывать модель в просмотрщике и видеть её свойства в виде диаграмм и сводки.',
   'landing.signIn': 'Войти через Autodesk',
   'landing.signInStartFailed': 'Не удалось начать вход. Повторите попытку.',
+  'landing.tryDemo': 'Попробовать демо',
+  'landing.tryDemoNote':
+    'Демо открывает примеры моделей без учётной записи Autodesk.',
+  'landing.demoStartFailed': 'Не удалось запустить демо. Попробуйте ещё раз.',
   'landing.previewLabel': 'Предпросмотр продукта',
   'landing.featuresTitle': 'От дерева файлов до таблицы',
   'landing.footerCopy':

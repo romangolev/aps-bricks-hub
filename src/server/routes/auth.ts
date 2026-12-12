@@ -1,6 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import type { SessionUser, ViewerToken } from '../../shared/types.js';
+import type { AppTokenSource } from '../auth/appToken.js';
 import {
   clearAuth,
   getAccessToken,
@@ -14,13 +15,14 @@ import {
 } from '../auth/sessionTokens.js';
 import type { ApsAuth } from '../auth/types.js';
 import type { ServerConfig } from '../config.js';
+import { DEMO_VIEWER_SCOPES } from '../data/demoDataService.js';
 import { HttpError } from '../errors.js';
 import {
   MOCK_APP_CLIENT_ID,
   MOCK_USER,
   MOCK_VIEWER_TOKEN,
 } from '../mock/index.js';
-import { clearOnRejection, sessionOf } from './session.js';
+import { clearOnRejection, isDemoSession, sessionOf } from './session.js';
 
 function statesMatch(expected: unknown, received: unknown): boolean {
   if (typeof expected !== 'string' || typeof received !== 'string') {
@@ -39,6 +41,7 @@ export function authRouter(
   config: ServerConfig,
   auth: ApsAuth,
   codec: SessionCodec,
+  appTokens: AppTokenSource | null = null,
 ): Router {
   const router = Router();
   const home = `${config.clientOrigin}/`;
@@ -58,6 +61,15 @@ export function authRouter(
       return;
     }
     const session = sessionOf(req);
+    if (appTokens && isDemoSession(req)) {
+      res.json({
+        name: '',
+        picture: null,
+        demo: true,
+        appClientId: config.aps.clientId,
+      } satisfies SessionUser);
+      return;
+    }
     const user = readUser(session);
     const expiresAt = sessionExpiresAt(session, codec);
     if (!user || expiresAt === null) {
@@ -79,6 +91,16 @@ export function authRouter(
     const state = randomBytes(24).toString('base64url');
     sessionOf(req).oauthState = state;
     res.json({ url: auth.authorizeUrl(state) });
+  });
+
+  router.post('/auth/demo', (req, res) => {
+    if (!appTokens) {
+      throw new HttpError(404, 'Not found');
+    }
+    const session = sessionOf(req);
+    clearAuth(session);
+    session.demo = true;
+    res.status(204).end();
   });
 
   router.get('/auth/callback', async (req, res) => {
@@ -107,6 +129,7 @@ export function authRouter(
       const user = await auth.getUser(tokens.accessToken);
       storeTokens(session, tokens, codec);
       storeUser(session, user);
+      delete session.demo;
       if (sessionCookieBytes(session) > MAX_COOKIE_BYTES) {
         throw new Error('session too large');
       }
@@ -140,6 +163,14 @@ export function authRouter(
   router.get('/viewer/token', async (req, res) => {
     if (config.mock) {
       res.json(MOCK_VIEWER_TOKEN satisfies ViewerToken);
+      return;
+    }
+    if (appTokens && isDemoSession(req)) {
+      const token = await appTokens.get(DEMO_VIEWER_SCOPES);
+      res.json({
+        access_token: token.accessToken,
+        expires_in: token.expiresIn,
+      } satisfies ViewerToken);
       return;
     }
     const token = await getAccessToken(

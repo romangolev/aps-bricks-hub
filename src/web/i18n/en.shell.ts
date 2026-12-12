@@ -1198,6 +1198,10 @@ export const EN_SHELL = {
     'Sign in with your Autodesk account to browse hubs and projects, open a model in the viewer, and see its properties as charts and a summary.',
   'landing.signIn': 'Sign in with Autodesk',
   'landing.signInStartFailed': 'Could not start sign-in. Try again.',
+  'landing.tryDemo': 'Try the demo',
+  'landing.tryDemoNote':
+    'The demo opens sample models without an Autodesk account.',
+  'landing.demoStartFailed': 'Could not start the demo. Try again.',
   'landing.previewLabel': 'Product preview',
   'landing.featuresTitle': 'From file tree to spreadsheet',
   'landing.footerCopy':
