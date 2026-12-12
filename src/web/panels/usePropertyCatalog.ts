@@ -20,8 +20,14 @@ export type CatalogState =
   | { status: 'cancelled'; catalog: PropertyInfo[] }
   | { status: 'error'; catalog: PropertyInfo[]; message: string };
 
+export interface PropertyCatalogOptions {
+  models?: readonly string[];
+  enabled?: boolean;
+}
+
 export function usePropertyCatalog(
   adapter: ViewerAdapter | null,
+  { models: scoped, enabled = true }: PropertyCatalogOptions = {},
 ): CatalogState & { reload: () => void; cancel: () => void } {
   const [state, setState] = useState<CatalogState>({
     status: 'idle',
@@ -30,6 +36,7 @@ export function usePropertyCatalog(
   const [version, setVersion] = useState(0);
   const controllerRef = useRef<AbortController | null>(null);
   const models = readySignature(useModels(adapter));
+  const scopeKey = scoped?.join('\u0000') ?? null;
   const reload = useCallback(() => {
     if (adapter) refreshLeafProperties(adapter);
     setVersion((v) => v + 1);
@@ -44,7 +51,7 @@ export function usePropertyCatalog(
   }, []);
 
   useEffect(() => {
-    if (!adapter || !models) {
+    if (!adapter || !models || !enabled) {
       setState({ status: 'idle', catalog: [] });
       return;
     }
@@ -56,6 +63,9 @@ export function usePropertyCatalog(
       progress: null,
     }));
     discoverLeafProperties(adapter, {
+      ...(scopeKey === null
+        ? {}
+        : { models: scopeKey === '' ? [] : scopeKey.split('\u0000') }),
       signal: controller.signal,
       onProgress: (progress) => {
         if (controller.signal.aborted) return;
@@ -80,7 +90,7 @@ export function usePropertyCatalog(
       },
     );
     return () => controller.abort();
-  }, [adapter, models, version]);
+  }, [adapter, models, enabled, scopeKey, version]);
 
   return { ...state, reload, cancel };
 }

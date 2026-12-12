@@ -1,6 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/icons.js';
 import { StateBlock } from '../components/StateBlock.js';
+import {
+  DASHBOARD_PROFILE,
+  deriveDefaults,
+  detectModelSource,
+  needsRowScoring,
+  pickCandidateProperties,
+} from '../extensions/catalogDefaults.js';
 import { colorByChart } from '../extensions/colorBy.js';
 import {
   availableProperties,
@@ -58,6 +65,7 @@ import { HEALTH_KPI_SETTINGS, HealthKpis } from './HealthKpis.js';
 import { ModelScopeSelect } from './ModelScope.js';
 import { QuickSettings, useQuickSettings } from './QuickSettings.js';
 import { ScopedRowsStatus } from './ScopedRowsStatus.js';
+import { useCatalogDefaults } from './useCatalogDefaults.js';
 import {
   SELECTION_DEBOUNCE_MS,
   useResolvedAdapter,
@@ -103,13 +111,41 @@ export function DashboardPanel({
   const [chartSettings] = usePersisted(CHART_SETTINGS);
   const spec = viewSpec(view);
   const chartSpecs = view.charts;
+  const defaultColumns =
+    isDefaultDashboardProperties(view.properties) &&
+    isDefaultDashboardCharts(chartSpecs);
+  const { catalog, modelNames, initial, observe } = useCatalogDefaults(
+    resolved,
+    scope?.value,
+    defaultColumns,
+    DASHBOARD_PROFILE,
+  );
+  const baseDerived = useMemo(
+    () =>
+      catalog.length > 0 &&
+      defaultColumns &&
+      detectModelSource(catalog, modelNames) !== 'revit'
+        ? deriveDefaults(catalog, DASHBOARD_PROFILE, undefined, modelNames)
+        : undefined,
+    [catalog, defaultColumns, modelNames],
+  );
+  const candidates = useMemo(
+    () =>
+      baseDerived && needsRowScoring(catalog, DASHBOARD_PROFILE, modelNames)
+        ? pickCandidateProperties(catalog, 12)
+        : [],
+    [baseDerived, catalog, modelNames],
+  );
   const readNames = useMemo(() => {
     const names = new Set(view.properties);
-    if (
-      isDefaultDashboardProperties(view.properties) &&
-      isDefaultDashboardCharts(chartSpecs)
-    ) {
-      for (const name of IFC_DASHBOARD_PROPERTIES) names.add(name);
+    if (defaultColumns) {
+      if (baseDerived) {
+        for (const name of baseDerived) names.add(name);
+        for (const name of candidates) names.add(name);
+      } else {
+        for (const name of initial) names.add(name);
+        for (const name of IFC_DASHBOARD_PROPERTIES) names.add(name);
+      }
     }
     for (const item of chartSpecs) names.add(item.property);
     if (spec.aggregate !== 'count' && spec.measure) names.add(spec.measure);
@@ -119,12 +155,37 @@ export function DashboardPanel({
       if (health.measure) names.add(health.measure);
     }
     return [...names];
-  }, [view.properties, chartSpecs, spec.aggregate, spec.measure, main, health]);
+  }, [
+    view.properties,
+    chartSpecs,
+    defaultColumns,
+    initial,
+    baseDerived,
+    candidates,
+    spec.aggregate,
+    spec.measure,
+    main,
+    health,
+  ]);
   const state = useScopedRows(resolved, {
     names: readNames,
     autoRefresh: false,
     ...(scope ? { models: scope } : {}),
   });
+  const settledRows = state.rows;
+  const settledScope = state.models.scope;
+  useEffect(
+    () => observe(settledRows, settledScope),
+    [observe, settledRows, settledScope],
+  );
+  const derived = useMemo(
+    () =>
+      baseDerived && candidates.length > 0 && state.rows.length > 0
+        ? deriveDefaults(catalog, DASHBOARD_PROFILE, state.rows, modelNames)
+        : baseDerived,
+    [baseDerived, candidates, state.rows, catalog, modelNames],
+  );
+  const ifcPool = derived ?? IFC_DASHBOARD_PROPERTIES;
   const [innerCollapsed, setInnerCollapsed] = useState(defaultCollapsed);
   const isCollapsed = collapsed ?? innerCollapsed;
 
@@ -133,9 +194,14 @@ export function DashboardPanel({
   const resolvedProperties = useMemo(
     () =>
       usable
-        ? resolveChartProperties(state.rows, chartSpecs, view.properties)
+        ? resolveChartProperties(
+            state.rows,
+            chartSpecs,
+            view.properties,
+            derived,
+          )
         : chartSpecs.map(() => null),
-    [usable, state.rows, chartSpecs, view.properties],
+    [usable, state.rows, chartSpecs, view.properties, derived],
   );
 
   const ifcFallbackActive = useMemo(
@@ -155,11 +221,11 @@ export function DashboardPanel({
         ? availableProperties(
             state.rows,
             ifcFallbackActive
-              ? dashboardCandidates(view.properties)
+              ? dashboardCandidates(view.properties, ifcPool)
               : view.properties,
           )
         : view.properties,
-    [state.rows, view.properties, ifcFallbackActive],
+    [state.rows, view.properties, ifcFallbackActive, ifcPool],
   );
 
   const materialize = (prev: DashboardView) =>
@@ -167,9 +233,7 @@ export function DashboardPanel({
       ? materializeCharts(
           prev,
           resolvedProperties,
-          menuProperties.filter((name) =>
-            IFC_DASHBOARD_PROPERTIES.includes(name),
-          ),
+          menuProperties.filter((name) => ifcPool.includes(name)),
         )
       : prev;
 

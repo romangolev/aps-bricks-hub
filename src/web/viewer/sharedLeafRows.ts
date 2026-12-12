@@ -508,19 +508,24 @@ function discoverKey(
 
 export async function discoverLeafProperties(
   adapter: ViewerAdapter,
-  options: ReadOptions = {},
+  {
+    models: scoped,
+    ...options
+  }: ReadOptions & { models?: readonly string[] } = {},
 ): Promise<PropertyInfo[]> {
   const entry = readsFor(adapter);
   const progress = sumProgress(options.onProgress);
   const results = await Promise.allSettled(
-    shownModels(adapter).map((model) =>
-      discoverKey(adapter, entry, model, {
-        ...options,
-        ...(options.onProgress
-          ? { onProgress: progress.report(model.id) }
-          : {}),
-      }),
-    ),
+    shownModels(adapter)
+      .filter((model) => !scoped || scoped.includes(model.id))
+      .map((model) =>
+        discoverKey(adapter, entry, model, {
+          ...options,
+          ...(options.onProgress
+            ? { onProgress: progress.report(model.id) }
+            : {}),
+        }),
+      ),
   );
   progress.flush();
   throwIfAborted(options.signal);

@@ -2,6 +2,14 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/icons.js';
 import { PaneActionsMenu } from '../components/PaneActionsMenu.js';
 import { StateBlock } from '../components/StateBlock.js';
+import {
+  extractIfcSchema,
+  hasIfcSchemaProperty,
+  needsRowScoring,
+  pickCandidateProperties,
+  resolveSummaryCatalogProperties,
+  SUMMARY_PROFILE,
+} from '../extensions/catalogDefaults.js';
 import { writeClipboard } from '../extensions/clipboard.js';
 import { saveBlob } from '../extensions/download.js';
 import {
@@ -14,10 +22,9 @@ import {
   emptyShares,
   entryKey,
   formatPercent,
+  isDefaultSummaryProperties,
   MAX_SUMMARY_COLUMNS,
   MAX_SUMMARY_ROWS,
-  needsIfcSummaryRead,
-  resolveSummaryProperties,
   type SummaryAggregate,
   type SummaryEntry,
   type SummaryView,
@@ -31,14 +38,13 @@ import { useT } from '../i18n/i18n.js';
 import { SUMMARY_PANEL, useSummarySpec } from '../layout/instanceSettings.js';
 import type { PanelId } from '../layout/paneRegistry.js';
 import { useSettings } from '../settings/SettingsContext.js';
-import { readySignature } from '../viewer/modelSet.js';
-import { useModels } from '../viewer/useModels.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { ModelScopeSelect } from './ModelScope.js';
 import { QuickSettings, useQuickSettings } from './QuickSettings.js';
 import { ScopedRowsStatus } from './ScopedRowsStatus.js';
 import { openSummaryProperty } from './SummaryPropertyDialog.js';
 import { SummaryTable } from './SummaryTable.js';
+import { useCatalogDefaults } from './useCatalogDefaults.js';
 import { useResolvedAdapter, useScopedRows } from './useScopedRows.js';
 import './panels.css';
 import { Badge } from '../ui/Badge.js';
@@ -91,27 +97,81 @@ export function ModelSummaryPanel({
   const { properties: propertyNames, view, action } = spec;
   const setProperties = (properties: readonly string[]) =>
     setSpec((prev) => ({ ...prev, properties }));
-  const [readIfc, setReadIfc] = useState(false);
+  const defaultColumns = isDefaultSummaryProperties(propertyNames);
+  const { catalog, modelNames, initial, observe } = useCatalogDefaults(
+    resolved,
+    scope?.value,
+    defaultColumns,
+    SUMMARY_PROFILE,
+  );
+  const baseProperties = useMemo(
+    () =>
+      defaultColumns && catalog.length === 0
+        ? initial
+        : resolveSummaryCatalogProperties(
+            propertyNames,
+            catalog,
+            undefined,
+            modelNames,
+          ),
+    [catalog, defaultColumns, initial, propertyNames, modelNames],
+  );
+  const candidates = useMemo(
+    () =>
+      defaultColumns && needsRowScoring(catalog, SUMMARY_PROFILE, modelNames)
+        ? pickCandidateProperties(catalog, 12)
+        : [],
+    [catalog, defaultColumns, modelNames],
+  );
+  const schemaExposed = hasIfcSchemaProperty(catalog);
   const readNames = useMemo(
-    () => summaryReadProperties(propertyNames, view.columns, readIfc),
-    [propertyNames, view.columns, readIfc],
+    () =>
+      summaryReadProperties(
+        [
+          ...new Set([
+            ...baseProperties,
+            ...candidates,
+            ...(schemaExposed ? ['IFC Schema'] : []),
+          ]),
+        ],
+        view.columns,
+      ),
+    [baseProperties, candidates, schemaExposed, view.columns],
   );
   const state = useScopedRows(resolved, {
     names: readNames,
     autoRefresh: view.autoRefresh,
     ...(scope ? { models: scope } : {}),
   });
+  const settledRows = state.rows;
+  const settledScope = state.models.scope;
+  useEffect(
+    () => observe(settledRows, settledScope),
+    [observe, settledRows, settledScope],
+  );
   const sourceRows = state.rows.length > 0 ? state.rows : state.partialRows;
-  const probeIfc =
-    state.status === 'ready' && needsIfcSummaryRead(state.rows, propertyNames);
-  const modelKey = readySignature(useModels(resolved));
-  useEffect(() => setReadIfc(false), [resolved, modelKey]);
-  useEffect(() => {
-    if (probeIfc) setReadIfc(true);
-  }, [probeIfc]);
   const effectiveProperties = useMemo(
-    () => resolveSummaryProperties(sourceRows, propertyNames),
-    [sourceRows, propertyNames],
+    () =>
+      candidates.length > 0 && settledRows.length > 0
+        ? resolveSummaryCatalogProperties(
+            propertyNames,
+            catalog,
+            settledRows,
+            modelNames,
+          )
+        : baseProperties,
+    [
+      candidates,
+      settledRows,
+      propertyNames,
+      catalog,
+      modelNames,
+      baseProperties,
+    ],
+  );
+  const ifcSchema = useMemo(
+    () => (schemaExposed ? extractIfcSchema(sourceRows) : null),
+    [schemaExposed, sourceRows],
   );
   const partialEntries = useMemo(
     () =>
@@ -309,9 +369,9 @@ export function ModelSummaryPanel({
           )}
           <ScopedRowsStatus state={state} resolved={resolved} />
           {resolved &&
+            entries.length === 0 &&
             state.status === 'loading' &&
-            state.total === 0 &&
-            entries.length === 0 && <StateBlock variant="loading" rows={5} />}
+            state.total === 0 && <StateBlock variant="loading" rows={5} />}
           {state.status === 'ready' &&
             entries.length === 0 &&
             !state.pending && (
@@ -358,6 +418,7 @@ export function ModelSummaryPanel({
               <span role="status" className="bsh-summary__notice">
                 {notice}
               </span>
+              {ifcSchema && <Badge variant="chip">{ifcSchema}</Badge>}
               {shares.length > 0 && (
                 <ul
                   className="bsh-summary__shares"

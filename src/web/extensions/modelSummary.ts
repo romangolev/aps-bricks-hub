@@ -15,18 +15,6 @@ export const DEFAULT_SUMMARY_PROPERTIES: readonly string[] = [
   'Name',
 ];
 
-export const IFC_SUMMARY_PROPERTIES: readonly string[] = [
-  'IfcClass',
-  'IfcSpatialContainer',
-  'Material',
-];
-
-const REVIT_SUMMARY_MARKERS: readonly string[] = [
-  'Category',
-  'Assembly Code',
-  'Classification Code',
-];
-
 export const EMPTY_VALUE_LABEL = '(empty)';
 
 export interface SummaryEntry {
@@ -486,48 +474,8 @@ export function isDefaultSummaryProperties(
 export function summaryReadProperties(
   properties: readonly string[],
   columns: readonly ColumnRef[],
-  readIfc = false,
 ): string[] {
-  const base = viewPropertyNames(properties, columns);
-  if (!isDefaultSummaryProperties(properties)) return base;
-  const extra = readIfc
-    ? ['Category', ...IFC_SUMMARY_PROPERTIES]
-    : ['Category'];
-  return [...new Set([...base, ...extra])];
-}
-
-/** True when default-property rows are loaded and show no Revit marker. */
-export function needsIfcSummaryRead(
-  rows: readonly PropertyRow[],
-  properties: readonly string[],
-): boolean {
-  return (
-    rows.length > 0 &&
-    isDefaultSummaryProperties(properties) &&
-    !REVIT_SUMMARY_MARKERS.some((name) => hasAnyValue(rows, name))
-  );
-}
-
-function hasAnyValue(rows: readonly PropertyRow[], property: string): boolean {
-  return rows.some(
-    (row) => formatValue(row.properties[property]) !== EMPTY_VALUE_LABEL,
-  );
-}
-
-export function resolveSummaryProperties(
-  rows: readonly PropertyRow[],
-  properties: readonly string[],
-): readonly string[] {
-  if (rows.length === 0 || !isDefaultSummaryProperties(properties)) {
-    return properties;
-  }
-  if (REVIT_SUMMARY_MARKERS.some((name) => hasAnyValue(rows, name))) {
-    return properties;
-  }
-  if (hasAnyValue(rows, 'IfcClass')) {
-    return IFC_SUMMARY_PROPERTIES;
-  }
-  return properties;
+  return viewPropertyNames(properties, columns);
 }
 
 export function formatCell(

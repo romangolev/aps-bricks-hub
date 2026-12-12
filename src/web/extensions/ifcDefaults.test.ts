@@ -14,9 +14,6 @@ import {
 import {
   COUNT_COLUMN,
   DEFAULT_SUMMARY_PROPERTIES,
-  IFC_SUMMARY_PROPERTIES,
-  needsIfcSummaryRead,
-  resolveSummaryProperties,
   summaryReadProperties,
 } from './modelSummary.js';
 
@@ -263,65 +260,13 @@ describe('Dashboard IFC fallback and addChart', () => {
   });
 });
 
-describe('Model Summary IFC defaults', () => {
-  it('does not read IFC properties up front', () => {
-    const names = summaryReadProperties(DEFAULT_SUMMARY_PROPERTIES, [
-      COUNT_COLUMN,
-    ]);
-    expect(names).toContain('Category');
-    for (const name of IFC_SUMMARY_PROPERTIES)
-      expect(names).not.toContain(name);
-  });
-
-  it('adds IFC reads after rows without Revit markers, not on Revit rows', () => {
-    expect(needsIfcSummaryRead(REVIT_ROWS, DEFAULT_SUMMARY_PROPERTIES)).toBe(
-      false,
-    );
-    expect(needsIfcSummaryRead([], DEFAULT_SUMMARY_PROPERTIES)).toBe(false);
-    expect(needsIfcSummaryRead(IFC4_ROWS, DEFAULT_SUMMARY_PROPERTIES)).toBe(
-      true,
-    );
+describe('Model Summary read names', () => {
+  it('reads exactly the requested properties and column properties', () => {
     expect(
-      summaryReadProperties(DEFAULT_SUMMARY_PROPERTIES, [COUNT_COLUMN], true),
-    ).toEqual([
-      ...DEFAULT_SUMMARY_PROPERTIES,
-      'Category',
-      ...IFC_SUMMARY_PROPERTIES,
-    ]);
-  });
-
-  it('does not add IFC candidates when user customized summary properties', () => {
+      summaryReadProperties(DEFAULT_SUMMARY_PROPERTIES, [COUNT_COLUMN]),
+    ).toEqual([...DEFAULT_SUMMARY_PROPERTIES]);
     expect(summaryReadProperties(['CustomProp'], [COUNT_COLUMN])).toEqual([
       'CustomProp',
     ]);
-  });
-
-  it('switches default summary properties to IFC properties on IFC4 models', () => {
-    expect(
-      resolveSummaryProperties(IFC4_ROWS, DEFAULT_SUMMARY_PROPERTIES),
-    ).toEqual(IFC_SUMMARY_PROPERTIES);
-  });
-
-  it('keeps Revit summary defaults when Revit markers exist', () => {
-    expect(
-      resolveSummaryProperties(REVIT_ROWS, DEFAULT_SUMMARY_PROPERTIES),
-    ).toEqual(DEFAULT_SUMMARY_PROPERTIES);
-    expect(
-      resolveSummaryProperties(
-        [
-          {
-            dbId: 1,
-            name: 'Wall',
-            properties: { Category: 'Walls', IfcClass: 'IfcWall' },
-          },
-        ],
-        DEFAULT_SUMMARY_PROPERTIES,
-      ),
-    ).toEqual(DEFAULT_SUMMARY_PROPERTIES);
-  });
-
-  it('never overrides user-customized summary properties on IFC models', () => {
-    const custom = ['Assembly Code', 'Name'];
-    expect(resolveSummaryProperties(IFC4_ROWS, custom)).toEqual(custom);
   });
 });
