@@ -273,9 +273,9 @@ describe('model stores per user', () => {
     const storage = installMemoryStorage();
     claimModels({ id: 'u1', name: 'Ada' });
     seed(storage);
-    storage.setItem('bsh.docs.pinned', '["a"]');
+    storage.setItem('app.docs.pinned', '["a"]');
     forgetPersonal();
-    expect(storage.getItem('bsh.docs.pinned')).toBeNull();
+    expect(storage.getItem('app.docs.pinned')).toBeNull();
     expect(storage.getItem(MODEL_OWNER_KEY)).toBeNull();
     expect(storage.getItem(MODEL_STORE_KEY)).toBeNull();
     expect(sessionStorage.getItem(OPEN_MODELS_KEY)).toBeNull();
@@ -590,6 +590,6 @@ describe('last session', () => {
 
   it('treats the last session key as personal', () => {
     expect(isPersonalKey(LAST_SESSION_KEY)).toBe(true);
-    expect(LAST_SESSION_KEY).toBe('bsh.models.session.v1');
+    expect(LAST_SESSION_KEY).toBe('app.models.session.v1');
   });
 });

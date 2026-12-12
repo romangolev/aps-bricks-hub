@@ -33,7 +33,7 @@ const TAG_BYTES = 16;
 
 export function createSessionCodec(secret: string): SessionCodec {
   const key = Buffer.from(
-    hkdfSync('sha256', secret, 'bim-hub-session', 'aps-tokens-v1', 32),
+    hkdfSync('sha256', secret, 'app-session', 'aps-tokens-v1', 32),
   );
   return {
     seal(value) {

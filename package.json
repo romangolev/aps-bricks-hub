@@ -1,7 +1,7 @@
 {
-  "name": "bim-showcase-hub",
+  "name": "aps-bricks-hub",
   "version": "2026.12.0",
-  "description": "BIM Showcase Hub built on Autodesk Platform Services",
+  "description": "APS Bricks Hub built on Autodesk Platform Services",
   "private": true,
   "type": "module",
   "engines": {

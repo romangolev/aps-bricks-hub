@@ -1158,7 +1158,7 @@ export const ES: Partial<Record<CatalogKey, string>> = {
     'Visor, lista de modelos y resumen; Documentos y gráficos ocultos.',
   'workspace.error.invalidJson': 'Esto no es un JSON válido.',
   'workspace.error.notWorkspace':
-    'Esto no es un espacio de trabajo de BIM Showcase Hub.',
+    'Esto no es un archivo de espacio de trabajo.',
   'workspace.error.version':
     'Este espacio de trabajo es de la versión {found}; esta aplicación lee la versión {expected}.',
   'workspace.error.noLayout':

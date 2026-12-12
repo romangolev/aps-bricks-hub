@@ -305,7 +305,7 @@ describe('MockViewerAdapter specifics', () => {
     elementNode(id).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(adapter.getModelSelection().map((item) => item.dbId)).toEqual([id]);
     expect(seen).toEqual([[id]]);
-    expect(elementNode(id).classList.contains('bsh-mock__el--selected')).toBe(
+    expect(elementNode(id).classList.contains('app-mock__el--selected')).toBe(
       true,
     );
   });
@@ -516,7 +516,7 @@ describe('MockViewerAdapter specifics', () => {
 
   it('exposes the applied theme and follows the page tokens', async () => {
     await setup();
-    const root = host.querySelector<HTMLElement>('.bsh-mock');
+    const root = host.querySelector<HTMLElement>('.app-mock');
     expect(root?.dataset.viewerTheme).toBe('dark');
     adapter.setTheme('light');
     expect(root?.dataset.viewerTheme).toBe('light');
@@ -551,7 +551,7 @@ describe('MockViewerAdapter specifics', () => {
       performance: true,
     };
     expect(adapter.applyDisplaySettings(settings)).toEqual([]);
-    const root = host.querySelector<HTMLElement>('.bsh-mock');
+    const root = host.querySelector<HTMLElement>('.app-mock');
     expect(JSON.parse(root?.dataset.display ?? 'null')).toEqual(settings);
   });
 
@@ -599,7 +599,7 @@ describe('MockViewerAdapter specifics', () => {
       { id: 'mock-3d', name: '{3D}', role: '3d', current: false },
       { id: 'mock-a101', name: 'A101 - Plans', role: '2d', current: true },
     ]);
-    expect(host.querySelector<HTMLElement>('.bsh-mock')?.dataset.view).toBe(
+    expect(host.querySelector<HTMLElement>('.app-mock')?.dataset.view).toBe(
       'mock-a101',
     );
     expect(await adapter.listViews('gone')).toEqual([]);
@@ -700,20 +700,20 @@ describe('mock selecting and isolating', () => {
     expect(adapter.getIsolated()).toHaveLength(2);
     expect(await adapter.getVisible()).toHaveLength(2);
     const total = buildMockElements().length;
-    expect(host.querySelectorAll('.bsh-mock__el--dim')).toHaveLength(total - 2);
-    expect(host.querySelectorAll('.bsh-mock__el--hidden')).toHaveLength(0);
+    expect(host.querySelectorAll('.app-mock__el--dim')).toHaveLength(total - 2);
+    expect(host.querySelectorAll('.app-mock__el--hidden')).toHaveLength(0);
     adapter.setGhosting(false);
-    expect(host.querySelectorAll('.bsh-mock__el--dim')).toHaveLength(0);
-    expect(host.querySelectorAll('.bsh-mock__el--hidden')).toHaveLength(
+    expect(host.querySelectorAll('.app-mock__el--dim')).toHaveLength(0);
+    expect(host.querySelectorAll('.app-mock__el--hidden')).toHaveLength(
       total - 2,
     );
     adapter.setGhosting(true);
-    expect(host.querySelectorAll('.bsh-mock__el--dim')).toHaveLength(total - 2);
+    expect(host.querySelectorAll('.app-mock__el--dim')).toHaveLength(total - 2);
     adapter.isolateModelIds([]);
     expect(adapter.getIsolated()).toEqual([]);
     expect(await adapter.getVisible()).toHaveLength(total);
-    expect(host.querySelectorAll('.bsh-mock__el--dim')).toHaveLength(0);
-    expect(host.querySelectorAll('.bsh-mock__el--hidden')).toHaveLength(0);
+    expect(host.querySelectorAll('.app-mock__el--dim')).toHaveLength(0);
+    expect(host.querySelectorAll('.app-mock__el--hidden')).toHaveLength(0);
   });
 
   it('hides elements and shows all again', async () => {
@@ -723,10 +723,10 @@ describe('mock selecting and isolating', () => {
     const total = buildMockElements().length;
     adapter.hideModelIds([{ modelId, dbId: first?.dbId ?? 0 }]);
     expect(await adapter.getVisible()).toHaveLength(total - 1);
-    expect(host.querySelectorAll('.bsh-mock__el--hidden')).toHaveLength(1);
+    expect(host.querySelectorAll('.app-mock__el--hidden')).toHaveLength(1);
     adapter.showAll();
     expect(await adapter.getVisible()).toHaveLength(total);
-    expect(host.querySelectorAll('.bsh-mock__el--hidden')).toHaveLength(0);
+    expect(host.querySelectorAll('.app-mock__el--hidden')).toHaveLength(0);
   });
 
   it('shows hidden elements again one group at a time', async () => {
@@ -739,7 +739,7 @@ describe('mock selecting and isolating', () => {
     adapter.hideModelIds([a, b]);
     adapter.showModelIds([a]);
     expect(await adapter.getVisible()).toHaveLength(total - 1);
-    expect(host.querySelectorAll('.bsh-mock__el--hidden')).toHaveLength(1);
+    expect(host.querySelectorAll('.app-mock__el--hidden')).toHaveLength(1);
   });
 });
 

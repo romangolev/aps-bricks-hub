@@ -60,8 +60,8 @@ function renderPath(path = '/model/abc123') {
 }
 
 function handle(): LayoutHandle {
-  const value = (window as unknown as { __bshLayout?: LayoutHandle })
-    .__bshLayout;
+  const value = (window as unknown as { __appLayout?: LayoutHandle })
+    .__appLayout;
   if (!value) throw new Error('layout handle missing');
   return value;
 }
@@ -382,14 +382,14 @@ describe('dock layout', () => {
 
   it('does not reopen the last session when the setting is off', async () => {
     window.localStorage.setItem(
-      'bsh.models.session.v1',
+      'app.models.session.v1',
       JSON.stringify({
         models: [{ urn: 'abc123', context: { file: 'Tower.rvt' } }],
         active: 'abc123',
       }),
     );
     window.localStorage.setItem(
-      'bsh-settings-v1',
+      'app-settings-v1',
       JSON.stringify({ restoreSession: false }),
     );
     renderPath('/');
@@ -465,7 +465,7 @@ describe('dock layout', () => {
   });
 
   it('claims a different stored owner without updating the task center while rendering', async () => {
-    storage.setItem('bsh.models.owner', 'name:Previous Owner');
+    storage.setItem('app.models.owner', 'name:Previous Owner');
     const errors: string[] = [];
     const spy = vi.spyOn(console, 'error').mockImplementation((...args) => {
       errors.push(args.map((part) => String(part)).join(' '));
@@ -477,7 +477,7 @@ describe('dock layout', () => {
       errors.filter((text) => text.includes('Cannot update a component')),
     ).toEqual([]);
     await waitFor(() =>
-      expect(storage.getItem('bsh.models.owner')).toBe('name:Ada'),
+      expect(storage.getItem('app.models.owner')).toBe('name:Ada'),
     );
   });
 });

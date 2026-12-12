@@ -112,7 +112,7 @@ const VIEWER_BASE = `https://developer.api.autodesk.com/modelderivative/v2/viewe
 export const SCREEN_MODE_SETTLE_MS = 400;
 const FILL_BROWSER_CLASS = 'viewer-fill-browser';
 
-type TaggedContainer = HTMLElement & { bshViewer?: GuiViewer3D };
+type TaggedContainer = HTMLElement & { appViewer?: GuiViewer3D };
 
 const THEME_LIGHT_PRESETS: Record<ThemeScheme, number> = {
   dark: 2,
@@ -1259,13 +1259,13 @@ export class RealViewerAdapter implements ViewerAdapter {
   }
 
   private tagContainer(viewer: GuiViewer3D): void {
-    this.container.dataset.bshViewer = '';
-    (this.container as TaggedContainer).bshViewer = viewer;
+    this.container.dataset.appViewer = '';
+    (this.container as TaggedContainer).appViewer = viewer;
   }
 
   private untagContainer(): void {
-    delete this.container.dataset.bshViewer;
-    delete (this.container as TaggedContainer).bshViewer;
+    delete this.container.dataset.appViewer;
+    delete (this.container as TaggedContainer).appViewer;
   }
 
   private emitSelection(): void {

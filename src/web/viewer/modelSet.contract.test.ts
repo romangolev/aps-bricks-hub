@@ -44,7 +44,7 @@ const mockFactory: HarnessFactory = {
       painted: (modelId) =>
         [
           ...host.querySelectorAll<SVGElement>(
-            `[data-model-id="${modelId}"] .bsh-mock__el--themed`,
+            `[data-model-id="${modelId}"] .app-mock__el--themed`,
           ),
         ].map((node) => Number(node.dataset.dbid)),
       cleanup: () => {

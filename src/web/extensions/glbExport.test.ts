@@ -189,7 +189,7 @@ describe('buildGlb', () => {
     ]);
     expect(
       createHash('sha256').update(new Uint8Array(built.data)).digest('hex'),
-    ).toBe('14fbadbf912ed8012fe2d963eb1d9fca9cae93dcbb30b3d24db059c09bfe36c4');
+    ).toBe('74a6b81cb7ea4a775303023909fbf73a30146727b78b6472baeb666a6b09cf21');
   });
 
   it('returns an empty scene for parts without triangles', () => {

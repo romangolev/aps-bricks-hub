@@ -11,7 +11,7 @@ const tokens = readFileSync('src/web/styles/tokens.css', 'utf8');
 describe('web app manifest', () => {
   it('is linked and names the app', () => {
     expect(indexHtml).toContain('rel="manifest" href="/manifest.webmanifest"');
-    expect(manifest.name).toBe('BIM Showcase Hub');
+    expect(manifest.name).toBe('APS Bricks Hub');
     expect(manifest.start_url).toBe('/');
     expect(manifest.display).toBe('standalone');
   });

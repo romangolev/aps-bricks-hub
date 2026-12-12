@@ -42,7 +42,7 @@ describe('properties pane family', () => {
   });
 
   it('keys, sanitizes, seeds and forgets its spec', () => {
-    expect(instanceSettingKey('properties:3')).toBe('bsh.pane.properties.3.v1');
+    expect(instanceSettingKey('properties:3')).toBe('app.pane.properties.3.v1');
     expect(sanitizePropertiesSpec(null)).toEqual({ scope: 'all' });
     expect(sanitizePropertiesSpec({ scope: 3 })).toEqual({ scope: 'all' });
     expect(sanitizePropertiesSpec({ scope: '' })).toEqual({ scope: 'all' });
@@ -50,23 +50,23 @@ describe('properties pane family', () => {
       scope: 'm1',
     });
     seedInstanceSetting('properties:1', null);
-    expect(window.localStorage.getItem('bsh.pane.properties.1.v1')).toBeNull();
+    expect(window.localStorage.getItem('app.pane.properties.1.v1')).toBeNull();
     seedInstanceSetting('properties:1', 'urn-a');
     const { result } = renderHook(() =>
       usePersisted(propertiesSetting('properties:1')),
     );
     expect(result.current[0]).toEqual({ scope: 'urn-a' });
     forgetInstanceSetting('properties:1');
-    expect(window.localStorage.getItem('bsh.pane.properties.1.v1')).toBeNull();
+    expect(window.localStorage.getItem('app.pane.properties.1.v1')).toBeNull();
   });
 
   it('is scrubbed on sign-out forget', () => {
     window.localStorage.setItem(
-      'bsh.pane.properties.2.v1',
+      'app.pane.properties.2.v1',
       JSON.stringify({ scope: 'urn-a' }),
     );
     forgetPersonal();
-    expect(window.localStorage.getItem('bsh.pane.properties.2.v1')).toBeNull();
+    expect(window.localStorage.getItem('app.pane.properties.2.v1')).toBeNull();
   });
 });
 

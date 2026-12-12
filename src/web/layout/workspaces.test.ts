@@ -203,11 +203,11 @@ describe('workspace JSON', () => {
       error: 'This is not valid JSON.',
     });
     expect(parseWorkspace('{"version":1}')).toEqual({
-      error: 'This is not a BIM Showcase Hub workspace.',
+      error: 'This is not a workspace file.',
     });
     const old = parseWorkspace(
       JSON.stringify({
-        kind: 'bsh.workspace',
+        kind: 'app.workspace',
         version: 0,
         name: 'Old',
         layout: model,
@@ -219,7 +219,7 @@ describe('workspace JSON', () => {
   it('rejects a workspace without a readable layout', () => {
     const parsed = parseWorkspace(
       JSON.stringify({
-        kind: 'bsh.workspace',
+        kind: 'app.workspace',
         version: 1,
         name: 'Broken',
         layout: { dock: { panels: {} } },

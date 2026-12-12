@@ -12,7 +12,7 @@ import { notifyUnauthorized } from '../api/client.js';
 import { resetSessionEnded } from '../api/hooks.js';
 import { LAYOUT_VERSION } from '../layout/layoutState.js';
 import { createAppRouter } from '../routes/router.js';
-import { BSH_KEYS } from '../storage.js';
+import { APP_KEYS } from '../storage.js';
 import {
   createTestClient,
   installMemoryStorage,
@@ -61,7 +61,7 @@ function twoPaneDock() {
 
 function writeSavedLayout(dock: unknown) {
   window.localStorage.setItem(
-    BSH_KEYS.personal.layout,
+    APP_KEYS.personal.layout,
     JSON.stringify({
       version: LAYOUT_VERSION,
       layout: { dock, treeWidth: 300 },
@@ -370,7 +370,7 @@ describe('unknown routes', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
     ).toBeInTheDocument();
-    expect(document.title).toBe('Not found · BIM Showcase Hub');
+    expect(document.title).toBe('Not found · APS Bricks Hub');
     expect(screen.getByRole('main')).toContainElement(
       screen.getByRole('heading', { name: 'Page not found' }),
     );

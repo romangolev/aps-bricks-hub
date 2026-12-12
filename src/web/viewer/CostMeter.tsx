@@ -36,19 +36,19 @@ export function CostMeter({ adapter, models, warningOnly }: CostMeterProps) {
   const cost = costOf(adapter, models);
   if (warningOnly && !cost.warning) return null;
   return (
-    <div className="bsh-viewer-cost" data-warn={cost.warning !== null}>
+    <div className="app-viewer-cost" data-warn={cost.warning !== null}>
       {warningOnly ? null : (
-        <span className="bsh-viewer-cost__count">
+        <span className="app-viewer-cost__count">
           {t('cost.count', { count: cost.count, max: MAX_COMBINED_MODELS })}
         </span>
       )}
       {!warningOnly && cost.parts !== null ? (
-        <span className="bsh-viewer-cost__parts" title={t('cost.partsHint')}>
+        <span className="app-viewer-cost__parts" title={t('cost.partsHint')}>
           {t('cost.parts', { parts: formatParts(cost.parts) })}
         </span>
       ) : null}
       {cost.warning ? (
-        <span className="bsh-viewer-cost__warning" role="status">
+        <span className="app-viewer-cost__warning" role="status">
           {cost.warning}
         </span>
       ) : null}

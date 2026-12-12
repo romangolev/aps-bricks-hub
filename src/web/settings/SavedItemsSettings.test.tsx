@@ -48,7 +48,7 @@ describe('SavedItemsSettings', () => {
     expect(screen.getByText(/of 4\.0 MB used\./)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Export saved items' }));
     expect(saved.calls).toHaveLength(1);
-    expect(saved.calls[0]?.[1]).toBe('bsh-saved.json');
+    expect(saved.calls[0]?.[1]).toBe('app-saved.json');
     expect(await saved.calls[0]?.[0].text()).toBe(exportSaved());
   });
 
@@ -69,7 +69,7 @@ describe('SavedItemsSettings', () => {
     render(<SavedItemsSettings />);
     pick(
       JSON.stringify({
-        format: 'bsh-saved',
+        format: 'app-saved',
         version: 1,
         items: [item('a'), { id: 'bad' }],
       }),
@@ -87,7 +87,7 @@ describe('SavedItemsSettings', () => {
     ['bad schema', '{"format":"other","items":[]}', 'Not a saved-items file.'],
     [
       'a newer version',
-      '{"format":"bsh-saved","version":99,"items":[]}',
+      '{"format":"app-saved","version":99,"items":[]}',
       'This file was saved by a newer version of the app.',
     ],
   ])('shows an error for %s', async (_name, text, message) => {
@@ -113,7 +113,7 @@ describe('SavedItemsSettings', () => {
     render(<SavedItemsSettings />);
     pick(
       JSON.stringify({
-        format: 'bsh-saved',
+        format: 'app-saved',
         version: 1,
         items: [item('keep'), item('x1'), item('x2')],
       }),
@@ -130,7 +130,7 @@ describe('SavedItemsSettings', () => {
     const depth = 20_000;
     const nested = `${'{"a":'.repeat(depth)}1${'}'.repeat(depth)}`;
     pick(
-      `{"format":"bsh-saved","version":1,"items":[{"id":"d","kind":"viewpoint","name":"D","data":${nested}}]}`,
+      `{"format":"app-saved","version":1,"items":[{"id":"d","kind":"viewpoint","name":"D","data":${nested}}]}`,
     );
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(

@@ -404,7 +404,7 @@ export function DashboardPanel({
         <CardTitle id={`${uid}-title`}>{title}</CardTitle>
         {toggleable ? (
           <Button
-            className="bsh-dashboard__toggle"
+            className="app-dashboard__toggle"
             aria-expanded={!isCollapsed}
             aria-controls={bodyId}
             onClick={toggle}
@@ -412,10 +412,10 @@ export function DashboardPanel({
             <Icon
               name="chevron"
               size={16}
-              className="bsh-dashboard__toggle-icon"
+              className="app-dashboard__toggle-icon"
               data-expanded={!isCollapsed}
             />
-            <span className="bsh-dashboard__toggle-label">
+            <span className="app-dashboard__toggle-label">
               {isCollapsed ? t('dashboard.expand') : t('dashboard.collapse')}
             </span>
           </Button>
@@ -432,7 +432,7 @@ export function DashboardPanel({
             />
             {chartSpecs.length > 1 ? (
               <fieldset
-                className="bsh-kinds"
+                className="app-kinds"
                 aria-label={t('dashboard.chartLayout')}
               >
                 {orientations.map((orientation) => (

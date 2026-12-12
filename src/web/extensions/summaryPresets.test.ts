@@ -137,7 +137,7 @@ describe('summary preset storage', () => {
       'Category',
     ]);
     const stored = JSON.parse(
-      window.localStorage.getItem('bsh.summary.view.v1') ?? '{}',
+      window.localStorage.getItem('app.summary.view.v1') ?? '{}',
     ) as Record<string, unknown>;
     expect(stored.futureField).toBe('kept');
   });
@@ -249,7 +249,7 @@ describe('presets and the column model', () => {
       }),
     ).toBe(true);
     const stored = JSON.parse(
-      window.localStorage.getItem('bsh.summary.view.v1') ?? '{}',
+      window.localStorage.getItem('app.summary.view.v1') ?? '{}',
     ) as Record<string, unknown> & { columns: { id: string }[] };
     expect(stored.columns.map((column) => column.id)).toEqual(['sum:Area']);
     for (const key of ['measure', 'precision', 'hiddenColumns', 'unitLabel']) {

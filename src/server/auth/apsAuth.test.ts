@@ -103,6 +103,7 @@ describe('createApsAuth', () => {
     expect(user.id).not.toContain('ABC123');
     expect(userIdOf('ABC123')).toBe(userIdOf('ABC123'));
     expect(userIdOf('ABC124')).not.toBe(userIdOf('ABC123'));
+    expect(userIdOf('subject-1')).toBe('IX-EZw32eXaNJrSeG1zboiSRG7UODk_8');
   });
 
   it('turns SDK failures into http errors', async () => {

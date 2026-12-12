@@ -15,8 +15,8 @@ export function ModelScopeSelect({
   const id = useId();
   if (state.options.length === 0) return null;
   return (
-    <Field layout="inline" variant="quiet" className="bsh-scope">
-      <label htmlFor={id} className="bsh-sr-only">
+    <Field layout="inline" variant="quiet" className="app-scope">
+      <label htmlFor={id} className="app-sr-only">
         {label}
       </label>
       <Select
@@ -38,7 +38,7 @@ export function UnavailableModels({ models }: { models: ModelInfo[] }) {
   const t = useT();
   if (models.length === 0) return null;
   return (
-    <p className="bsh-scope__notice" role="status">
+    <p className="app-scope__notice" role="status">
       {t('scope.unavailable', {
         names: models.map((model) => model.name).join(', '),
       })}
@@ -59,7 +59,7 @@ export function FailedModels({
   );
   if (failed.length === 0) return null;
   return (
-    <p className="bsh-scope__notice" role="status">
+    <p className="app-scope__notice" role="status">
       {t('scope.failed', { count: failed.length, names: failed.join(', ') })}
     </p>
   );

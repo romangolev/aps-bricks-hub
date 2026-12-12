@@ -118,7 +118,7 @@ describe('chart instance settings', () => {
       properties: ['Category', 'Level'],
     });
     expect(
-      JSON.parse(window.localStorage.getItem('bsh.dashboard.view.v1') ?? '{}')
+      JSON.parse(window.localStorage.getItem('app.dashboard.view.v1') ?? '{}')
         .properties,
     ).toEqual(['Category', 'Level']);
   });

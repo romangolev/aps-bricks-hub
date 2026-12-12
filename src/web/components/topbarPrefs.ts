@@ -1,4 +1,4 @@
-import { BSH_KEYS, defineRecord } from '../storage.js';
+import { APP_KEYS, defineRecord } from '../storage.js';
 import type { BreadcrumbMode } from './breadcrumb.js';
 
 const MODES: readonly BreadcrumbMode[] = ['full', 'file', 'off'];
@@ -8,7 +8,7 @@ export interface TopbarPrefs {
 }
 
 export const TOPBAR_PREFS = defineRecord<TopbarPrefs>({
-  key: BSH_KEYS.preference.topbar,
+  key: APP_KEYS.preference.topbar,
   initial: { breadcrumb: 'full' },
   sanitize: (raw) => {
     const value = (raw as Partial<TopbarPrefs> | null)?.breadcrumb;

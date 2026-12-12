@@ -1,10 +1,10 @@
-.bsh-table-block {
+.app-table-block {
   border: 0.5px solid var(--color-hairline);
   border-radius: var(--radius-badge);
   background: var(--color-graphite);
 }
 
-.bsh-table-block__header {
+.app-table-block__header {
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -12,11 +12,11 @@
   border-bottom: 0.5px solid var(--color-hairline);
 }
 
-.bsh-table-block[data-collapsed="true"] .bsh-table-block__header {
+.app-table-block[data-collapsed="true"] .app-table-block__header {
   border-bottom: 0;
 }
 
-.bsh-table-block__toggle {
+.app-table-block__toggle {
   flex: none;
   width: var(--target-min);
   height: var(--target-min);
@@ -24,23 +24,23 @@
   color: var(--color-fog);
 }
 
-.bsh-table-block__toggle:hover {
+.app-table-block__toggle:hover {
   color: var(--color-snow);
 }
 
-.bsh-table-block__chevron {
+.app-table-block__chevron {
   transition: transform 160ms ease;
 }
 
-.bsh-table-block__chevron[data-expanded="true"] {
+.app-table-block__chevron[data-expanded="true"] {
   transform: rotate(-90deg);
 }
 
-.bsh-table-block__chevron[data-expanded="false"] {
+.app-table-block__chevron[data-expanded="false"] {
   transform: rotate(90deg);
 }
 
-.bsh-table-block__title {
+.app-table-block__title {
   flex: 1;
   min-width: 0;
   margin: 0;
@@ -52,27 +52,27 @@
   white-space: nowrap;
 }
 
-.bsh-table-block__rename {
+.app-table-block__rename {
   flex: none;
 }
 
-.bsh-table-block__input {
+.app-table-block__input {
   flex: 1;
   min-width: 0;
 }
 
-.bsh-table-block__body {
+.app-table-block__body {
   max-width: 100%;
   overflow-x: auto;
 }
 
-.bsh-summary .bsh-table-block__body .bsh-table thead th {
+.app-summary .app-table-block__body .app-table thead th {
   position: relative;
   background: var(--color-charcoal);
 }
 
-.bsh-summary .bsh-table.bsh-table--summary tbody th,
-.bsh-summary .bsh-table.bsh-table--pivot tbody th {
+.app-summary .app-table.app-table--summary tbody th,
+.app-summary .app-table.app-table--pivot tbody th {
   position: static;
   z-index: auto;
   background: transparent;
@@ -81,12 +81,12 @@
   white-space: normal;
 }
 
-.bsh-table--summary td.bsh-num,
-.bsh-table--summary th.bsh-num {
+.app-table--summary td.app-num,
+.app-table--summary th.app-num {
   position: relative;
 }
 
-.bsh-count-bar {
+.app-count-bar {
   position: absolute;
   inset-block: 0.1875rem;
   inset-inline-start: 0;
@@ -96,16 +96,16 @@
   pointer-events: none;
 }
 
-.bsh-count-value {
+.app-count-value {
   position: relative;
   z-index: var(--z-raised);
 }
 
-.bsh-measure {
+.app-measure {
   white-space: nowrap;
 }
 
-.bsh-summary .bsh-table.bsh-table--summary .bsh-clamp {
+.app-summary .app-table.app-table--summary .app-clamp {
   display: -webkit-box;
   overflow: hidden;
   overflow-wrap: anywhere;
@@ -116,22 +116,22 @@
   text-overflow: ellipsis;
 }
 
-.bsh-summary .bsh-table.bsh-table--summary thead th.bsh-col-count {
+.app-summary .app-table.app-table--summary thead th.app-col-count {
   position: sticky;
   inset-inline-end: 0;
 }
 
-.bsh-summary .bsh-table.bsh-table--summary td.bsh-col-count {
+.app-summary .app-table.app-table--summary td.app-col-count {
   position: sticky;
   inset-inline-end: 0;
   z-index: var(--z-raised);
   background: var(--color-graphite);
 }
 
-.bsh-summary
-  .bsh-table.bsh-table--summary
+.app-summary
+  .app-table.app-table--summary
   tr[data-active="true"]
-  td.bsh-col-count {
+  td.app-col-count {
   background-color: var(--color-graphite);
   background-image: linear-gradient(
     var(--color-hairline-faint),
@@ -139,15 +139,15 @@
   );
 }
 
-.bsh-table--pivot th.bsh-col-value {
+.app-table--pivot th.app-col-value {
   white-space: normal;
 }
 
-.bsh-pivot__value {
+.app-pivot__value {
   position: relative;
 }
 
-.bsh-pivot__toggle {
+.app-pivot__toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -158,27 +158,27 @@
   vertical-align: middle;
 }
 
-.bsh-pivot__spacer {
+.app-pivot__spacer {
   display: inline-block;
   width: 1.125rem;
   margin-inline-end: var(--space-0-5);
 }
 
-.bsh-pivot__chevron {
+.app-pivot__chevron {
   transition: transform 160ms ease;
 }
 
-.bsh-pivot__chevron[data-expanded="true"] {
+.app-pivot__chevron[data-expanded="true"] {
   transform: rotate(-90deg);
 }
 
-.bsh-pivot__chevron[data-expanded="false"] {
+.app-pivot__chevron[data-expanded="false"] {
   transform: rotate(90deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bsh-table-block__chevron,
-  .bsh-pivot__chevron {
+  .app-table-block__chevron,
+  .app-pivot__chevron {
     transition: none;
   }
 }

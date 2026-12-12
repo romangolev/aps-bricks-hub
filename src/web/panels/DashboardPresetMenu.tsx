@@ -126,13 +126,13 @@ export function DashboardPresetMenu({ view, apply }: DashboardPresetMenuProps) {
     <Menu
       label={t('dashboardPreset.menu')}
       triggerVariant="button"
-      triggerClassName="bsh-presets-trigger"
+      triggerClassName="app-presets-trigger"
       align="start"
       trigger={
         <>
           <Icon name="layers" size={13} />
           <span>{t('dashboardPreset.presets')}</span>
-          <span className="bsh-presets-trigger__value" title={label}>
+          <span className="app-presets-trigger__value" title={label}>
             {label}
           </span>
           <Icon name="chevron" size={11} />

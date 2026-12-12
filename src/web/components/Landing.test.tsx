@@ -76,7 +76,7 @@ describe('Landing', () => {
     ).not.toBeNull();
     expect(
       footer.querySelector(
-        'a[href="https://github.com/romangolev/bim-showcase-hub"]',
+        'a[href="https://github.com/romangolev/aps-bricks-hub"]',
       ),
     ).not.toBeNull();
   });

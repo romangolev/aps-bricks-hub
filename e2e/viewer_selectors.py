@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 CSS_PATH = ROOT.parent / "src" / "web" / "viewer" / "viewerChrome.css"
 ADAPTER_PATH = ROOT.parent / "src" / "web" / "viewer" / "RealViewerAdapter.ts"
-SCOPE = "html .bsh-viewer-surface .adsk-viewing-viewer"
+SCOPE = "html .app-viewer-surface .adsk-viewing-viewer"
 
 UPSTREAM_SELECTORS = [
     ".adsk-toolbar",

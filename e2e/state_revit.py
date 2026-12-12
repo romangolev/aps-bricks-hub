@@ -25,7 +25,7 @@ from glb_revit import (
 )
 
 REPORT = "state-revit-report.json"
-CALL = "mw: (a) => window.__bshViewerState[a.name](...a.args)"
+CALL = "mw: (a) => window.__appViewerState[a.name](...a.args)"
 TOLERANCE = 1e-3
 
 

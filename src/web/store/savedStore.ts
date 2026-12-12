@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { isRecord } from '../../shared/guards.js';
 import { translateNow } from '../i18n/i18n.js';
 import {
-  BSH_KEYS,
+  APP_KEYS,
   defineRecord,
   getStorageAdapter,
   usePersisted,
@@ -13,8 +13,8 @@ import {
   savedKindVersions,
 } from './savedKindRegistry.js';
 
-export const SAVED_KEY = BSH_KEYS.personal.saved;
-export const SAVED_FORMAT = 'bsh-saved';
+export const SAVED_KEY = APP_KEYS.personal.saved;
+export const SAVED_FORMAT = 'app-saved';
 export const SAVED_VERSION = 2;
 export const MAX_IMPORT_BYTES = 1_000_000;
 export const MAX_ITEMS = 500;

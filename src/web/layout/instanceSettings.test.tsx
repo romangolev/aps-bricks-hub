@@ -48,11 +48,11 @@ describe('instance settings', () => {
   });
 
   it('keys per instance and keeps one spec object per key', () => {
-    expect(instanceSettingKey('chart:2')).toBe('bsh.pane.chart.2.v1');
+    expect(instanceSettingKey('chart:2')).toBe('app.pane.chart.2.v1');
     expect(chartSetting('chart:1')).toBe(chartSetting('chart:1'));
     expect(chartSetting('chart:1')).not.toBe(chartSetting('chart:2'));
     expect(summarySetting('modelSummary:1').key).toBe(
-      'bsh.pane.modelSummary.1.v1',
+      'app.pane.modelSummary.1.v1',
     );
   });
 
@@ -81,12 +81,12 @@ describe('instance settings', () => {
   });
 
   it('removes the stored spec when the instance is forgotten', () => {
-    window.localStorage.setItem('bsh.pane.chart.3.v1', '{}');
+    window.localStorage.setItem('app.pane.chart.3.v1', '{}');
     forgetInstanceSetting('chart:3');
-    expect(window.localStorage.getItem('bsh.pane.chart.3.v1')).toBeNull();
-    window.localStorage.setItem('bsh.pane.chart.3.v1', '{}');
+    expect(window.localStorage.getItem('app.pane.chart.3.v1')).toBeNull();
+    window.localStorage.setItem('app.pane.chart.3.v1', '{}');
     forgetInstanceSetting('chart');
-    expect(window.localStorage.getItem('bsh.pane.chart.3.v1')).toBe('{}');
+    expect(window.localStorage.getItem('app.pane.chart.3.v1')).toBe('{}');
   });
 
   it('shows a seeded scope in a mounted hook', async () => {
@@ -105,11 +105,11 @@ describe('instance settings', () => {
     seedInstanceSetting('modelSummary:1', 'urn-a');
     const before = summarySetting('modelSummary:1');
     expect(
-      window.localStorage.getItem('bsh.pane.modelSummary.1.v1'),
+      window.localStorage.getItem('app.pane.modelSummary.1.v1'),
     ).not.toBeNull();
     forgetPersonal();
     expect(
-      window.localStorage.getItem('bsh.pane.modelSummary.1.v1'),
+      window.localStorage.getItem('app.pane.modelSummary.1.v1'),
     ).toBeNull();
     expect(summarySetting('modelSummary:1')).not.toBe(before);
   });
@@ -160,20 +160,20 @@ describe('instance settings', () => {
       }),
     ).toHaveLength(1);
     expect(
-      JSON.parse(window.localStorage.getItem('bsh.pane.chart.2.v1') ?? '{}')
+      JSON.parse(window.localStorage.getItem('app.pane.chart.2.v1') ?? '{}')
         .charts[0].property,
     ).toBe('Level');
-    expect(window.localStorage.getItem('bsh.pane.chart.1.v1')).toBeNull();
+    expect(window.localStorage.getItem('app.pane.chart.1.v1')).toBeNull();
     adapter.destroy();
   });
 
   it('keeps a property list per chart instance across a reload', async () => {
     window.localStorage.setItem(
-      'bsh.pane.chart.1.v1',
+      'app.pane.chart.1.v1',
       JSON.stringify({ properties: ['Name'] }),
     );
     window.localStorage.setItem(
-      'bsh.pane.chart.2.v1',
+      'app.pane.chart.2.v1',
       JSON.stringify({ properties: ['Level'] }),
     );
     const adapter = new MockViewerAdapter(document.createElement('div'));
@@ -212,7 +212,7 @@ describe('instance settings', () => {
       }),
     ).toHaveLength(1);
     expect(
-      JSON.parse(window.localStorage.getItem('bsh.pane.chart.1.v1') ?? '{}')
+      JSON.parse(window.localStorage.getItem('app.pane.chart.1.v1') ?? '{}')
         .properties,
     ).toEqual(['Name']);
     adapter.destroy();
@@ -278,8 +278,8 @@ describe('instance settings', () => {
   it('lists chart instances from the stored specs in numeric order', () => {
     chartSetting('chart:10').write({ ...DEFAULT_DASHBOARD_VIEW });
     chartSetting('chart:2').write({ ...DEFAULT_DASHBOARD_VIEW });
-    window.localStorage.setItem('bsh.pane.chart.x.y.v1', '{}');
-    window.localStorage.setItem('bsh.pane.properties.4.v1', '{}');
+    window.localStorage.setItem('app.pane.chart.x.y.v1', '{}');
+    window.localStorage.setItem('app.pane.properties.4.v1', '{}');
     expect(chartInstanceIds()).toEqual(['chart:2', 'chart:10', 'chart:x.y']);
   });
 });

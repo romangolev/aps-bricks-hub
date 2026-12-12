@@ -247,7 +247,7 @@ describe('saved chart specs', () => {
 
   it('keeps the spec when a saved preset is applied', () => {
     window.localStorage.setItem(
-      'bsh.saved.v1',
+      'app.saved.v1',
       JSON.stringify({
         version: 1,
         items: [

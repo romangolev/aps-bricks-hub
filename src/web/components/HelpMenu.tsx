@@ -1,10 +1,8 @@
+import { DOCS_URL } from '../../shared/brand.js';
 import { useT } from '../i18n/i18n.js';
 import { useModal } from '../modal/index.js';
 import { Icon } from './icons.js';
 import { Menu, type MenuEntry } from './Menu.js';
-
-export const DOCS_URL =
-  'https://github.com/romangolev/bim-showcase-hub/tree/main/docs';
 
 export function HelpMenu({ extra = () => [] }: { extra?: () => MenuEntry[] }) {
   const modal = useModal();

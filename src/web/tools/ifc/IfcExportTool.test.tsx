@@ -78,7 +78,7 @@ describe('IfcExportTool', () => {
     const keyed = tool.contribute(context({ id: (base) => `${base}-k` }));
     expect(keyed.paint).toBeUndefined();
     expect(keyed.exports).toMatchObject([
-      { id: 'export-ifc-k', icon: 'bsh-ico-ifc' },
+      { id: 'export-ifc-k', icon: 'app-ico-ifc' },
     ]);
   });
 
@@ -200,9 +200,9 @@ describe('export menu', () => {
     });
     const menu = tool.contribute(ctx).exports?.[0]?.menu ?? [];
     expect(menu.map((item) => item.icon)).toEqual([
-      'bsh-ico-ifc',
-      'bsh-ico-ifc-batch',
-      'bsh-ico-ifc-settings',
+      'app-ico-ifc',
+      'app-ico-ifc-batch',
+      'app-ico-ifc-settings',
     ]);
     menu[1]?.run();
     menu[2]?.run();
@@ -228,12 +228,12 @@ describe('export menu', () => {
         (item) => item.icon,
       );
     expect(menuOf({ focusDocuments: vi.fn() })).toEqual([
-      'bsh-ico-ifc',
-      'bsh-ico-ifc-batch',
+      'app-ico-ifc',
+      'app-ico-ifc-batch',
     ]);
     expect(menuOf({ openModal: vi.fn() })).toEqual([
-      'bsh-ico-ifc',
-      'bsh-ico-ifc-settings',
+      'app-ico-ifc',
+      'app-ico-ifc-settings',
     ]);
   });
 

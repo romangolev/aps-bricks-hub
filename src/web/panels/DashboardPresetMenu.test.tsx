@@ -7,7 +7,7 @@ import { DashboardSettingsBody } from './DashboardSettings.js';
 
 function viewStored() {
   return JSON.parse(
-    window.localStorage.getItem('bsh.dashboard.view.v1') ?? '{}',
+    window.localStorage.getItem('app.dashboard.view.v1') ?? '{}',
   );
 }
 
@@ -34,7 +34,7 @@ async function saveAs(name: string) {
 
 function seed(name: string, data: unknown) {
   window.localStorage.setItem(
-    'bsh.saved.v1',
+    'app.saved.v1',
     JSON.stringify({
       version: 1,
       items: [
@@ -66,7 +66,7 @@ describe('dashboard preset menu in settings', () => {
     ).toHaveLength(1);
     expect(screen.queryByLabelText('Preset name')).toBeNull();
     expect(screen.queryByText('My presets')).toBeNull();
-    const value = document.querySelector('.bsh-presets-trigger__value');
+    const value = document.querySelector('.app-presets-trigger__value');
     expect(value?.getAttribute('title')).toBe(value?.textContent);
   });
 
@@ -129,7 +129,7 @@ describe('dashboard preset menu in settings', () => {
 
   it('saves and updates a preset without the pane-local controls state', async () => {
     window.localStorage.setItem(
-      'bsh.dashboard.view.v1',
+      'app.dashboard.view.v1',
       JSON.stringify({ controls: false }),
     );
     render(<DashboardSettingsBody />);

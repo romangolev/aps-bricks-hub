@@ -68,7 +68,7 @@ function renderPath(path = '/') {
 }
 
 function handle(): Handle {
-  const value = (window as unknown as { __bshLayout?: Handle }).__bshLayout;
+  const value = (window as unknown as { __appLayout?: Handle }).__appLayout;
   if (!value) throw new Error('layout handle missing');
   return value;
 }
@@ -95,7 +95,7 @@ function modelBody(urn: string): HTMLElement | null {
 }
 
 function sceneOf(urn: string): Element | null {
-  return modelBody(urn)?.querySelector('.bsh-mock') ?? null;
+  return modelBody(urn)?.querySelector('.app-mock') ?? null;
 }
 
 function pathOf(appRouter: Router): string {
@@ -288,12 +288,12 @@ describe('several models', () => {
       name: 'Model summary',
     });
     expect(await within(summary).findByText('Name of aaa')).toBeInTheDocument();
-    expect(summary.querySelector('.bsh-summary__model')).toHaveTextContent(
+    expect(summary.querySelector('.app-summary__model')).toHaveTextContent(
       'A.rvt · v1',
     );
     await open(appRouter, 'bbb', 'B.rvt');
     expect(await within(summary).findByText('Name of bbb')).toBeInTheDocument();
-    expect(summary.querySelector('.bsh-summary__model')).toHaveTextContent(
+    expect(summary.querySelector('.app-summary__model')).toHaveTextContent(
       'B.rvt · v1',
     );
     expect(
@@ -362,16 +362,16 @@ describe('several models', () => {
       active: 'aaa',
     });
     sessionStorage.setItem(OPEN_MODELS_KEY, tabs);
-    storage.setItem('bsh.models.owner', 'id:u1');
+    storage.setItem('app.models.owner', 'id:u1');
     const first = renderPath('/');
     await dockReady();
     await screen.findByRole('tab', { name: 'A.rvt' });
     first.unmount();
-    storage.setItem('bsh.models.owner', 'id:u2');
+    storage.setItem('app.models.owner', 'id:u2');
     renderPath('/');
     await dockReady();
     await waitFor(() => expect(handle().models().models).toEqual([]));
-    expect(storage.getItem('bsh.models.owner')).toBe('id:u1');
+    expect(storage.getItem('app.models.owner')).toBe('id:u1');
   });
 
   it('lets the user go home or to a missing page while models stay open', async () => {
@@ -512,7 +512,7 @@ describe('hosts under StrictMode', () => {
     expect(hosts).toHaveLength(1);
     expect(hosts[0]).not.toBe(firstHost);
     expect(hosts[0]?.parentElement?.classList.contains('pane-slot')).toBe(true);
-    expect(hosts[0]?.querySelectorAll('.bsh-mock')).toHaveLength(1);
+    expect(hosts[0]?.querySelectorAll('.app-mock')).toHaveLength(1);
   });
 });
 
@@ -667,7 +667,7 @@ describe('user pane families', () => {
     expect([first, second]).toEqual(['chart:1', 'chart:2']);
     await waitFor(() => expect(chartTabs()).toHaveLength(2));
     expect(handle().openPanes()).toContain('chart');
-    expect(storage.getItem('bsh.layout.instances.v1')).toContain('chart:2');
+    expect(storage.getItem('app.layout.instances.v1')).toContain('chart:2');
 
     unmount();
     renderPath('/model/aaa?file=A.rvt&v=v1');
@@ -676,16 +676,16 @@ describe('user pane families', () => {
 
     act(() => handle().togglePane('chart:1'));
     await waitFor(() => expect(chartTabs()).toHaveLength(1));
-    expect(storage.getItem('bsh.layout.instances.v1')).not.toContain('chart:1');
+    expect(storage.getItem('app.layout.instances.v1')).not.toContain('chart:1');
     act(() => handle().closeModel('aaa'));
     await waitFor(() => expect(handle().models().models).toHaveLength(0));
     await waitFor(() => expect(chartTabs()).toHaveLength(1));
-    expect(storage.getItem('bsh.layout.instances.v1')).toContain('chart:2');
+    expect(storage.getItem('app.layout.instances.v1')).toContain('chart:2');
   });
 
   it('restores user instances when no model is open at load', async () => {
     storage.setItem(
-      'bsh.layout.instances.v1',
+      'app.layout.instances.v1',
       JSON.stringify({
         chart: [{ id: 'chart:1', title: 'Chart 1' }],
         modelSummary: [{ id: 'modelSummary:1', title: 'Model summary 1' }],
@@ -698,13 +698,13 @@ describe('user pane families', () => {
       screen.getByRole('tab', { name: 'Model summary 1' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Viewer' })).toBeNull();
-    expect(storage.getItem('bsh.layout.instances.v1')).toContain('chart:1');
+    expect(storage.getItem('app.layout.instances.v1')).toContain('chart:1');
   });
 
   it('stacks user instances after the built-in sections on a model route', async () => {
     media.setWidth(800);
     storage.setItem(
-      'bsh.layout.instances.v1',
+      'app.layout.instances.v1',
       JSON.stringify({ chart: [{ id: 'chart:1', title: 'Chart 1' }] }),
     );
     renderPath('/model/aaa?file=A.rvt&v=v1');
@@ -719,7 +719,7 @@ describe('user pane families', () => {
   it('keeps user instances out of the stacked home screen', async () => {
     media.setWidth(800);
     storage.setItem(
-      'bsh.layout.instances.v1',
+      'app.layout.instances.v1',
       JSON.stringify({ chart: [{ id: 'chart:1', title: 'Chart 1' }] }),
     );
     renderPath('/');
@@ -738,14 +738,14 @@ describe('user pane families', () => {
     expect(id).toBe('modelSummary:1');
     await screen.findByRole('tab', { name: 'Model summary 1' });
     expect(
-      JSON.parse(storage.getItem('bsh.pane.modelSummary.1.v1') ?? '{}'),
+      JSON.parse(storage.getItem('app.pane.modelSummary.1.v1') ?? '{}'),
     ).toMatchObject({ scope: 'aaa' });
     act(() => handle().togglePane('modelSummary:1'));
     await waitFor(() =>
       expect(screen.queryByRole('tab', { name: 'Model summary 1' })).toBeNull(),
     );
-    expect(storage.getItem('bsh.pane.modelSummary.1.v1')).toBeNull();
-    expect(storage.getItem('bsh.layout.instances.v1') ?? '').not.toContain(
+    expect(storage.getItem('app.pane.modelSummary.1.v1')).toBeNull();
+    expect(storage.getItem('app.layout.instances.v1') ?? '').not.toContain(
       'modelSummary:1',
     );
   });

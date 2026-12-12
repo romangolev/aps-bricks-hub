@@ -5,7 +5,7 @@ export function activityFile(
   now: Date = new Date(),
 ): { name: string; text: string } {
   const payload = {
-    kind: 'bsh.activity',
+    kind: 'app.activity',
     version: 1,
     exportedAt: now.toISOString(),
     entries: entries.map((entry) => ({
@@ -16,7 +16,7 @@ export function activityFile(
     })),
   };
   return {
-    name: `bsh-activity-${now.toISOString().slice(0, 10)}.json`,
+    name: `app-activity-${now.toISOString().slice(0, 10)}.json`,
     text: JSON.stringify(payload, null, 2),
   };
 }

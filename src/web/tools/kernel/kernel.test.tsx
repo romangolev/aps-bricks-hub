@@ -143,7 +143,7 @@ describe('ToolRegistry', () => {
       b: { enabled: false, label: '' },
     };
     const group = registry.buildGroup(context('k'), snapshot);
-    expect(group?.id).toBe('bim-showcase-hub-tools-k');
+    expect(group?.id).toBe('app-tools-k');
     expect(group?.exports.map((entry) => entry.id)).toEqual([
       'export-a-k',
       'export-c-k',
@@ -384,7 +384,7 @@ describe('useViewerTools', () => {
     );
     expect(registerToolGroup).toHaveBeenCalledTimes(1);
     expect(registerToolGroup.mock.calls[0]?.[0]).toMatchObject({
-      id: 'bim-showcase-hub-tools-k',
+      id: 'app-tools-k',
     });
     unmount();
     expect(dispose).toHaveBeenCalledTimes(1);

@@ -1137,8 +1137,7 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'workspace.preset.coordination.description':
     'Viewer, Modellliste und Zusammenfassung; Dokumente und Diagramme ausgeblendet.',
   'workspace.error.invalidJson': 'Das ist kein gültiges JSON.',
-  'workspace.error.notWorkspace':
-    'Das ist kein BIM Showcase Hub-Arbeitsbereich.',
+  'workspace.error.notWorkspace': 'Das ist keine Arbeitsbereichsdatei.',
   'workspace.error.version':
     'Dieser Arbeitsbereich hat Version {found}; die App liest Version {expected}.',
   'workspace.error.noLayout': 'Dieser Arbeitsbereich hat kein gültiges Layout.',

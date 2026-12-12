@@ -5,13 +5,13 @@ import {
   resetPaint,
 } from '../../extensions/paintBrushes.js';
 import { translateNow } from '../../i18n/i18n.js';
-import { BSH_PREFIXES, defineRecordFamily } from '../../storage.js';
+import { APP_PREFIXES, defineRecordFamily } from '../../storage.js';
 import type { ModelDbId, ModelInfo } from '../../viewer/modelSet.js';
 import type { Rgba, ViewerAdapter } from '../../viewer/ViewerAdapter.js';
 import { modelKey } from '../kernel/modelKey.js';
 
 export const PAINT_RECORD_FORMAT = 1;
-export const PAINT_KEY_PREFIX = BSH_PREFIXES.paint;
+export const PAINT_KEY_PREFIX = APP_PREFIXES.paint;
 export const DEFAULT_HISTORY_DEPTH = 20;
 export const MIN_HISTORY_DEPTH = 1;
 export const MAX_HISTORY_DEPTH = 50;

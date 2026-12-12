@@ -46,7 +46,7 @@ export class ExcelExportTool extends ViewerTool<ExcelToolSettings> {
           this.id,
           {
             id: 'export-xlsx',
-            icon: 'bsh-ico-export',
+            icon: 'app-ico-export',
             tooltip: this.exportTitle,
             label: translateNow('tools.excel.task'),
             cancellable: true,

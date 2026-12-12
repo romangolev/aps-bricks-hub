@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../../shared/brand.js';
 import type { Command } from '../../commands/types.js';
 import type { ModalDefinition } from '../../modal/types.js';
 import type {
@@ -10,8 +11,8 @@ import type { ToolContext, ToolSettings, ViewerTool } from './ViewerTool.js';
 export type AnyViewerTool = ViewerTool<ToolSettings>;
 export type ToolSnapshot = Readonly<Record<string, ToolSettings>>;
 
-export const TOOL_GROUP_ID = 'bim-showcase-hub-tools';
-export const TOOL_GROUP_TITLE = 'BIM Showcase Hub tools';
+export const TOOL_GROUP_ID = 'app-tools';
+export const TOOL_GROUP_TITLE = `${PRODUCT_NAME} tools`;
 
 export class ToolRegistry {
   private readonly tools: AnyViewerTool[] = [];

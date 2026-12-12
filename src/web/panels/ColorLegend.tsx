@@ -27,35 +27,35 @@ export function ColorLegend({
   const t = useT();
   const hidden = useHiddenGroups(adapter);
   return (
-    <div className="bsh-color-legend">
+    <div className="app-color-legend">
       {coloring.note ? (
-        <p className="bsh-summary__notice">{coloring.note}</p>
+        <p className="app-summary__notice">{coloring.note}</p>
       ) : null}
       <ul
-        className="bsh-color-legend__list"
+        className="app-color-legend__list"
         aria-label={t('colors.legendFor', { name: coloring.title })}
       >
         {coloring.legend.map((entry, index) => (
-          <li key={entry.key} className="bsh-color-legend__row">
+          <li key={entry.key} className="app-color-legend__row">
             {onOverride ? (
               <input
                 type="color"
-                className="bsh-color-legend__swatch"
+                className="app-color-legend__swatch"
                 aria-label={t('colors.colorFor', { name: entry.label })}
                 value={hexColor(entry.color)}
                 onChange={(event) => onOverride(entry.key, event.target.value)}
               />
             ) : (
               <span
-                className="bsh-legend__swatch"
+                className="app-legend__swatch"
                 style={{ background: entry.color }}
                 aria-hidden="true"
               />
             )}
-            <span className="bsh-color-legend__label" title={entry.label}>
+            <span className="app-color-legend__label" title={entry.label}>
               {entry.label}
             </span>
-            <span className="bsh-color-legend__count">
+            <span className="app-color-legend__count">
               {formatCount(entry.count)}
             </span>
             <Checkbox
@@ -78,7 +78,7 @@ export function ColorLegend({
           </li>
         ))}
       </ul>
-      <div className="bsh-color-legend__actions">
+      <div className="app-color-legend__actions">
         <Button onClick={() => clearColoring(adapter)}>
           {t('colors.clear')}
         </Button>

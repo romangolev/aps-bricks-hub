@@ -21,15 +21,15 @@ LOAD_TIMEOUT_MS = 300000
 LEGEND = re.compile("^Legend for ")
 
 MONITOR = """mw:(() => {
-  window.__bshGaps = [];
+  window.__appGaps = [];
   let last = performance.now();
-  const tick = (now) => { window.__bshGaps.push(now - last); last = now; requestAnimationFrame(tick); };
+  const tick = (now) => { window.__appGaps.push(now - last); last = now; requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
   return true;
 })()"""
 
 CLONE = """mw:(() => {
-  const rows = window.__bshMeasureRows?.() ?? [];
+  const rows = window.__appMeasureRows?.() ?? [];
   const start = performance.now();
   structuredClone(rows);
   return { rows: rows.length, ms: Number((performance.now() - start).toFixed(2)) };
@@ -38,7 +38,7 @@ CLONE = """mw:(() => {
 
 def worst_gap(page):
     return page.evaluate(
-        "mw:(() => { const g = window.__bshGaps.splice(0); return g.length ? Math.max(...g) : 0; })()"
+        "mw:(() => { const g = window.__appGaps.splice(0); return g.length ? Math.max(...g) : 0; })()"
     )
 
 
@@ -95,7 +95,7 @@ def refresh_dashboard(page):
     pane = page.locator(".pane-dashboard").first
     show_controls(pane, "Dashboard controls")
     pane.get_by_role("button", name="Refresh").first.click()
-    page.locator(".bsh-chart canvas").first.wait_for(
+    page.locator(".app-chart canvas").first.wait_for(
         state="visible", timeout=STEP_TIMEOUT_MS
     )
 

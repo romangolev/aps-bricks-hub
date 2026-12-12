@@ -1,5 +1,5 @@
 import { flag, isRecord } from '../../shared/guards.js';
-import { BSH_KEYS, defineRecord, getStorageAdapter } from '../storage.js';
+import { APP_KEYS, defineRecord, getStorageAdapter } from '../storage.js';
 import { THEME_PREFERENCES, type ThemePreference } from '../theme/theme.js';
 
 export const SETTINGS_VERSION = 4;
@@ -40,7 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
   units: 'metric',
 };
 
-export const SETTINGS_STORAGE_KEY = BSH_KEYS.preference.settings;
+export const SETTINGS_STORAGE_KEY = APP_KEYS.preference.settings;
 
 export const APP_SETTINGS_BLOB = defineRecord<unknown>({
   key: SETTINGS_STORAGE_KEY,

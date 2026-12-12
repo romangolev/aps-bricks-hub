@@ -2,8 +2,8 @@ import type { MessageId } from '../i18n/en.js';
 import { formatCount, formatFixed } from '../i18n/format.js';
 import { translateNow } from '../i18n/i18n.js';
 import {
-  BSH_KEYS,
-  BSH_PREFIXES,
+  APP_KEYS,
+  APP_PREFIXES,
   FORGET_EVENT,
   forgetPersonal,
   getStorageAdapter,
@@ -49,102 +49,102 @@ const RULES: readonly FamilyRule[] = [
     label: 'storage.layout',
     kind: 'personal',
     matches: (key) =>
-      key === BSH_KEYS.personal.layout ||
-      key === BSH_KEYS.personal.layoutInstances ||
-      key.startsWith(BSH_PREFIXES.pane),
+      key === APP_KEYS.personal.layout ||
+      key === APP_KEYS.personal.layoutInstances ||
+      key.startsWith(APP_PREFIXES.pane),
   },
   {
     id: 'workspaces',
     label: 'storage.workspaces',
     kind: 'personal',
-    matches: (key) => key === BSH_KEYS.personal.workspaces,
+    matches: (key) => key === APP_KEYS.personal.workspaces,
   },
   {
     id: 'models',
     label: 'storage.models',
     kind: 'personal',
     matches: (key) =>
-      key.startsWith(BSH_PREFIXES.models) || key === BSH_KEYS.personal.pinned,
+      key.startsWith(APP_PREFIXES.models) || key === APP_KEYS.personal.pinned,
   },
   {
     id: 'views',
     label: 'storage.paneViews',
     kind: 'personal',
     matches: (key) =>
-      key.startsWith(BSH_PREFIXES.summary) ||
-      key.startsWith(BSH_PREFIXES.dashboard),
+      key.startsWith(APP_PREFIXES.summary) ||
+      key.startsWith(APP_PREFIXES.dashboard),
   },
   {
     id: 'saved',
     label: 'storage.saved',
     kind: 'personal',
-    matches: (key) => key === BSH_KEYS.personal.saved,
+    matches: (key) => key === APP_KEYS.personal.saved,
   },
   {
     id: 'paint',
     label: 'storage.paint',
     kind: 'personal',
-    matches: (key) => key.startsWith(BSH_PREFIXES.paint),
+    matches: (key) => key.startsWith(APP_PREFIXES.paint),
   },
   {
     id: 'commands',
     label: 'storage.recentCommands',
     kind: 'personal',
-    matches: (key) => key === BSH_KEYS.personal.recentCommands,
+    matches: (key) => key === APP_KEYS.personal.recentCommands,
   },
   {
     id: 'hints',
     label: 'storage.hints',
     kind: 'personal',
-    matches: (key) => key.startsWith(BSH_PREFIXES.hint),
+    matches: (key) => key.startsWith(APP_PREFIXES.hint),
   },
   {
     id: 'settings',
     label: 'storage.appSettings',
     kind: 'preference',
-    matches: (key) => key === BSH_KEYS.preference.settings,
+    matches: (key) => key === APP_KEYS.preference.settings,
   },
   {
     id: 'layout-lock',
     label: 'storage.layoutLock',
     kind: 'preference',
-    matches: (key) => key === BSH_KEYS.preference.layoutLocked,
+    matches: (key) => key === APP_KEYS.preference.layoutLocked,
   },
   {
     id: 'tree',
     label: 'storage.documentsView',
     kind: 'preference',
-    matches: (key) => key === BSH_KEYS.preference.treeView,
+    matches: (key) => key === APP_KEYS.preference.treeView,
   },
   {
     id: 'topbar',
     label: 'storage.topBar',
     kind: 'preference',
-    matches: (key) => key === BSH_KEYS.preference.topbar,
+    matches: (key) => key === APP_KEYS.preference.topbar,
   },
   {
     id: 'snapshot',
     label: 'storage.snapshot',
     kind: 'preference',
-    matches: (key) => key === BSH_KEYS.preference.snapshot,
+    matches: (key) => key === APP_KEYS.preference.snapshot,
   },
   {
     id: 'notifications',
     label: 'storage.notifications',
     kind: 'preference',
-    matches: (key) => key === BSH_KEYS.preference.notifications,
+    matches: (key) => key === APP_KEYS.preference.notifications,
   },
   {
     id: 'command-pins',
     label: 'storage.pinnedCommands',
     kind: 'preference',
-    matches: (key) => key === BSH_KEYS.preference.commandPins,
+    matches: (key) => key === APP_KEYS.preference.commandPins,
   },
   {
     id: 'tools',
     label: 'storage.toolSettings',
     kind: 'preference',
-    matches: (key) => key.startsWith(BSH_PREFIXES.tool),
+    matches: (key) => key.startsWith(APP_PREFIXES.tool),
   },
 ];
 
@@ -187,7 +187,7 @@ export function storageReport(): StorageReport {
   const total: StorageTotals = { keys: 0, bytes: 0 };
   for (const area of AREAS) {
     for (const key of adapter.keys(area)) {
-      if (!key.startsWith('bsh')) continue;
+      if (!key.startsWith('app')) continue;
       const value = adapter.get(area, key) ?? '';
       const bytes = bytesOf(key, value);
       const kind = kindOf(key);

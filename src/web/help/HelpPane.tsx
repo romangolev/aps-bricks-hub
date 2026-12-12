@@ -1,4 +1,4 @@
-import { DOCS_URL } from '../components/HelpMenu.js';
+import { DOCS_URL } from '../../shared/brand.js';
 import { useT } from '../i18n/i18n.js';
 import { resetHints } from '../onboarding/hints.js';
 import { notify } from '../tasks/notifications.js';
