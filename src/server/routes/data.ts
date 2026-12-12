@@ -1,43 +1,14 @@
-import { type Request, type RequestHandler, Router } from 'express';
-import { getAccessToken, type SessionCodec } from '../auth/sessionTokens.js';
-import type { ApsAuth } from '../auth/types.js';
-import type { ServerConfig } from '../config.js';
+import { type RequestHandler, Router } from 'express';
 import type { ThumbnailSize } from '../data/thumbnails.js';
 import type { DataService } from '../data/types.js';
 import { HttpError } from '../errors.js';
 import { decodeId, decodeUrn } from '../ids.js';
-import { clearOnRejection, isDemoSession, sessionOf } from './session.js';
+import type { AccessFor } from './access.js';
 
-const MOCK_TOKEN = 'mock-token';
 const THUMBNAIL_SIZES = new Set([100, 200, 400]);
 
-export function dataRouter(
-  config: ServerConfig,
-  auth: ApsAuth,
-  data: DataService,
-  codec: SessionCodec,
-  demo: DataService | null = null,
-): Router {
+export function dataRouter(access: AccessFor): Router {
   const router = Router();
-
-  async function sourceFor(
-    req: Request,
-  ): Promise<{ service: DataService; token: string }> {
-    if (demo && isDemoSession(req)) {
-      return { service: demo, token: '' };
-    }
-    if (config.mock) {
-      return { service: data, token: MOCK_TOKEN };
-    }
-    const { accessToken } = await getAccessToken(
-      sessionOf(req),
-      auth,
-      codec,
-      Date.now(),
-      clearOnRejection(req),
-    );
-    return { service: data, token: accessToken };
-  }
 
   function route<T>(
     path: string,
@@ -53,7 +24,7 @@ export function dataRouter(
       for (const name of paramNames) {
         params[name] = decodeId(String(req.params[name]));
       }
-      const { service, token } = await sourceFor(req);
+      const { service, token } = await access(req).data();
       res.json(await load(service, token, params));
     };
     router.get(path, handler);
@@ -107,7 +78,7 @@ export function dataRouter(
     if (!THUMBNAIL_SIZES.has(size)) {
       throw new HttpError(400, 'Invalid size');
     }
-    const { service, token } = await sourceFor(req);
+    const { service, token } = await access(req).data();
     const closed = new AbortController();
     res.on('close', () => {
       if (!res.writableFinished) closed.abort();

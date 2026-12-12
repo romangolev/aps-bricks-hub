@@ -10,10 +10,6 @@ export function sessionOf(req: Request): SessionStore {
   return session as SessionStore;
 }
 
-export function isDemoSession(req: Request): boolean {
-  return (req.session as SessionStore | null | undefined)?.demo === true;
-}
-
 export function clearOnRejection(req: Request): { clearOnRejection: boolean } {
   return { clearOnRejection: req.get('X-Auth-Retry') === '1' };
 }

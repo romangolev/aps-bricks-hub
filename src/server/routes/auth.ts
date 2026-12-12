@@ -1,27 +1,19 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
-import type { SessionUser, ViewerToken } from '../../shared/types.js';
 import {
   clearAuth,
-  getAccessToken,
   MAX_COOKIE_BYTES,
   readUser,
   type SessionCodec,
   sessionCookieBytes,
-  sessionExpiresAt,
   storeTokens,
   storeUser,
 } from '../auth/sessionTokens.js';
 import type { ApsAuth } from '../auth/types.js';
 import type { ServerConfig } from '../config.js';
-import type { Demo } from '../data/demoDataService.js';
 import { HttpError } from '../errors.js';
-import {
-  MOCK_APP_CLIENT_ID,
-  MOCK_USER,
-  MOCK_VIEWER_TOKEN,
-} from '../mock/index.js';
-import { clearOnRejection, isDemoSession, sessionOf } from './session.js';
+import type { AccessFor } from './access.js';
+import { sessionOf } from './session.js';
 
 function statesMatch(expected: unknown, received: unknown): boolean {
   if (typeof expected !== 'string' || typeof received !== 'string') {
@@ -40,7 +32,8 @@ export function authRouter(
   config: ServerConfig,
   auth: ApsAuth,
   codec: SessionCodec,
-  demo: Demo | null = null,
+  access: AccessFor,
+  demoAvailable: boolean,
 ): Router {
   const router = Router();
   const home = `${config.clientOrigin}/`;
@@ -59,34 +52,7 @@ export function authRouter(
   });
 
   router.get('/session', (req, res) => {
-    if (config.mock) {
-      res.json({
-        ...MOCK_USER,
-        appClientId: MOCK_APP_CLIENT_ID,
-      } satisfies SessionUser);
-      return;
-    }
-    const session = sessionOf(req);
-    if (demo && isDemoSession(req)) {
-      res.json({
-        name: '',
-        picture: null,
-        demo: true,
-        appClientId: config.aps.clientId,
-      } satisfies SessionUser);
-      return;
-    }
-    const user = readUser(session);
-    const expiresAt = sessionExpiresAt(session, codec);
-    if (!user || expiresAt === null) {
-      throw new HttpError(401, 'Not signed in');
-    }
-    res.json({
-      ...user,
-      appClientId: config.aps.clientId,
-      expiresAt,
-      expiresInMs: Math.max(0, expiresAt - Date.now()),
-    } satisfies SessionUser);
+    res.json(access(req).user());
   });
 
   router.get('/auth/url', (req, res) => {
@@ -100,7 +66,7 @@ export function authRouter(
   });
 
   router.post('/auth/demo', (req, res) => {
-    if (!demo) {
+    if (!demoAvailable) {
       throw new HttpError(404, 'Not found');
     }
     const session = sessionOf(req);
@@ -169,30 +135,7 @@ export function authRouter(
   });
 
   router.get('/viewer/token', async (req, res) => {
-    if (config.mock) {
-      res.json(MOCK_VIEWER_TOKEN satisfies ViewerToken);
-      return;
-    }
-    if (demo && isDemoSession(req)) {
-      const token = await demo.viewerToken();
-      res.json({
-        access_token: token.accessToken,
-        expires_in: token.expiresIn,
-      } satisfies ViewerToken);
-      return;
-    }
-    const token = await getAccessToken(
-      sessionOf(req),
-      auth,
-      codec,
-      Date.now(),
-      clearOnRejection(req),
-    );
-    const body: ViewerToken = {
-      access_token: token.accessToken,
-      expires_in: token.expiresIn,
-    };
-    res.json(body);
+    res.json(await access(req).viewerToken());
   });
 
   return router;

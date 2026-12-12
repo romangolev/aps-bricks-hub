@@ -1,16 +1,14 @@
-import { isDemoObject } from '../../shared/demo.js';
 import type { TreeNode } from '../../shared/types.js';
 import { viewableFor } from '../../shared/viewState.js';
 import type { AppToken, AppTokenSource } from '../auth/appToken.js';
 import { HttpError } from '../errors.js';
-import { decodeUrn, encodeId } from '../ids.js';
+import { encodeId } from '../ids.js';
 import {
   createDemoBucket,
   type DemoBucket,
   type DemoObject,
 } from './demoBucket.js';
 import { markLatest } from './mapping.js';
-import { createThumbnailFetcher } from './thumbnails.js';
 import type { DataService } from './types.js';
 
 export const DEMO_HUB_ID = 'demo-hub';
@@ -35,8 +33,6 @@ function notFound(what: string): HttpError {
 }
 
 export function createDemoDataService(bucket: DemoBucket): DataService {
-  const thumbnails = createThumbnailFetcher();
-
   async function objectByKey(key: string): Promise<DemoObject> {
     const object = (await bucket.objects()).find((o) => o.key === key);
     if (!object) throw notFound('Item');
@@ -139,9 +135,8 @@ export function createDemoDataService(bucket: DemoBucket): DataService {
       return { viewState, viewable: viewableFor(viewState) };
     },
 
-    async versionThumbnail(_token, urn, size, signal) {
-      if (!isDemoObject(decodeUrn(urn))) throw notFound('Thumbnail');
-      return thumbnails.fetch(await bucket.readToken(), urn, size, signal);
+    versionThumbnail(_token, urn, size, signal) {
+      return bucket.thumbnail(urn, size, signal);
     },
   };
 }

@@ -17,7 +17,7 @@ function demoObject(key: string): DemoObject {
 function setup(keys: string[] = []) {
   const bucket: DemoBucket = {
     objects: vi.fn().mockResolvedValue(keys.map(demoObject)),
-    readToken: vi.fn().mockResolvedValue('app'),
+    thumbnail: vi.fn().mockResolvedValue(null),
     viewerToken: vi.fn(),
     viewState: vi.fn().mockResolvedValue('ready'),
   };
@@ -78,14 +78,10 @@ describe('createDemoDataService', () => {
     ).rejects.toMatchObject({ status: 404 });
   });
 
-  it('refuses thumbnails outside the demo bucket', async () => {
+  it('asks the bucket for thumbnails', async () => {
     const { service, bucket } = setup();
-    const other = encodeId('urn:adsk.objects:os.object:other-bucket/x.rvt');
-    await expect(
-      service.versionThumbnail('', other, 200),
-    ).rejects.toMatchObject({
-      status: 404,
-    });
-    expect(bucket.readToken).not.toHaveBeenCalled();
+    const urn = demoObject('A.rvt').urn;
+    await service.versionThumbnail('', urn, 200);
+    expect(bucket.thumbnail).toHaveBeenCalledWith(urn, 200, undefined);
   });
 });

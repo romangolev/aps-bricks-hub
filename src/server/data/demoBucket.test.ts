@@ -109,4 +109,13 @@ describe('createDemoBucket', () => {
     const { bucket } = setup({ 'A.rvt': 'failed' });
     await expect(bucket.viewerToken()).rejects.toMatchObject({ status: 503 });
   });
+
+  it('refuses thumbnails outside the demo bucket without a token', async () => {
+    const { bucket, tokens } = setup({});
+    const other = encodeId('urn:adsk.objects:os.object:other-bucket/x.rvt');
+    await expect(bucket.thumbnail(other, 200)).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(tokens.get).not.toHaveBeenCalled();
+  });
 });

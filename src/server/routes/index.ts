@@ -5,6 +5,7 @@ import type { ServerConfig } from '../config.js';
 import type { Demo } from '../data/demoDataService.js';
 import type { DataService } from '../data/types.js';
 import { HttpError } from '../errors.js';
+import { sessionAccess } from './access.js';
 import { authRouter } from './auth.js';
 import { cspRouter } from './csp.js';
 import { dataRouter } from './data.js';
@@ -21,10 +22,15 @@ export function apiRouter(config: ServerConfig, deps: AppDeps): Router {
   const codec = createSessionCodec(config.sessionSecret);
   router.use(healthRouter(config));
   router.use(cspRouter());
-  router.use(authRouter(config, deps.auth, codec, deps.demo ?? null));
-  router.use(
-    dataRouter(config, deps.auth, deps.data, codec, deps.demo?.data ?? null),
+  const access = sessionAccess(
+    config,
+    deps.auth,
+    codec,
+    deps.data,
+    deps.demo ?? null,
   );
+  router.use(authRouter(config, deps.auth, codec, access, Boolean(deps.demo)));
+  router.use(dataRouter(access));
   router.use(() => {
     throw new HttpError(404, 'Not found');
   });

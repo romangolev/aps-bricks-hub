@@ -1,10 +1,15 @@
 import { Scopes } from '@aps_sdk/authentication';
-import { DEMO_BUCKET } from '../../shared/demo.js';
+import { DEMO_BUCKET, isDemoObject } from '../../shared/demo.js';
 import { isRecord } from '../../shared/guards.js';
 import type { ViewState } from '../../shared/viewState.js';
 import type { AppToken, AppTokenSource } from '../auth/appToken.js';
 import { HttpError } from '../errors.js';
-import { encodeId } from '../ids.js';
+import { decodeUrn, encodeId } from '../ids.js';
+import {
+  createThumbnailFetcher,
+  type Thumbnail,
+  type ThumbnailSize,
+} from './thumbnails.js';
 import { createViewStateChecker, type ViewStateChecker } from './viewState.js';
 
 const OSS = 'https://developer.api.autodesk.com/oss/v2/buckets';
@@ -21,7 +26,11 @@ export interface DemoObject {
 
 export interface DemoBucket {
   objects(): Promise<DemoObject[]>;
-  readToken(): Promise<string>;
+  thumbnail(
+    urn: string,
+    size: ThumbnailSize,
+    signal?: AbortSignal,
+  ): Promise<Thumbnail | null>;
   viewerToken(): Promise<AppToken>;
   viewState(urn: string): Promise<ViewState>;
 }
@@ -68,6 +77,7 @@ export function createDemoBucket(
   const fetchImpl = options.fetchImpl ?? (fetch as unknown as Fetch);
   const views = options.views ?? createViewStateChecker();
   const now = options.now ?? Date.now;
+  const thumbnails = createThumbnailFetcher();
   let cached: { at: number; listing: Promise<Listing> } | null = null;
 
   async function readToken(): Promise<string> {
@@ -117,7 +127,6 @@ export function createDemoBucket(
 
   return {
     objects,
-    readToken,
     async viewerToken() {
       const scopes = (await objects()).map(
         (object) => `data:read:${object.objectId}` as Scopes,
@@ -126,6 +135,12 @@ export function createDemoBucket(
         throw new HttpError(503, 'Demo unavailable');
       }
       return tokens.get(scopes);
+    },
+    async thumbnail(urn, size, signal) {
+      if (!isDemoObject(decodeUrn(urn))) {
+        throw new HttpError(404, 'Thumbnail not found');
+      }
+      return thumbnails.fetch(await readToken(), urn, size, signal);
     },
     async viewState(urn) {
       return views.check(await readToken(), urn);
