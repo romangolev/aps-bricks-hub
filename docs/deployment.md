@@ -6,6 +6,7 @@ The app deploys to Vercel as a static client plus one serverless function that r
 
 - Node: `package.json` pins `engines.node` to `24.x`.
 - Build: `vercel.json` runs `npm run build` and serves `dist/web`.
+- Deploys: Vercel deploys every branch except `main` from Git as a preview. Production comes only from the Release workflow after CI passes on `main` (see [development.md](development.md#release-process)), which needs the `VERCEL_TOKEN` repository secret.
 - Function: `api/index.ts` exports the app and serves `/api`.
 - Rewrites: `/api/(.*)` goes to the function, everything else to `/index.html` so client routes load.
 - `createApp` sets `trust proxy` in production so the secure cookie works behind Vercel.

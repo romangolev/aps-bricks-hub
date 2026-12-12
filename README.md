@@ -65,6 +65,7 @@ GLOSSARY.md   Terms used in the code and docs
 - [Extensions](docs/extensions.md): add a tool, pane, command or setting
 - [Design system](docs/design-system.md): tokens, themes, viewer styling
 - [UX roadmap](docs/ux-roadmap.md): planned work
+- [Changelog](https://github.com/romangolev/aps-bricks-hub/releases): one GitHub Release per production deploy
 
 ## License
 
