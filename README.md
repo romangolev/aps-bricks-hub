@@ -1,21 +1,28 @@
 # BIM Showcase Hub
 
-A browser workspace for Autodesk Platform Services (APS) models. Sign in with Autodesk, browse your hubs, open models in the Autodesk Viewer and read their properties as tables and charts.
+A browser workspace for Autodesk Platform Services (APS) models. Sign in with Autodesk, browse your hubs, open one or many models in the Autodesk Viewer, and read their properties as tables, charts and exports.
 
-![Model page](docs/images/model.png)
+![A Revit model with Summary and Dashboard](docs/images/model.png)
 
-The screenshot uses built-in mock data, not a real account.
+## What it does
 
-## Features
+**Find models.** Documents shows your hubs, projects, folders and versions, with Pinned and Recent, thumbnails, a deep search across unopened folders and the state of each version's translation.
 
-- Autodesk sign-in. Tokens stay on the server.
-- Document tree for hubs, projects, folders and versions, with filter, Pinned and Recent.
-- Dockable workspace: move, resize, tab, float and collapse panes. The layout is saved per browser.
-- Several models at once in viewer tabs, or combined into one scene (up to 16).
-- Model summary and dashboard charts from element properties.
-- Viewer tools: paint, and export to Excel, CSV, JSON, GLB or IFC.
-- Command palette (Ctrl or Cmd+K), Task Center, dark and light themes.
-- Mock mode: run everything without Autodesk credentials.
+**Open several at once.** Each model opens in its own viewer tab, or up to 16 open together in one combined scene, aligned by shared coordinates. Saved model sets reopen a group in one click, and a share link opens the same models for anyone with access to them.
+
+![Several models in one combined viewer](docs/images/combined.png)
+
+**Read the properties.** Summary counts elements by any properties, Dashboard turns them into charts and KPIs, and Properties shows the selected element. Each pane works on all models or one, and on all, selected, visible or isolated elements or a saved selection set. Revit and IFC models get their own default columns.
+
+**Work in the viewer.** Paint elements, color them by a property, save viewpoints and selection sets, and search elements by property.
+
+**Export.** Excel, CSV and JSON from the property rows; GLB and IFC from the geometry. Long exports run in the Task Center.
+
+**Arrange the workspace.** Every pane can be moved, tabbed, floated, collapsed or opened more than once, and the layout is saved per browser. On narrow screens the panes stack. Dark and light themes, a command palette (Ctrl or Cmd+K) and English, German, Spanish and Russian.
+
+![Light theme](docs/images/model-light.png)
+
+The screenshots show sample models from a real Autodesk account.
 
 ## Quick start
 
@@ -26,7 +33,7 @@ npm install
 npm run dev:mock
 ```
 
-Open http://localhost:5173. Mock mode signs you in as a fake user and serves fixture data.
+Open http://localhost:5173. Mock mode signs you in as a fake user and serves fixture data, so no Autodesk account is needed.
 
 For real data, create an APS app, copy `.env.example` to `.env`, fill it in and run `npm run dev`. See [development](docs/development.md#environment-variables) and [deployment](docs/deployment.md#aps-app-setup).
 
@@ -49,16 +56,18 @@ For real data, create an APS app, copy `.env.example` to `.env`, fill it in and 
 api/          Vercel function entry
 docs/         Guides and screenshots
 e2e/          Camoufox end-to-end scripts (Python)
+scripts/      Release tooling
 src/server/   Express app: config, auth, data, routes, mock data
 src/shared/   Types shared by server and web
 src/web/      React app
 DESIGN.md     Design tokens and rules
+GLOSSARY.md   Terms used in the code and docs
 ```
 
 ## Guides
 
 - [Architecture](docs/architecture.md): server, sessions, client modules, viewer adapter
-- [Development](docs/development.md): setup, environment, tests, end-to-end scripts
+- [Development](docs/development.md): setup, environment, tests, end-to-end scripts, releases
 - [Deployment](docs/deployment.md): Vercel and APS app setup
 - [Layout](docs/layout.md): the dock, panes and persistence
 - [Extensions](docs/extensions.md): add a tool, pane, command or setting
