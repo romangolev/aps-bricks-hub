@@ -84,15 +84,6 @@ describe('unpadded months', () => {
   });
 });
 
-describe('checkMonotonic', () => {
-  it('compares against the latest tag', () => {
-    expect(calver.checkMonotonic('2026.11.0', ['v2026.12.0'])).toMatch(/older/);
-    expect(calver.checkMonotonic('2026.12.0', ['v2026.12.0'])).toBeNull();
-    expect(calver.checkMonotonic('2027.1.0', ['v2026.12.5'])).toBeNull();
-    expect(calver.checkMonotonic('2026.12.0', [])).toBeNull();
-  });
-});
-
 describe('main --prepare', () => {
   const dirs: string[] = [];
   const git = (cwd: string, ...args: string[]) =>

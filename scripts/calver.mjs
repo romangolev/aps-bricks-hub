@@ -93,14 +93,6 @@ export function latestTag(tags) {
   );
 }
 
-export function checkMonotonic(version, tags) {
-  const last = latestTag(tags);
-  if (last && compare(version, last) < 0) {
-    return `version "${version}" is older than the latest tag "${last}"`;
-  }
-  return null;
-}
-
 function readJson(url) {
   return JSON.parse(readFileSync(url, 'utf8'));
 }
@@ -152,8 +144,6 @@ export function main(argv, root = new URL('../', import.meta.url)) {
         errors.push('package-lock.json version does not match package.json');
       }
     }
-    const order = checkMonotonic(pkg.version, listTags());
-    if (order) errors.push(order);
     for (const error of errors) console.error(error);
     if (errors.length > 0) return 1;
     console.log(`ok: ${pkg.version}`);

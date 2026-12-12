@@ -1,12 +1,11 @@
 name: Release
 
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      dry_run:
-        description: Compute the version and notes without committing or tagging
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -15,20 +14,36 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+env:
+  VERCEL_ORG_ID: team_4NwpS2Js51qIm8Y5VpiuUDkj
+  VERCEL_PROJECT_ID: prj_7TGBtqkMnd8mbqCRp2zQDfiM5yJ9
+  RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'workflow_run'
+        && github.event.workflow_run.event == 'push'
+        && github.event.workflow_run.conclusion == 'success')
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ env.RELEASE_SHA }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Prepare version and changelog
+          cache: npm
+      - name: Compute version and notes
         id: prep
         run: |
+          git fetch --quiet origin main
+          if [ "$(git rev-parse origin/main)" != "$RELEASE_SHA" ]; then
+            echo "$RELEASE_SHA is no longer the tip of main, skipping."
+            exit 0
+          fi
           version=$(node scripts/calver.mjs --prepare)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ -z "$version" ]; then
@@ -37,23 +52,34 @@ jobs:
           fi
           awk -v v="## $version " 'index($0, v)==1 {f=1; next} /^## / {f=0} f' CHANGELOG.md > release-notes.md
           cat release-notes.md
-      - name: Commit, tag and push
-        if: ${{ !inputs.dry_run && steps.prep.outputs.version != '' }}
+      - name: Install
+        if: steps.prep.outputs.version != ''
+        run: npm ci
+      - name: Pull Vercel settings
+        if: steps.prep.outputs.version != ''
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@69 pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - name: Build
+        if: steps.prep.outputs.version != ''
+        run: npx --yes vercel@69 build --prod
+      - name: Tag
+        if: steps.prep.outputs.version != ''
         run: |
+          version="v${{ steps.prep.outputs.version }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          version="${{ steps.prep.outputs.version }}"
-          node scripts/calver.mjs --check-tag "v$version"
-          git add package.json package-lock.json src/server/version.ts CHANGELOG.md
-          git diff --cached --quiet || git commit -m "chore(release): v$version"
-          git push origin HEAD:main
-          git tag -a "v$version" -m "v$version"
-          git push origin "v$version"
-      - name: Create GitHub Release
-        if: ${{ !inputs.dry_run && steps.prep.outputs.version != '' }}
+          git tag -a "$version" -m "$version" "$RELEASE_SHA"
+          git push origin "$version"
+      - name: Deploy to production
+        if: steps.prep.outputs.version != ''
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@69 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Publish release
+        if: steps.prep.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${{ steps.prep.outputs.version }}" \
-            --title "v${{ steps.prep.outputs.version }}" \
-            --notes-file release-notes.md
+          version="v${{ steps.prep.outputs.version }}"
+          gh release create "$version" --title "$version" --notes-file release-notes.md --verify-tag
