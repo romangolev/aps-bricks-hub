@@ -4,11 +4,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      dry_run:
-        description: Compute the version and notes without committing or tagging
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -17,9 +12,14 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+env:
+  VERCEL_ORG_ID: team_4NwpS2Js51qIm8Y5VpiuUDkj
+  VERCEL_PROJECT_ID: prj_7TGBtqkMnd8mbqCRp2zQDfiM5yJ9
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
 jobs:
   release:
-    if: github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'chore(release):')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +28,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Prepare version and changelog
+          cache: npm
+      - name: Compute version and notes
         id: prep
         run: |
           version=$(node scripts/calver.mjs --prepare)
@@ -39,23 +40,23 @@ jobs:
           fi
           awk -v v="## $version " 'index($0, v)==1 {f=1; next} /^## / {f=0} f' CHANGELOG.md > release-notes.md
           cat release-notes.md
-      - name: Commit, tag and push
-        if: ${{ !inputs.dry_run && steps.prep.outputs.version != '' }}
+      - name: Build
+        if: steps.prep.outputs.version != ''
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          version="${{ steps.prep.outputs.version }}"
-          node scripts/calver.mjs --check-tag "v$version"
-          git add package.json package-lock.json src/server/version.ts CHANGELOG.md
-          git diff --cached --quiet || git commit -m "chore(release): v$version"
-          git push origin HEAD:main
-          git tag -a "v$version" -m "v$version"
-          git push origin "v$version"
-      - name: Create GitHub Release
-        if: ${{ !inputs.dry_run && steps.prep.outputs.version != '' }}
+          npm ci
+          npx --yes vercel@69 pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel@69 build --prod --token="$VERCEL_TOKEN"
+      - name: Deploy to production
+        if: steps.prep.outputs.version != ''
+        run: npx --yes vercel@69 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Tag and publish
+        if: steps.prep.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${{ steps.prep.outputs.version }}" \
-            --title "v${{ steps.prep.outputs.version }}" \
-            --notes-file release-notes.md
+          version="v${{ steps.prep.outputs.version }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$version" -m "$version" "$GITHUB_SHA"
+          git push origin "$version"
+          gh release create "$version" --title "$version" --notes-file release-notes.md --verify-tag
