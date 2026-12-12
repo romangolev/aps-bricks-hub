@@ -24,6 +24,7 @@ export const EN = {
   'help.restoreOrLeavePresent': 'Restore or leave present',
   'help.filterDocuments': 'Filter Documents',
   'help.showHintsAgain': 'Show hints again',
+  'help.version': 'Version {version} (build {commit})',
   'help.hintsWillShow': 'Hints will show again',
   'help.openPane': 'Open Help pane',
   'help.openActivity': 'Open activity log',
