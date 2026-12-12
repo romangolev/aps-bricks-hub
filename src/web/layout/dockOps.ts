@@ -33,7 +33,7 @@ const FLOAT_MIN = { width: 360, height: 280 };
 
 const TYPING =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
-const VIEWER_SURFACE = '.bsh-viewer-surface';
+const VIEWER_SURFACE = '.app-viewer-surface';
 
 export function cycleGroups(root: HTMLElement, event: KeyboardEvent) {
   if (event.key !== 'F6' || event.altKey || event.ctrlKey || event.metaKey) {

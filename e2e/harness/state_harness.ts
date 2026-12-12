@@ -12,8 +12,8 @@ import {
 declare global {
   interface Window {
     viewer?: GuiViewer3D;
-    __bshViewerReady?: boolean;
-    __bshViewerState?: Record<string, (...args: never[]) => unknown>;
+    __appViewerReady?: boolean;
+    __appViewerState?: Record<string, (...args: never[]) => unknown>;
   }
 }
 
@@ -30,7 +30,7 @@ function selection(viewer: GuiViewer3D) {
   return viewer.getSelection().map((dbId) => ({ modelId: MODEL_ID, dbId }));
 }
 
-window.__bshViewerState = {
+window.__appViewerState = {
   hideNodeId: () => HIDE_ALL_NODE,
   filter: () => VIEWER_STATE_FILTER,
   rawState: () => context().viewer.getState?.(VIEWER_STATE_FILTER),
@@ -124,4 +124,4 @@ window.__bshViewerState = {
     );
     return picked;
   },
-} as Window['__bshViewerState'];
+} as Window['__appViewerState'];

@@ -30,7 +30,7 @@ Sessions are sealed cookies, so the function needs no database. See [architectur
 
 ## Installable metadata
 
-`public/manifest.webmanifest` and the icons next to it (`icon-192.png`, `icon-512.png`, `icon-maskable.svg`) are static files that `vite build` copies to `dist/web`. `index.html` links the manifest and sets a `theme-color` meta that the pre-paint script and `applyTheme` keep in step with the chosen theme. There is deliberately no service worker: the app is not offline-capable and nothing is cached for offline use.
+`public/manifest.webmanifest` and the icons next to it (dark and light tab icons, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon.ico`, and the in-app marks under `brand/`) are static files that `vite build` copies to `dist/web`. `index.html` links the manifest and sets a `theme-color` meta that the pre-paint script and `applyTheme` keep in step with the chosen theme. There is deliberately no service worker: the app is not offline-capable and nothing is cached for offline use.
 
 ## APS app setup
 

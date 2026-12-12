@@ -333,7 +333,7 @@ describe('ChartCanvas data labels', () => {
     view.rerender(
       <ChartCanvas kind="bar" chart={chart} label="Bar chart" dataLabels />,
     );
-    expect(pluginsOf().map((plugin) => plugin.id)).toEqual(['bshValueLabels']);
+    expect(pluginsOf().map((plugin) => plugin.id)).toEqual(['appValueLabels']);
   });
 
   function drawn(kind: 'bar' | 'hbar' | 'doughnut', values: number[]) {

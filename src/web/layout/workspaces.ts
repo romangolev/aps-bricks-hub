@@ -1,6 +1,6 @@
 import { isRecord } from '../../shared/guards.js';
 import { translateNow } from '../i18n/i18n.js';
-import { BSH_KEYS, defineRecord } from '../storage.js';
+import { APP_KEYS, defineRecord } from '../storage.js';
 import { DEFAULT_DISMISSED, type LayoutStep } from './defaultLayout.js';
 import {
   LAYOUT_VERSION,
@@ -13,11 +13,11 @@ import {
 } from './paneAppearance.js';
 import type { PaneId } from './paneRegistry.js';
 
-export const WORKSPACES_KEY = BSH_KEYS.personal.workspaces;
+export const WORKSPACES_KEY = APP_KEYS.personal.workspaces;
 const WORKSPACES_VERSION = 1;
 const WORKSPACE_NAME_MAX = 40;
 export const MAX_WORKSPACES = 20;
-const WORKSPACE_KIND = 'bsh.workspace';
+const WORKSPACE_KIND = 'app.workspace';
 
 export interface Workspace {
   id: string;

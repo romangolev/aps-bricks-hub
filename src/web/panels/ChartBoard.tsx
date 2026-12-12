@@ -103,7 +103,7 @@ export function ChartBoard({
   return (
     <div
       ref={boardRef}
-      className="bsh-board"
+      className="app-board"
       data-orientation={orientation}
       style={{ ['--tiles' as string]: tiles.length }}
     >
@@ -116,7 +116,7 @@ export function ChartBoard({
             {index > 0 ? (
               <hr
                 tabIndex={0}
-                className="bsh-board__handle"
+                className="app-board__handle"
                 aria-orientation={horizontal ? 'vertical' : 'horizontal'}
                 aria-label={t('chart.resizeBetween', {
                   first: labels[index - 1] ?? t('chart.fallbackName'),
@@ -134,7 +134,7 @@ export function ChartBoard({
                 onKeyDown={onKeyDown(index - 1)}
               />
             ) : null}
-            <div className="bsh-board__tile" style={{ flexGrow: share }}>
+            <div className="app-board__tile" style={{ flexGrow: share }}>
               {tile}
             </div>
           </Fragment>

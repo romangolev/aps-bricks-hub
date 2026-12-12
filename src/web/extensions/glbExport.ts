@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../shared/brand.js';
 import { triangleVertexCount } from '../../shared/mesh.js';
 import { translateNow } from '../i18n/i18n.js';
 import type { GeometryPart } from '../viewer/geometryTypes.js';
@@ -262,7 +263,7 @@ export function buildGlb(
   const json = {
     asset: {
       version: '2.0',
-      generator: options.generator ?? 'BIM Showcase Hub',
+      generator: options.generator ?? PRODUCT_NAME,
     },
     scene: 0,
     scenes: [{ nodes: nodes.map((_, index) => index) }],

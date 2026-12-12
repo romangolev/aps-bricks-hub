@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from 'react';
+import { PRODUCT_NAME, PRODUCT_SHORT_NAME } from '../../shared/brand.js';
 import { useSession, useSignIn } from '../api/hooks.js';
 import { useT } from '../i18n/i18n.js';
 import { useModal } from '../modal/index.js';
@@ -51,10 +52,19 @@ export function TopBar({
         ) : null}
         <a className="brand" href="/">
           <span className="brand__mark">
-            <Icon name="model" size={16} />
+            <img
+              src="/brand/logo-64.png"
+              srcSet="/brand/logo-64.png 1x, /brand/logo-128.png 2x"
+              alt=""
+              width={22}
+              height={22}
+            />
           </span>
           <span className="brand__name">
-            BIM Showcase<span className="brand__suffix"> Hub</span>
+            {PRODUCT_SHORT_NAME}
+            <span className="brand__suffix">
+              {PRODUCT_NAME.slice(PRODUCT_SHORT_NAME.length)}
+            </span>
           </span>
         </a>
         {context}

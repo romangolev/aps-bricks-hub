@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../shared/brand.js';
 import { CLASS_SPECS, PROXY_CLASS } from './classTable.js';
 import { hashGlobalId } from './globalId.js';
 import { stepReal, stepString } from './stepWriter.js';
@@ -9,7 +10,7 @@ import type {
 } from './types.js';
 
 const CHUNK_LINES = 4000;
-const GENERATOR = 'BIM Showcase Hub';
+const GENERATOR = PRODUCT_NAME;
 
 class Out {
   private lines: string[] = [];

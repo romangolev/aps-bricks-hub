@@ -121,14 +121,14 @@ export function ModelsMenu(props: ModelsMenuProps) {
   const label = t('viewerModels.menuLabel', { count: props.models.length });
   const parts = partsDetail(props.adapter ?? null, props.models);
   return (
-    <div className="bsh-viewer-models">
+    <div className="app-viewer-models">
       <Menu
         label={label}
         title={
           parts ? t('viewerModels.menuTitleWithParts', { label, parts }) : label
         }
         align="start"
-        triggerClassName="bsh-viewer-models__trigger"
+        triggerClassName="app-viewer-models__trigger"
         trigger={
           <>
             <Icon name="layers" size={14} />
@@ -148,17 +148,17 @@ export function ModelsMenu(props: ModelsMenuProps) {
         warningOnly
       />
       {props.spread?.farApart ? (
-        <div className="bsh-viewer-models__far" role="status">
-          <p className="bsh-viewer-models__far-text">
+        <div className="app-viewer-models__far" role="status">
+          <p className="app-viewer-models__far-text">
             {farApartMessage(props.spread, language)}
           </p>
-          <p className="bsh-viewer-models__far-note">
+          <p className="app-viewer-models__far-note">
             {t('viewerModels.viewOnlyNote')}
           </p>
           {props.together && props.onRestorePositions ? (
             <button
               type="button"
-              className="bsh-viewer-models__far-action"
+              className="app-viewer-models__far-action"
               onClick={props.onRestorePositions}
             >
               {t('viewerModels.restorePositions')}
@@ -166,7 +166,7 @@ export function ModelsMenu(props: ModelsMenuProps) {
           ) : props.onBringTogether ? (
             <button
               type="button"
-              className="bsh-viewer-models__far-action"
+              className="app-viewer-models__far-action"
               onClick={props.onBringTogether}
             >
               {t('viewerModels.bringTogether')}
@@ -176,25 +176,25 @@ export function ModelsMenu(props: ModelsMenuProps) {
       ) : null}
       {failed.length > 0 ? (
         <ul
-          className="bsh-viewer-models__errors"
+          className="app-viewer-models__errors"
           aria-label={t('viewerModels.failedList')}
         >
           {failed.map((model) => (
-            <li key={model.id} className="bsh-viewer-models__error">
-              <span className="bsh-viewer-models__error-name">
+            <li key={model.id} className="app-viewer-models__error">
+              <span className="app-viewer-models__error-name">
                 {model.name}
               </span>
               <span
-                className="bsh-viewer-models__error-text"
+                className="app-viewer-models__error-text"
                 title={model.error}
               >
                 {failureText(model)}
               </span>
-              <span className="bsh-viewer-models__error-actions">
+              <span className="app-viewer-models__error-actions">
                 {props.onRetry && explainFailure(model.reason).retry ? (
                   <button
                     type="button"
-                    className="bsh-viewer-models__remove"
+                    className="app-viewer-models__remove"
                     aria-label={t('viewerModels.retryNamed', {
                       name: model.name,
                     })}
@@ -205,7 +205,7 @@ export function ModelsMenu(props: ModelsMenuProps) {
                 ) : null}
                 <button
                   type="button"
-                  className="bsh-viewer-models__remove"
+                  className="app-viewer-models__remove"
                   onClick={() => props.onRemove(model.id)}
                 >
                   {t('viewerModels.remove')}

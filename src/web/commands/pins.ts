@@ -1,6 +1,6 @@
-import { BSH_KEYS, defineRecord } from '../storage.js';
+import { APP_KEYS, defineRecord } from '../storage.js';
 
-export const PINS_KEY = BSH_KEYS.preference.commandPins;
+export const PINS_KEY = APP_KEYS.preference.commandPins;
 export const PIN_LIMIT = 8;
 
 const PINS = defineRecord<string[]>({

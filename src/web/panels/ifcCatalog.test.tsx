@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PropertyRow } from '../../shared/types.js';
+import { instanceSettingKey } from '../layout/instanceSettings.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import { render, screen, waitFor } from '../test/render.js';
 import { MockViewerAdapter } from '../viewer/MockViewerAdapter.js';
@@ -135,7 +136,7 @@ describe('Summary catalog defaults', () => {
       .spyOn(adapter, 'discoverProperties')
       .mockResolvedValue(IFC_CATALOG);
     window.localStorage.setItem(
-      'bsh.pane.summary.1.v1',
+      instanceSettingKey('summary:1'),
       JSON.stringify({ scope: ifcId }),
     );
     render(<ModelSummaryPanel adapter={adapter} panel="summary:1" />);
