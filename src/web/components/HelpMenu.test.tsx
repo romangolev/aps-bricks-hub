@@ -19,6 +19,12 @@ describe('HelpMenu', () => {
     expect(open).toHaveBeenCalledWith('help.shortcuts');
   });
 
+  it('shows the app version and build', () => {
+    render(<HelpMenu />);
+    fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+    expect(screen.getByText(/^Version \S+ \(build \S+\)$/)).toBeTruthy();
+  });
+
   it('links to the documentation in a new tab', () => {
     render(<HelpMenu />);
     fireEvent.click(screen.getByRole('button', { name: 'Help' }));

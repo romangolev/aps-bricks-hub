@@ -1,6 +1,7 @@
 import { DOCS_URL } from '../../shared/brand.js';
 import { useT } from '../i18n/i18n.js';
 import { useModal } from '../modal/index.js';
+import { APP_COMMIT, APP_VERSION } from '../version.js';
 import { Icon } from './icons.js';
 import { Menu, type MenuEntry } from './Menu.js';
 
@@ -33,6 +34,16 @@ export function HelpMenu({ extra = () => [] }: { extra?: () => MenuEntry[] }) {
           },
         },
         ...extra(),
+        { kind: 'separator', id: 'help-version-separator' },
+        {
+          id: 'help-version',
+          label: t('help.version', {
+            version: APP_VERSION,
+            commit: APP_COMMIT,
+          }),
+          disabled: true,
+          onSelect: () => {},
+        },
       ]}
     />
   );
