@@ -1,9 +1,9 @@
-import { BSH_KEYS, defineRecord } from '../storage.js';
+import { APP_KEYS, defineRecord } from '../storage.js';
 
 export const RECENT_LIMIT = 5;
 
 const RECENTS = defineRecord<string[]>({
-  key: BSH_KEYS.personal.recentCommands,
+  key: APP_KEYS.personal.recentCommands,
   initial: [],
   sanitize: (raw) =>
     Array.isArray(raw)

@@ -61,7 +61,7 @@ describe('GlbExportTool', () => {
     const keyed = tool.contribute(context({ id: (base) => `${base}-k` }));
     expect(keyed.paint).toBeUndefined();
     expect(keyed.exports).toMatchObject([
-      { id: 'export-glb-k', icon: 'bsh-ico-glb' },
+      { id: 'export-glb-k', icon: 'app-ico-glb' },
     ]);
   });
 

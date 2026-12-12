@@ -948,7 +948,7 @@ export const EN_SHELL = {
   'workspace.preset.coordination.description':
     'Viewer, models list and summary; Documents and charts hidden.',
   'workspace.error.invalidJson': 'This is not valid JSON.',
-  'workspace.error.notWorkspace': 'This is not a BIM Showcase Hub workspace.',
+  'workspace.error.notWorkspace': 'This is not a workspace file.',
   'workspace.error.version':
     'This workspace is version {found}; this app reads version {expected}.',
   'workspace.error.noLayout': 'This workspace has no valid layout.',

@@ -32,7 +32,7 @@ describe('viewer shortcut map', () => {
     expect(VIEWER_SHORTCUT_KEYS.read()).toEqual({ 'viewer.isolate': 'j' });
     expect(
       JSON.parse(
-        window.localStorage.getItem('bsh.commands.viewer.keys.v1') ?? '{}',
+        window.localStorage.getItem('app.commands.viewer.keys.v1') ?? '{}',
       ),
     ).toEqual({ 'viewer.isolate': 'j' });
   });
@@ -42,7 +42,7 @@ describe('viewer shortcut map', () => {
     resetViewerShortcuts();
     expect(viewerShortcuts()).toEqual(DEFAULT_VIEWER_SHORTCUTS);
     expect(
-      window.localStorage.getItem('bsh.commands.viewer.keys.v1'),
+      window.localStorage.getItem('app.commands.viewer.keys.v1'),
     ).toBeNull();
   });
 

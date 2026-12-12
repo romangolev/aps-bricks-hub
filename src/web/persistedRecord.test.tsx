@@ -2,8 +2,8 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { instanceSettingKey } from './layout/instanceSettings.js';
 import {
-  BSH_KEYS,
-  BSH_PERSONAL_PREFIXES,
+  APP_KEYS,
+  APP_PERSONAL_PREFIXES,
   defineRecord,
   defineRecordFamily,
   forgetPersonal,
@@ -38,55 +38,55 @@ const count = defineRecord<number>({
 
 describe('storage keys', () => {
   it('keeps every key string and version suffix', () => {
-    expect(BSH_KEYS).toEqual({
+    expect(APP_KEYS).toEqual({
       personal: {
-        layout: 'bsh.layout.v2',
-        openModels: 'bsh.models.open',
-        modelOwner: 'bsh.models.owner',
-        recentModels: 'bsh.models.recent',
-        pinned: 'bsh.docs.pinned',
-        hiddenModels: 'bsh.models.hidden',
-        modelTints: 'bsh.models.tints.v1',
-        modelViews: 'bsh.models.views.v1',
-        hubHint: 'bsh.hint.hubs.dismissed.v1',
-        onboardingHints: 'bsh.hint.onboarding.v1',
-        summaryView: 'bsh.summary.view.v1',
-        summaryProperties: 'bsh.summary.properties.v1',
-        summaryAction: 'bsh.summary.action.v1',
-        dashboardAction: 'bsh.dashboard.action.v1',
-        dashboardView: 'bsh.dashboard.view.v1',
-        saved: 'bsh.saved.v1',
-        setupGuideSeen: 'bsh.setup.guide.seen.v1',
-        recentCommands: 'bsh.commands.recent.v1',
-        layoutInstances: 'bsh.layout.instances.v1',
-        workspaces: 'bsh.workspaces.v1',
-        lastSession: 'bsh.models.session.v1',
+        layout: 'app.layout.v2',
+        openModels: 'app.models.open',
+        modelOwner: 'app.models.owner',
+        recentModels: 'app.models.recent',
+        pinned: 'app.docs.pinned',
+        hiddenModels: 'app.models.hidden',
+        modelTints: 'app.models.tints.v1',
+        modelViews: 'app.models.views.v1',
+        hubHint: 'app.hint.hubs.dismissed.v1',
+        onboardingHints: 'app.hint.onboarding.v1',
+        summaryView: 'app.summary.view.v1',
+        summaryProperties: 'app.summary.properties.v1',
+        summaryAction: 'app.summary.action.v1',
+        dashboardAction: 'app.dashboard.action.v1',
+        dashboardView: 'app.dashboard.view.v1',
+        saved: 'app.saved.v1',
+        setupGuideSeen: 'app.setup.guide.seen.v1',
+        recentCommands: 'app.commands.recent.v1',
+        layoutInstances: 'app.layout.instances.v1',
+        workspaces: 'app.workspaces.v1',
+        lastSession: 'app.models.session.v1',
       },
       preference: {
-        settings: 'bsh-settings-v1',
-        layoutLocked: 'bsh.layout.locked',
-        treeView: 'bsh.tree.view',
-        snapshot: 'bsh.snapshot.v1',
-        notifications: 'bsh.notify.v1',
-        commandPins: 'bsh.commands.pinned.v1',
-        viewerKeys: 'bsh.commands.viewer.keys.v1',
-        shareInclude: 'bsh.share.v1',
-        charts: 'bsh.charts.v1',
-        topbar: 'bsh.topbar.v1',
+        settings: 'app-settings-v1',
+        layoutLocked: 'app.layout.locked',
+        treeView: 'app.tree.view',
+        snapshot: 'app.snapshot.v1',
+        notifications: 'app.notify.v1',
+        commandPins: 'app.commands.pinned.v1',
+        viewerKeys: 'app.commands.viewer.keys.v1',
+        shareInclude: 'app.share.v1',
+        charts: 'app.charts.v1',
+        topbar: 'app.topbar.v1',
       },
     });
-    expect(BSH_PERSONAL_PREFIXES).toEqual(['bsh.pane.', 'bsh.paint.']);
-    expect(instanceSettingKey('chart:2')).toBe('bsh.pane.chart.2.v1');
+    expect(APP_PERSONAL_PREFIXES).toEqual(['app.pane.', 'app.paint.']);
+    expect(instanceSettingKey('chart:2')).toBe('app.pane.chart.2.v1');
     expect([
       PAINT_SETTINGS_KEY,
       EXCEL_SETTINGS_KEY,
       GLB_SETTINGS_KEY,
       IFC_SETTINGS_KEY,
     ]).toEqual([
-      'bsh.tool.paint.v1',
-      'bsh.tool.excel.v1',
-      'bsh.tool.glb.v1',
-      'bsh.tool.ifc.v1',
+      'app.tool.paint.v1',
+      'app.tool.excel.v1',
+      'app.tool.glb.v1',
+      'app.tool.ifc.v1',
     ]);
   });
 });
@@ -197,7 +197,7 @@ describe('records', () => {
 
   it('refuses a family key outside its prefix', () => {
     const family = defineRecordFamily<number, string>({
-      prefix: 'bsh.pane.',
+      prefix: 'app.pane.',
       keyOf: (arg) => `elsewhere.${arg}`,
       initial: 0,
       sanitize: Number,
@@ -220,22 +220,22 @@ describe('records', () => {
 
 describe('forget', () => {
   it('removes personal keys in both areas and prefixed keys, keeps preferences', () => {
-    for (const key of Object.values(BSH_KEYS.personal)) {
+    for (const key of Object.values(APP_KEYS.personal)) {
       adapter.set('local', key, '"x"');
       adapter.set('session', key, '"x"');
     }
-    for (const key of Object.values(BSH_KEYS.preference)) {
+    for (const key of Object.values(APP_KEYS.preference)) {
       adapter.set('local', key, '"x"');
     }
-    adapter.set('local', 'bsh.pane.chart.9.v1', '{}');
-    adapter.set('session', 'bsh.pane.chart.9.v1', '{}');
+    adapter.set('local', 'app.pane.chart.9.v1', '{}');
+    adapter.set('session', 'app.pane.chart.9.v1', '{}');
     adapter.set('local', 'unrelated', '1');
     forgetPersonal();
     expect(adapter.keys('session')).toEqual([]);
     expect(adapter.keys('local').sort()).toEqual(
       [
-        ...Object.values(BSH_KEYS.preference).filter(
-          (key) => key !== BSH_KEYS.preference.settings,
+        ...Object.values(APP_KEYS.preference).filter(
+          (key) => key !== APP_KEYS.preference.settings,
         ),
         'unrelated',
       ].sort(),
@@ -248,19 +248,19 @@ describe('forget', () => {
     ['a string', '"x"'],
     ['an array', '["Ada"]'],
   ])('drops a corrupt app-settings blob: %s', (_name, blob) => {
-    adapter.set('local', BSH_KEYS.preference.settings, blob);
+    adapter.set('local', APP_KEYS.preference.settings, blob);
     forgetPersonal();
-    expect(adapter.get('local', BSH_KEYS.preference.settings)).toBeNull();
+    expect(adapter.get('local', APP_KEYS.preference.settings)).toBeNull();
   });
 
   it('trims a valid app-settings blob to the app fields', () => {
     adapter.set(
       'local',
-      BSH_KEYS.preference.settings,
+      APP_KEYS.preference.settings,
       '{"recentsLength":3,"ifc":{"author":"Ada"}}',
     );
     forgetPersonal();
-    expect(adapter.get('local', BSH_KEYS.preference.settings)).toBe(
+    expect(adapter.get('local', APP_KEYS.preference.settings)).toBe(
       '{"recentsLength":3}',
     );
   });

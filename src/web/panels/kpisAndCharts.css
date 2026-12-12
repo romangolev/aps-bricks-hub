@@ -1,18 +1,18 @@
-.bsh-kpis {
+.app-kpis {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
 }
 
-.bsh-kpis__title {
+.app-kpis__title {
   margin: 0;
   color: var(--color-ash);
   font-size: var(--text-13);
   font-weight: var(--weight-label);
 }
 
-.bsh-kpis__list {
+.app-kpis__list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -21,12 +21,12 @@
   list-style: none;
 }
 
-.bsh-kpis__item {
+.app-kpis__item {
   display: flex;
   min-width: 0;
 }
 
-.bsh-kpi {
+.app-kpi {
   display: flex;
   flex-direction: column;
   gap: var(--space-0-5);
@@ -41,28 +41,28 @@
   text-align: left;
 }
 
-button.bsh-kpi {
+button.app-kpi {
   cursor: pointer;
 }
 
-button.bsh-kpi:hover {
+button.app-kpi:hover {
   background: var(--color-ghost-fill-hover);
 }
 
-button.bsh-kpi:focus-visible {
+button.app-kpi:focus-visible {
   outline: 2px solid var(--color-signal-blue);
   outline-offset: 2px;
 }
 
-.bsh-kpi[data-tone="bad"] {
+.app-kpi[data-tone="bad"] {
   border-color: var(--color-coral);
 }
 
-.bsh-kpi[data-tone="good"] {
+.app-kpi[data-tone="good"] {
   border-color: var(--color-fern);
 }
 
-.bsh-kpi__label {
+.app-kpi__label {
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -70,42 +70,42 @@ button.bsh-kpi:focus-visible {
   font-size: var(--text-13);
 }
 
-.bsh-kpi[data-tone="bad"] .bsh-kpi__icon {
+.app-kpi[data-tone="bad"] .app-kpi__icon {
   color: var(--color-coral);
 }
 
-.bsh-kpi[data-tone="good"] .bsh-kpi__icon {
+.app-kpi[data-tone="good"] .app-kpi__icon {
   color: var(--color-fern);
 }
 
-.bsh-kpi__value {
+.app-kpi__value {
   color: var(--color-snow);
   font-size: var(--text-18);
   font-variant-numeric: tabular-nums;
 }
 
-.bsh-kpi__detail {
+.app-kpi__detail {
   color: var(--color-fog);
   font-size: var(--text-13);
 }
 
-.bsh-chart-table__wrap {
+.app-chart-table__wrap {
   min-height: 0;
   overflow: auto;
 }
 
-.bsh-chart-table {
+.app-chart-table {
   width: 100%;
 }
 
-.bsh-chart-table__caption {
+.app-chart-table__caption {
   padding-bottom: var(--space-2);
   color: var(--color-ash);
   font-size: var(--text-13);
   text-align: left;
 }
 
-.bsh-chart-table__label {
+.app-chart-table__label {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -114,11 +114,11 @@ button.bsh-kpi:focus-visible {
   text-align: left;
 }
 
-.bsh-chart-table tbody tr[data-active] {
+.app-chart-table tbody tr[data-active] {
   background: var(--color-ghost-fill-active);
 }
 
-.bsh-chart-table__pick {
+.app-chart-table__pick {
   min-width: 0;
   overflow: hidden;
   padding: 0;
@@ -132,7 +132,7 @@ button.bsh-kpi:focus-visible {
   cursor: pointer;
 }
 
-.bsh-chart-table__pick:hover {
+.app-chart-table__pick:hover {
   color: var(--color-snow);
   text-decoration: underline;
 }

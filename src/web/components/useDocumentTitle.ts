@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
-
-export const PRODUCT_NAME = 'BIM Showcase Hub';
+import { PRODUCT_NAME } from '../../shared/brand.js';
 
 export function useDocumentTitle(title: string | null) {
   useEffect(() => {

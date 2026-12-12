@@ -1,6 +1,6 @@
 # UX roadmap
 
-Planned work lives in GitHub issues, tracked by [#108](https://github.com/romangolev/bim-showcase-hub/issues/108). This page groups the remaining items by area. Shipped work is not listed.
+Planned work lives in GitHub issues, tracked by [#108](https://github.com/romangolev/aps-bricks-hub/issues/108). This page groups the remaining items by area. Shipped work is not listed.
 
 ## Planned by area
 

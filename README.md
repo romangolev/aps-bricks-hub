@@ -1,4 +1,4 @@
-# BIM Showcase Hub
+# APS Bricks Hub
 
 A browser workspace for Autodesk Platform Services (APS) models. Sign in with Autodesk, browse your hubs, open models in the Autodesk Viewer and read their properties as tables and charts.
 

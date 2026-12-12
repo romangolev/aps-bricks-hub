@@ -44,7 +44,7 @@ export class IfcExportTool extends ViewerTool<IfcToolSettings> {
       this.id,
       {
         id: 'export-ifc',
-        icon: 'bsh-ico-ifc',
+        icon: 'app-ico-ifc',
         tooltip: this.exportTitle,
         label: translateNow('tools.ifc.task'),
       },
@@ -64,7 +64,7 @@ export class IfcExportTool extends ViewerTool<IfcToolSettings> {
           menu: [
             {
               id: ctx.id('ifc-export-now'),
-              icon: 'bsh-ico-ifc',
+              icon: 'app-ico-ifc',
               tooltip: translateNow('tools.ifc.exportCurrent'),
               run: entry.onExport,
             },
@@ -72,7 +72,7 @@ export class IfcExportTool extends ViewerTool<IfcToolSettings> {
               ? [
                   {
                     id: ctx.id('ifc-batch'),
-                    icon: 'bsh-ico-ifc-batch',
+                    icon: 'app-ico-ifc-batch',
                     tooltip: translateNow('tools.ifc.batchExport'),
                     run: () => {
                       ifcBatchMode.set(true);
@@ -85,7 +85,7 @@ export class IfcExportTool extends ViewerTool<IfcToolSettings> {
               ? [
                   {
                     id: ctx.id('ifc-settings'),
-                    icon: 'bsh-ico-ifc-settings',
+                    icon: 'app-ico-ifc-settings',
                     tooltip: translateNow('tools.ifc.settings'),
                     run: () => openModal(this.modalId),
                   },

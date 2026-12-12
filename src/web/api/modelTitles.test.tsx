@@ -52,14 +52,14 @@ describe('model titles', () => {
 
   it('names the document after the model', () => {
     expect(modelDocumentTitle(LONG_URN, 'Tower.rvt', 'v2')).toBe(
-      'Tower.rvt v2 · BIM Showcase Hub',
+      'Tower.rvt v2 · APS Bricks Hub',
     );
     expect(modelDocumentTitle(LONG_URN, 'Core.rvt')).toBe(
-      'Core.rvt · BIM Showcase Hub',
+      'Core.rvt · APS Bricks Hub',
     );
   });
 
   it('falls back to a generic document title', () => {
-    expect(modelDocumentTitle('abc123')).toBe('Model · BIM Showcase Hub');
+    expect(modelDocumentTitle('abc123')).toBe('Model · APS Bricks Hub');
   });
 });

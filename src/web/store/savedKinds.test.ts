@@ -132,7 +132,7 @@ describe('typed saved kinds', () => {
     expect(
       importSaved(
         JSON.stringify({
-          format: 'bsh-saved',
+          format: 'app-saved',
           version: 2,
           items: [oldItem({ version: 3 })],
         }),
