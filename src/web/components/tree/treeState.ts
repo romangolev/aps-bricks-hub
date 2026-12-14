@@ -427,7 +427,7 @@ export function createTreeState({
     ids: readonly string[],
     cancelled: () => boolean = () => false,
   ): Promise<boolean> => {
-    for (const id of ids) {
+    for (const id of ids.slice(Math.max(ids.indexOf(rootId), 0))) {
       if (!(await until(() => nodes.has(id), REVEAL_TIMEOUT_MS))) {
         return false;
       }

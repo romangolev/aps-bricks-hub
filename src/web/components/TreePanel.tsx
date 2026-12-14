@@ -20,12 +20,21 @@ export interface TreePanelProps {
   onNavigate?: () => void;
 }
 
+export function useRevealTrail(
+  trail: readonly string[] | undefined,
+  demo: boolean,
+): readonly string[] | undefined {
+  const sawTrail = useRef(false);
+  if (trail) sawTrail.current = true;
+  return trail ?? (demo && !sawTrail.current ? DEMO_TRAIL : undefined);
+}
+
 export function TreePanel({ onNavigate }: TreePanelProps) {
   const t = useT();
   const { urn } = useParams({ strict: false }) as { urn?: string };
   const search = useSearch({ strict: false }) as Record<string, unknown>;
   const { trail } = useModelContext(urn, search);
-  const demo = useSession().data?.demo === true;
+  const revealTrail = useRevealTrail(trail, useSession().data?.demo === true);
   const [root, setRoot] = useState<TreeRoot>(() =>
     treeRootOf(DOC_ROOT.read(), undefined, undefined),
   );
@@ -79,7 +88,7 @@ export function TreePanel({ onNavigate }: TreePanelProps) {
         key={`${root.scope.kind}:${root.node.id}`}
         root={root}
         selectedUrn={urn}
-        revealTrail={trail ?? (demo ? DEMO_TRAIL : undefined)}
+        revealTrail={revealTrail}
         pickPreview={openers.preview}
         onOpenModel={openers.open}
         onOpenTabs={openers.openTabs}
