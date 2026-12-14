@@ -1,13 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import { regionOf } from '../../shared/region.js';
-import { encodeId } from '../ids.js';
-import type { DemoBucket, DemoObject } from './demoBucket.js';
 import {
-  createDemoDataService,
   DEMO_FOLDER_ID,
   DEMO_HUB_ID,
   DEMO_PROJECT_ID,
-} from './demoDataService.js';
+  DEMO_TRAIL,
+} from '../../shared/demo.js';
+import { regionOf } from '../../shared/region.js';
+import { encodeId } from '../ids.js';
+import type { DemoBucket, DemoObject } from './demoBucket.js';
+import { createDemoDataService } from './demoDataService.js';
 
 function demoObject(key: string): DemoObject {
   const objectId = `urn:adsk.objects:os.object:aps_bricks_demo/${encodeURIComponent(key)}`;
@@ -25,6 +26,18 @@ function setup(keys: string[] = []) {
 }
 
 describe('createDemoDataService', () => {
+  it('gives the client a trail of the hub, project and folder node ids', async () => {
+    const { service } = setup();
+    const [hub] = await service.listHubs('');
+    const [project] = await service.listProjects('', DEMO_HUB_ID);
+    const [folder] = await service.listTopFolders(
+      '',
+      DEMO_HUB_ID,
+      DEMO_PROJECT_ID,
+    );
+    expect(DEMO_TRAIL).toEqual([hub?.id, project?.id, folder?.id]);
+  });
+
   it('lists one hub, project and folder', async () => {
     const { service } = setup();
     expect((await service.listHubs('')).map((n) => n.kind)).toEqual(['hub']);

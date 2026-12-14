@@ -1,3 +1,8 @@
+import {
+  DEMO_FOLDER_ID,
+  DEMO_HUB_ID,
+  DEMO_PROJECT_ID,
+} from '../../shared/demo.js';
 import type { TreeNode } from '../../shared/types.js';
 import { viewableFor } from '../../shared/viewState.js';
 import type { AppToken, AppTokenSource } from '../auth/appToken.js';
@@ -10,10 +15,6 @@ import {
 } from './demoBucket.js';
 import { markLatest } from './mapping.js';
 import type { DataService } from './types.js';
-
-export const DEMO_HUB_ID = 'demo-hub';
-export const DEMO_PROJECT_ID = 'demo-project';
-export const DEMO_FOLDER_ID = 'demo-folder';
 
 export interface Demo {
   data: DataService;

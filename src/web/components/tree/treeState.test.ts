@@ -183,6 +183,25 @@ describe('treeState navigation', () => {
     expect([...open]).toEqual(['root', 'h']);
   });
 
+  it('reveals a trail that starts above a project root', async () => {
+    const { data } = fakeData();
+    const state = createTreeState({
+      root: {
+        node: node('p', { kind: 'project', parentId: 'h' }),
+        scope: { kind: 'project', id: 'p', hubId: 'h' },
+      },
+      data,
+      sort: () => 'name',
+    });
+    const fake = fakeHost();
+    state.bind(fake.host);
+    await state.children('p');
+    const reveal = state.revealIds(['h', 'p', 'f']);
+    await state.children('f');
+    expect(await reveal).toBe(true);
+    expect([...fake.open]).toEqual(['p', 'f']);
+  });
+
   it('stops revealing when cancelled', async () => {
     const { state } = make();
     await state.children('root');
