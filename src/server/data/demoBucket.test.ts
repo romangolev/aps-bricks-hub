@@ -77,18 +77,22 @@ describe('createDemoBucket', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
-  it('does not cache a listing with models still processing or unknown', async () => {
+  it('keeps a listing with models still processing or unknown for ten seconds only', async () => {
     for (const unsettled of ['processing', 'unknown'] as const) {
       const states: Record<string, ViewState> = {
         'A.rvt': 'ready',
         'B.rvt': unsettled,
       };
-      const { bucket, fetchImpl } = setup(states, [
+      const { bucket, fetchImpl, now } = setup(states, [
         page(['A.rvt', 'B.rvt']),
         page(['A.rvt', 'B.rvt']),
       ]);
       expect((await bucket.objects()).map((o) => o.key)).toEqual(['A.rvt']);
       states['B.rvt'] = 'ready';
+      await bucket.thumbnail(encodeId(objectId('B.rvt')), 200).catch(() => {});
+      expect((await bucket.objects()).map((o) => o.key)).toEqual(['A.rvt']);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+      now.value += 10_001;
       expect((await bucket.objects()).map((o) => o.key)).toEqual([
         'A.rvt',
         'B.rvt',

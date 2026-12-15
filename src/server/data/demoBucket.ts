@@ -17,6 +17,7 @@ const OBJECTS_PATH = `/oss/v2/buckets/${DEMO_BUCKET}/objects`;
 const MAX_PAGES = 50;
 const DEMO_THUMBNAIL_QUEUE = 32;
 const LIST_TTL_MS = 5 * 60 * 1000;
+const UNSETTLED_TTL_MS = 10 * 1000;
 const READ_SCOPES = [Scopes.BucketRead, Scopes.DataRead] as const;
 const UNSETTLED: ReadonlySet<ViewState> = new Set(['processing', 'unknown']);
 
@@ -103,7 +104,8 @@ export function createDemoBucket(
   const thumbnails = createThumbnailFetcher({
     maxWaiting: DEMO_THUMBNAIL_QUEUE,
   });
-  let cached: { at: number; listing: Promise<Listing> } | null = null;
+  let cached: { at: number; ttl: number; listing: Promise<Listing> } | null =
+    null;
 
   async function readToken(): Promise<string> {
     return (await tokens.get(READ_SCOPES)).accessToken;
@@ -136,13 +138,13 @@ export function createDemoBucket(
   }
 
   async function objects(): Promise<DemoObject[]> {
-    if (!cached || now() - cached.at > LIST_TTL_MS) {
+    if (!cached || now() - cached.at > cached.ttl) {
       const listing = list();
-      const entry = { at: now(), listing };
+      const entry = { at: now(), ttl: LIST_TTL_MS, listing };
       cached = entry;
       listing.then(
         (result) => {
-          if (!result.settled && cached === entry) cached = null;
+          if (!result.settled) entry.ttl = UNSETTLED_TTL_MS;
         },
         () => {
           if (cached === entry) cached = null;
