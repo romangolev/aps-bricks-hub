@@ -49,7 +49,12 @@ import {
   modelMenuEntries,
   useRowMenu,
 } from './rowMenu.js';
-import { INDENT, rowHeightFor, TreeRowView } from './TreeRowView.js';
+import {
+  INDENT,
+  ROW_HEIGHT,
+  rowHeightFor,
+  TreeRowView,
+} from './TreeRowView.js';
 import { treeCommands } from './treeCommands.js';
 import {
   type ItemRef,
@@ -112,6 +117,7 @@ type Row =
       detail?: string;
       clearFilter?: boolean;
       noHubs?: boolean;
+      placeholders?: number;
     };
 
 const LOADING_NODE: TreeNode = {
@@ -158,6 +164,13 @@ const COLUMN_LABEL = {
 } as const;
 
 const MIN_ROW_HEIGHT = 30;
+const PLACEHOLDER_WIDTHS = ['9rem', '6.5rem', '11rem', '7.5rem'];
+
+function placeholderCount(node: TreeNode): number {
+  return node.kind === 'item' && node.versionNumber
+    ? Math.min(node.versionNumber, PLACEHOLDER_WIDTHS.length)
+    : 1;
+}
 
 const TYPEAHEAD_MS = 600;
 
@@ -772,6 +785,7 @@ export function DocumentTree({
             variant: 'loading',
             level: level + 1,
             parentId: id,
+            placeholders: placeholderCount(item.getItemData()),
           });
         } else if (state.isLoaded(id) && childCount === 0) {
           rows.push({
@@ -837,18 +851,13 @@ export function DocumentTree({
       const row = rows[index];
       if (row?.type === 'node') {
         const node = row.item.getItemData();
-        return rowHeightFor(node.kind, node.name, undefined, view.rows);
+        return rowHeightFor(node.kind, undefined, view.rows);
       }
       if (row?.type === 'result') {
-        return rowHeightFor(
-          row.node.kind,
-          row.node.name,
-          parentName(row.node),
-          view.rows,
-        );
+        return rowHeightFor(row.node.kind, parentName(row.node), view.rows);
       }
       return row?.type === 'status' && row.variant === 'loading'
-        ? MIN_ROW_HEIGHT + 40
+        ? (row.placeholders ?? 1) * ROW_HEIGHT
         : MIN_ROW_HEIGHT;
     },
     measureElement: (element, _entry, instance) => {
@@ -1080,8 +1089,20 @@ export function DocumentTree({
           <StateBlock
             variant="loading"
             compact
-            rows={row.parentId === rootId ? 4 : 2}
-          />
+            rows={0}
+            className="tree-skeleton"
+          >
+            {PLACEHOLDER_WIDTHS.slice(0, row.placeholders ?? 1).map((width) => (
+              <span
+                key={width}
+                className="tree-skeleton__row"
+                aria-hidden="true"
+              >
+                <span className="tree-skeleton__icon" />
+                <span className="tree-skeleton__name" style={{ width }} />
+              </span>
+            ))}
+          </StateBlock>
         ) : row.noHubs ? (
           <NoHubsHint onCheckAgain={() => refresh(row.parentId)} />
         ) : (

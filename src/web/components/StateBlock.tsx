@@ -61,6 +61,7 @@ export function StateBlock({
         aria-live="polite"
       >
         <span className="visually-hidden">{message ?? t('ui.loading')}</span>
+        {children}
       </Skeleton>
     );
   }
