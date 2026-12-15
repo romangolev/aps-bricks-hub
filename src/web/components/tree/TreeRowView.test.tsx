@@ -39,6 +39,21 @@ describe('TreeRowView', () => {
     expect(screen.queryByText('Sam')).toBeNull();
   });
 
+  it('shows the full version name in a search result, so the match stays visible', () => {
+    render(
+      <TreeRowView
+        level={0}
+        kind="version"
+        name={NAME}
+        secondary="Tower.rvt"
+        highlight="Sam"
+        viewState="ready"
+      />,
+    );
+    expect(screen.getByText('Sam', { selector: 'mark' })).toBeInTheDocument();
+    expect(screen.getByText('Tower.rvt')).toBeInTheDocument();
+  });
+
   it('treats a version without a state as not translated', () => {
     const { container } = render(
       <TreeRowView level={3} kind="version" name={NAME} />,

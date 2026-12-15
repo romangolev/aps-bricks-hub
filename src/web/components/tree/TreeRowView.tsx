@@ -191,7 +191,8 @@ export function TreeRowView({
   const explained = isVersion && state !== 'ready';
   const disabled = isVersion && !viewableFor(state);
   const icon: IconName = disabled ? 'ban' : KIND_ICON[kind];
-  const primary = (isVersion && versionParts(name)?.label) || name;
+  const primary =
+    (isVersion && !secondary && versionParts(name)?.label) || name;
   const middleTruncate = kind === 'item' && !highlight?.trim();
   const minHeight = thumbnail
     ? 'var(--tree-row-height-thumb)'
