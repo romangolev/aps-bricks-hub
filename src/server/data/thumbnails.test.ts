@@ -210,4 +210,31 @@ describe('createThumbnailFetcher', () => {
       }).fetch('t', URN, 100),
     ).rejects.toMatchObject({ status: 429, retryAfterSeconds: 7 });
   });
+
+  it('rejects with 429 when the wait queue for a token is full', async () => {
+    let finish: (value: unknown) => void = () => {};
+    const fetchImpl = vi.fn(async () => {
+      if (fetchImpl.mock.calls.length === 1) {
+        await new Promise((resolve) => {
+          finish = resolve;
+        });
+      }
+      return png();
+    });
+    const thumbs = createThumbnailFetcher({
+      fetchImpl,
+      perTokenConcurrency: 1,
+      maxWaiting: 1,
+    });
+    const first = thumbs.fetch('t', URN, 100);
+    const queued = thumbs.fetch('t', URN, 100);
+    await expect(thumbs.fetch('t', URN, 100)).rejects.toMatchObject({
+      status: 429,
+    });
+    await expect(thumbs.fetch('other', URN, 100)).resolves.not.toBeNull();
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2));
+    finish(null);
+    await expect(first).resolves.not.toBeNull();
+    await expect(queued).resolves.not.toBeNull();
+  });
 });

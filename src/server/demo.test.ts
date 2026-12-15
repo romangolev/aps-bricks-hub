@@ -1,5 +1,6 @@
+import { AuthenticationClient } from '@aps_sdk/authentication';
 import request from 'supertest';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ApsAuth } from './auth/types.js';
 import { loadConfig } from './config.js';
 import type { DataService } from './data/types.js';
@@ -129,6 +130,77 @@ describe('demo session', () => {
     expect(sameOrigin.status).toBe(204);
   });
 
+  it('refuses auth posts from another origin or referer', async () => {
+    const agent = request.agent(demoApp().app);
+    await signIn(agent);
+    for (const [header, value] of [
+      ['Origin', 'https://evil.test'],
+      ['Origin', 'null'],
+      ['Referer', 'https://evil.test/page'],
+      ['Referer', 'not a url'],
+    ] as const) {
+      const res = await agent.post('/api/auth/signout').set(header, value);
+      expect(res.status, `${header}: ${value}`).toBe(403);
+    }
+    expect((await agent.get('/api/session')).body).toMatchObject({
+      name: 'Sam Smith',
+    });
+    const same = await agent
+      .post('/api/auth/signout')
+      .set('Host', 'app.test')
+      .set('Origin', 'http://app.test')
+      .set('Referer', 'http://app.test/x');
+    expect(same.status).toBe(204);
+  });
+
+  it('accepts auth posts from CLIENT_ORIGIN', async () => {
+    const config = loadConfig({
+      SESSION_SECRET: 'test-secret',
+      CLIENT_ORIGIN: 'http://localhost:5173',
+    });
+    const app = createApp(config, {
+      auth: fakeAuth(),
+      data: createMockDataService(),
+      demo: { data: demoService(), viewerToken: vi.fn() },
+    });
+    const res = await request(app)
+      .post('/api/auth/demo')
+      .set('Origin', 'http://localhost:5173');
+    expect(res.status).toBe(204);
+  });
+
+  it('rate-limits demo starts per client', async () => {
+    const { app } = demoApp();
+    const statuses: number[] = [];
+    for (let i = 0; i < 11; i += 1) {
+      statuses.push((await request(app).post('/api/auth/demo')).status);
+    }
+    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(204));
+    const limited = await request(app).post('/api/auth/demo');
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0);
+    expect(statuses[10]).toBe(429);
+  });
+
+  it('rate-limits demo thumbnails but not signed-in ones', async () => {
+    const { app, demo } = demoApp();
+    demo.versionThumbnail = vi.fn().mockResolvedValue(null);
+    const urn = Buffer.from(
+      'urn:adsk.objects:os.object:aps_bricks_demo/A.rvt',
+    ).toString('base64url');
+    const demoAgent = request.agent(app);
+    await demoAgent.post('/api/auth/demo');
+    const statuses: number[] = [];
+    for (let i = 0; i < 121; i += 1) {
+      statuses.push((await demoAgent.get(`/api/thumbnails/${urn}`)).status);
+    }
+    expect(statuses.filter((s) => s === 404)).toHaveLength(120);
+    expect(statuses[120]).toBe(429);
+    const user = request.agent(app);
+    await signIn(user);
+    expect((await user.get(`/api/thumbnails/${urn}`)).status).not.toBe(429);
+  });
+
   it('is unavailable without a demo', async () => {
     const config = loadConfig({ SESSION_SECRET: 'test-secret' });
     const app = createApp(config, {
@@ -136,5 +208,49 @@ describe('demo session', () => {
       data: createMockDataService(),
     });
     expect((await request(app).post('/api/auth/demo')).status).toBe(404);
+  });
+});
+
+describe('demo with the production wiring', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('mints only read scopes through the real app token source', async () => {
+    const objectId = 'urn:adsk.objects:os.object:aps_bricks_demo/A.rvt';
+    const fetchMock = vi.fn(async (url: string) => ({
+      ok: true,
+      status: 200,
+      json: async () =>
+        url.includes('/oss/v2/buckets/')
+          ? { items: [{ objectKey: 'A.rvt', objectId, size: 1 }] }
+          : {
+              status: 'success',
+              derivatives: [{ outputType: 'svf2', status: 'success' }],
+            },
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const twoLegged = vi
+      .spyOn(AuthenticationClient.prototype, 'getTwoLeggedToken')
+      .mockResolvedValue({ access_token: 'app', expires_in: 3600 } as never);
+    const app = createApp(
+      loadConfig({
+        SESSION_SECRET: 'test-secret',
+        APS_CLIENT_ID: 'cid',
+        APS_CLIENT_SECRET: 'csecret',
+      }),
+    );
+    const agent = request.agent(app);
+    expect((await agent.post('/api/auth/demo')).status).toBe(204);
+    const token = await agent.get('/api/viewer/token');
+    expect(token.body).toMatchObject({ access_token: 'app' });
+    expect(twoLegged.mock.calls.map((call) => call[2])).toEqual([
+      ['bucket:read', 'data:read'],
+      [`data:read:${objectId}`],
+    ]);
+    for (const [url] of fetchMock.mock.calls) {
+      expect(url).not.toMatch(/\/job|\/oss\/v2\/buckets\/?$/);
+    }
   });
 });

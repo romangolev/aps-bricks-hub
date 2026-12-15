@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createApsAuth } from './auth/apsAuth.js';
 import type { ApsAuth } from './auth/types.js';
 import { loadConfig } from './config.js';
 import type { DataService } from './data/types.js';
@@ -250,6 +251,31 @@ describe('session and auth', () => {
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe('/?auth_error=upstream_error');
     expect((await agent.get('/api/session')).status).toBe(401);
+  });
+
+  it('refuses a callback whose token Autodesk granted a write scope', async () => {
+    const claims = Buffer.from(
+      JSON.stringify({ scope: ['data:read', 'viewables:read', 'data:write'] }),
+    ).toString('base64url');
+    const client = {
+      authorize: () => 'https://aps.test/authorize?state=x',
+      getThreeLeggedToken: vi.fn().mockResolvedValue({
+        access_token: `h.${claims}.s`,
+        refresh_token: 'r',
+        expires_in: 3600,
+      }),
+      getUserInfo: vi.fn(),
+    };
+    const auth = createApsAuth(realConfig, client as never);
+    auth.authorizeUrl = (state) => `https://aps.test/authorize?state=${state}`;
+    const agent = request.agent(realApp(auth));
+    const res = await signIn(agent);
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe('/?auth_error=upstream_error');
+    expect(client.getThreeLeggedToken).toHaveBeenCalled();
+    expect(client.getUserInfo).not.toHaveBeenCalled();
+    expect((await agent.get('/api/session')).status).toBe(401);
+    expect((await agent.get('/api/viewer/token')).status).toBe(401);
   });
 
   it('redirects to CLIENT_ORIGIN after sign-in and on errors', async () => {

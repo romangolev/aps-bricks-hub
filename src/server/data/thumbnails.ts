@@ -29,11 +29,13 @@ export function createThumbnailFetcher(
     fetchImpl?: Fetch;
     timeoutMs?: number;
     perTokenConcurrency?: number;
+    maxWaiting?: number;
   } = {},
 ) {
   const fetchImpl = options.fetchImpl ?? (fetch as unknown as Fetch);
   const timeoutMs = options.timeoutMs ?? 8000;
   const perToken = options.perTokenConcurrency ?? 4;
+  const maxWaiting = options.maxWaiting ?? Number.POSITIVE_INFINITY;
   const running = new Map<string, number>();
   const waiting = new Map<string, (() => void)[]>();
 
@@ -42,8 +44,9 @@ export function createThumbnailFetcher(
       running.set(token, (running.get(token) ?? 0) + 1);
       return;
     }
+    const queue = waiting.get(token) ?? [];
+    if (queue.length >= maxWaiting) throw new RateLimited(2);
     await new Promise<void>((resolve) => {
-      const queue = waiting.get(token) ?? [];
       queue.push(resolve);
       waiting.set(token, queue);
     });

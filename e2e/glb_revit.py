@@ -49,14 +49,17 @@ def load_env():
     return env
 
 
-def aps_token(env, scope="data:read viewables:read"):
+READ_ONLY_SCOPE = "data:read viewables:read"
+
+
+def aps_token(env):
     client_id = env.get("APS_CLIENT_ID")
     secret = env.get("APS_CLIENT_SECRET")
     if not client_id or not secret:
         raise RuntimeError("APS_CLIENT_ID and APS_CLIENT_SECRET are not set")
     basic = base64.b64encode(f"{client_id}:{secret}".encode()).decode()
     body = urllib.parse.urlencode(
-        {"grant_type": "client_credentials", "scope": scope}
+        {"grant_type": "client_credentials", "scope": READ_ONLY_SCOPE}
     ).encode()
     request = urllib.request.Request(
         "https://developer.api.autodesk.com/authentication/v2/token",

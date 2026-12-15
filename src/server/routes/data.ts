@@ -3,9 +3,11 @@ import type { ThumbnailSize } from '../data/thumbnails.js';
 import type { DataService } from '../data/types.js';
 import { HttpError } from '../errors.js';
 import { decodeId, decodeUrn } from '../ids.js';
-import type { AccessFor } from './access.js';
+import { type AccessFor, isDemoSession } from './access.js';
+import { rateLimit } from './rateLimit.js';
 
 const THUMBNAIL_SIZES = new Set([100, 200, 400]);
+const DEMO_THUMBNAILS_PER_MINUTE = 120;
 
 export function dataRouter(access: AccessFor): Router {
   const router = Router();
@@ -71,7 +73,13 @@ export function dataRouter(access: AccessFor): Router {
     ['projectId', 'itemId', 'versionId'],
   );
 
-  router.get('/thumbnails/:urn', async (req, res) => {
+  const demoThumbnailLimit = rateLimit({
+    windowMs: 60_000,
+    max: DEMO_THUMBNAILS_PER_MINUTE,
+    skip: (req) => !isDemoSession(req),
+  });
+
+  router.get('/thumbnails/:urn', demoThumbnailLimit, async (req, res) => {
     const urn = String(req.params.urn);
     decodeUrn(urn);
     const size = req.query.size === undefined ? 200 : Number(req.query.size);

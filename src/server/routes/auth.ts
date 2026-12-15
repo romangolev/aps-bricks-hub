@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { Router } from 'express';
+import { type Request, Router } from 'express';
 import {
   clearAuth,
   MAX_COOKIE_BYTES,
@@ -13,7 +13,10 @@ import type { ApsAuth } from '../auth/types.js';
 import type { ServerConfig } from '../config.js';
 import { HttpError } from '../errors.js';
 import type { AccessFor } from './access.js';
+import { rateLimit } from './rateLimit.js';
 import { sessionOf } from './session.js';
+
+const DEMO_STARTS_PER_MINUTE = 10;
 
 function statesMatch(expected: unknown, received: unknown): boolean {
   if (typeof expected !== 'string' || typeof received !== 'string') {
@@ -22,6 +25,16 @@ function statesMatch(expected: unknown, received: unknown): boolean {
   const a = Buffer.from(expected);
   const b = Buffer.from(received);
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function fromAppOrigin(req: Request, clientOrigin: string): boolean {
+  const allowed = new Set([`${req.protocol}://${req.get('host')}`]);
+  if (clientOrigin) allowed.add(clientOrigin);
+  const origin = req.get('Origin');
+  if (origin !== undefined) return allowed.has(origin);
+  const referer = req.get('Referer');
+  if (referer === undefined) return true;
+  return URL.canParse(referer) && allowed.has(new URL(referer).origin);
 }
 
 function firstString(value: unknown): string | null {
@@ -40,7 +53,11 @@ export function authRouter(
   const authErrorUrl = (code: string) => `${home}?auth_error=${code}`;
 
   router.post('/auth/*path', (req, _res, next) => {
-    if (req.get('Sec-Fetch-Site') === 'cross-site') {
+    if (
+      req.get('Sec-Fetch-Site') === 'cross-site' ||
+      !fromAppOrigin(req, config.clientOrigin)
+    ) {
+      console.error(`auth post refused: ${req.path}`);
       throw new HttpError(403, 'Forbidden');
     }
     next();
@@ -64,6 +81,11 @@ export function authRouter(
     sessionOf(req).oauthState = state;
     res.json({ url: auth.authorizeUrl(state) });
   });
+
+  router.post(
+    '/auth/demo',
+    rateLimit({ windowMs: 60_000, max: DEMO_STARTS_PER_MINUTE }),
+  );
 
   router.post('/auth/demo', (req, res) => {
     if (!demoAvailable) {
