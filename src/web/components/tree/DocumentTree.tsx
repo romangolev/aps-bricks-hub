@@ -49,7 +49,12 @@ import {
   modelMenuEntries,
   useRowMenu,
 } from './rowMenu.js';
-import { INDENT, rowHeightFor, TreeRowView } from './TreeRowView.js';
+import {
+  INDENT,
+  ROW_HEIGHT,
+  rowHeightFor,
+  TreeRowView,
+} from './TreeRowView.js';
 import { treeCommands } from './treeCommands.js';
 import {
   type ItemRef,
@@ -158,6 +163,11 @@ const COLUMN_LABEL = {
 } as const;
 
 const MIN_ROW_HEIGHT = 30;
+const PLACEHOLDER_WIDTHS = ['9rem', '6.5rem', '11rem', '7.5rem'];
+
+function placeholderCount(isRoot: boolean): number {
+  return isRoot ? 4 : 3;
+}
 
 const TYPEAHEAD_MS = 600;
 
@@ -848,7 +858,7 @@ export function DocumentTree({
         );
       }
       return row?.type === 'status' && row.variant === 'loading'
-        ? MIN_ROW_HEIGHT + 40
+        ? placeholderCount(row.parentId === rootId) * ROW_HEIGHT
         : MIN_ROW_HEIGHT;
     },
     measureElement: (element, _entry, instance) => {
@@ -1080,8 +1090,23 @@ export function DocumentTree({
           <StateBlock
             variant="loading"
             compact
-            rows={row.parentId === rootId ? 4 : 2}
-          />
+            rows={0}
+            className="tree-skeleton"
+          >
+            {PLACEHOLDER_WIDTHS.slice(
+              0,
+              placeholderCount(row.parentId === rootId),
+            ).map((width) => (
+              <span
+                key={width}
+                className="tree-skeleton__row"
+                aria-hidden="true"
+              >
+                <span className="tree-skeleton__icon" />
+                <span className="tree-skeleton__name" style={{ width }} />
+              </span>
+            ))}
+          </StateBlock>
         ) : row.noHubs ? (
           <NoHubsHint onCheckAgain={() => refresh(row.parentId)} />
         ) : (

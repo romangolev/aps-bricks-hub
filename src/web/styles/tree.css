@@ -622,9 +622,52 @@
   padding-block: var(--space-1);
 }
 
-.tree-status [data-slot="skeleton"] {
-  gap: var(--space-3);
-  padding-block: var(--space-2);
+.tree-status .tree-skeleton {
+  gap: 0;
+  padding-block: 0;
+  animation: tree-skeleton-in 0s 250ms both;
+}
+
+.tree-skeleton__row {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: var(--tree-row-height);
+  padding-block: var(--row-inset);
+}
+
+.tree-skeleton__icon,
+.tree-skeleton__name {
+  border-radius: var(--radius-badge);
+  background: var(--ui-fill-hover);
+  animation: var(--animate-pulse);
+}
+
+.tree-skeleton__icon {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-block: 0.09375rem;
+}
+
+.tree-skeleton__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 0.625rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-skeleton__icon,
+  .tree-skeleton__name {
+    animation: none;
+  }
+}
+
+@keyframes tree-skeleton-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .doc-tree__search input[type="search"]::-webkit-search-cancel-button {

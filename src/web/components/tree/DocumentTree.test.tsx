@@ -300,6 +300,25 @@ describe('DocumentTree', () => {
     );
   });
 
+  it('shows placeholder rows behind one status while a folder loads', async () => {
+    mockFetch({
+      ...treeRoutes,
+      '/api/hubs/h1/projects': () => new Promise<Response>(() => undefined),
+    });
+    renderTree();
+
+    await expandTo('Studio hub');
+    const status = await waitFor(() => {
+      const found = document.querySelector('[data-state-block="loading"]');
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    expect(status).toHaveAttribute('role', 'status');
+    expect(status).toHaveTextContent('Loading');
+    expect(status.querySelectorAll('.tree-skeleton__row')).toHaveLength(3);
+    expect(status.querySelector('[data-slot="skeleton-bar"]')).toBeNull();
+  });
+
   it('shows an error row with retry when loading fails', async () => {
     let fail = true;
     mockFetch({

@@ -14,6 +14,17 @@ describe('StateBlock', () => {
     expect(container.querySelector('svg')).toBeNull();
   });
 
+  it('renders custom placeholders inside the loading status', () => {
+    render(
+      <StateBlock variant="loading" rows={0}>
+        <span data-testid="placeholder" />
+      </StateBlock>,
+    );
+    expect(screen.getByRole('status')).toContainElement(
+      screen.getByTestId('placeholder'),
+    );
+  });
+
   it('renders friendly copy and a next step for the empty variant', () => {
     render(
       <StateBlock
