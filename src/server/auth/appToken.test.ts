@@ -20,6 +20,35 @@ function source(now: { value: number }) {
 }
 
 describe('createAppTokenSource', () => {
+  it('refuses any scope that could write, create or delete', async () => {
+    const { tokens, client } = source({ value: 0 });
+    for (const scope of [
+      Scopes.DataWrite,
+      Scopes.DataCreate,
+      Scopes.BucketCreate,
+      Scopes.BucketDelete,
+      'data:read:urn:a data:write',
+    ]) {
+      await expect(
+        tokens.get([Scopes.DataRead, scope as Scopes]),
+      ).rejects.toThrow(/read-only/);
+    }
+    expect(client.getTwoLeggedToken).not.toHaveBeenCalled();
+  });
+
+  it('issues read scopes, including one scoped to an object', async () => {
+    const { tokens } = source({ value: 0 });
+    const scopes = [
+      Scopes.BucketRead,
+      Scopes.DataRead,
+      Scopes.ViewablesRead,
+      'data:read:urn:adsk.objects:os.object:aps_bricks_demo/a%20b.rvt',
+    ] as Scopes[];
+    await expect(tokens.get(scopes)).resolves.toMatchObject({
+      accessToken: 'token-1',
+    });
+  });
+
   it('reuses a token until five minutes before it expires', async () => {
     const now = { value: 0 };
     const { tokens, client } = source(now);

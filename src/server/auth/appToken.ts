@@ -13,6 +13,7 @@ export interface AppTokenSource {
 type Client = Pick<AuthenticationClient, 'getTwoLeggedToken'>;
 
 const RENEW_BEFORE_MS = 5 * 60 * 1000;
+const READ_ONLY_SCOPE = /^(?:bucket:read|viewables:read|data:read(?::\S+)?)$/;
 
 interface Cached {
   accessToken: string;
@@ -47,6 +48,10 @@ export function createAppTokenSource(
 
   return {
     async get(scopes) {
+      const refused = scopes.find((scope) => !READ_ONLY_SCOPE.test(scope));
+      if (refused !== undefined) {
+        throw new Error(`App tokens are read-only: refused scope "${refused}"`);
+      }
       const key = [...scopes].sort().join(' ');
       let entry = cache.get(key);
       if (!entry || entry.expiresAt - now() < RENEW_BEFORE_MS) {
