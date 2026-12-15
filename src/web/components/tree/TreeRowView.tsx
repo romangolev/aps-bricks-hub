@@ -47,7 +47,6 @@ export interface VersionParts {
   label: string;
   date: string;
   author: string;
-  detail: string;
 }
 
 export function versionParts(name: string): VersionParts | null {
@@ -59,33 +58,20 @@ export function versionParts(name: string): VersionParts | null {
     /^(\d{4}-\d{2}-\d{2}) \d{2}:\d{2}$/,
     '$1',
   );
-  const author = match[3] ?? '';
   return {
     label: match[1] ?? '',
     date,
-    author,
-    detail: date ? `${date} · ${author}` : author,
+    author: match[3] ?? '',
   };
-}
-
-function twoLineRow(
-  kind: TreeNodeKind,
-  name: string,
-  secondary?: string,
-): boolean {
-  return (
-    Boolean(secondary) || (kind === 'version' && Boolean(versionParts(name)))
-  );
 }
 
 export function rowHeightFor(
   kind: TreeNodeKind,
-  name: string,
   secondary?: string,
   rows: TreeRows = 'list',
 ): number {
   if (rows === 'thumbnails' && kind === 'item') return THUMBNAIL_ROW_HEIGHT;
-  return twoLineRow(kind, name, secondary) ? TWO_LINE_ROW_HEIGHT : ROW_HEIGHT;
+  return secondary ? TWO_LINE_ROW_HEIGHT : ROW_HEIGHT;
 }
 
 export function highlightMatch(text: string, query?: string): ReactNode {
@@ -205,13 +191,11 @@ export function TreeRowView({
   const explained = isVersion && state !== 'ready';
   const disabled = isVersion && !viewableFor(state);
   const icon: IconName = disabled ? 'ban' : KIND_ICON[kind];
-  const parts = isVersion && !secondary ? versionParts(name) : null;
-  const primary = parts ? parts.label : name;
-  const second = parts ? parts.detail : secondary;
+  const primary = (isVersion && versionParts(name)?.label) || name;
   const middleTruncate = kind === 'item' && !highlight?.trim();
   const minHeight = thumbnail
     ? 'var(--tree-row-height-thumb)'
-    : twoLineRow(kind, name, secondary)
+    : secondary
       ? 'var(--tree-row-height-two-line)'
       : 'var(--tree-row-height)';
   return (
@@ -231,7 +215,7 @@ export function TreeRowView({
             title: t('tree.rowReason', { name, reason }),
           }
         : {})}
-      data-two-line={Boolean(second)}
+      data-two-line={Boolean(secondary)}
       data-picked={picked || undefined}
       data-added={added || undefined}
       style={{
@@ -305,19 +289,9 @@ export function TreeRowView({
             </Badge>
           ) : null}
         </span>
-        {second ? (
-          <span className="tree-row__secondary" title={second}>
-            {parts ? (
-              <>
-                {parts.date ? (
-                  <span className="tree-row__date">{parts.date}</span>
-                ) : null}
-                {parts.date ? <span className="tree-row__sep">·</span> : null}
-                <span className="tree-row__author">{parts.author}</span>
-              </>
-            ) : (
-              <span className="tree-row__plain">{second}</span>
-            )}
+        {secondary ? (
+          <span className="tree-row__secondary" title={secondary}>
+            <span className="tree-row__plain">{secondary}</span>
           </span>
         ) : null}
       </span>

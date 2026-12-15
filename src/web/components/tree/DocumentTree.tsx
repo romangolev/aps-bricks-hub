@@ -851,15 +851,10 @@ export function DocumentTree({
       const row = rows[index];
       if (row?.type === 'node') {
         const node = row.item.getItemData();
-        return rowHeightFor(node.kind, node.name, undefined, view.rows);
+        return rowHeightFor(node.kind, undefined, view.rows);
       }
       if (row?.type === 'result') {
-        return rowHeightFor(
-          row.node.kind,
-          row.node.name,
-          parentName(row.node),
-          view.rows,
-        );
+        return rowHeightFor(row.node.kind, parentName(row.node), view.rows);
       }
       return row?.type === 'status' && row.variant === 'loading'
         ? (row.placeholders ?? 1) * ROW_HEIGHT

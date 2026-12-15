@@ -486,24 +486,10 @@
   white-space: nowrap;
 }
 
-.tree-row__date,
-.tree-row__sep {
-  flex: none;
-}
-
-.tree-row__sep {
-  margin: 0 0.4em;
-}
-
-.tree-row__plain,
-.tree-row__author {
+.tree-row__plain {
   flex: 0 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.tree-row__author {
-  min-width: min(10ch, 100%);
 }
 
 .tree-row__mid {
@@ -526,13 +512,6 @@
   display: block;
   overflow: hidden;
   white-space: nowrap;
-}
-
-@container tree (max-width: 299px) {
-  .tree-row__sep,
-  .tree-row__author {
-    display: none;
-  }
 }
 
 .tree-row[data-two-line="true"] .tree-row__label {
@@ -581,6 +560,11 @@
   flex: 0 1 auto;
   max-width: 60%;
   margin-inline-start: auto;
+}
+
+.tree-row__state,
+.tree-row__latest {
+  margin-block: -1px;
 }
 
 .tree-row__state-text {
@@ -1193,6 +1177,7 @@
   overflow: hidden;
   color: var(--color-fog);
   font-size: var(--text-13);
+  line-height: 1.0625rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

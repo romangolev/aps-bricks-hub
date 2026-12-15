@@ -27,6 +27,18 @@ describe('TreeRowView', () => {
     }
   });
 
+  it('keeps a version on one line with the date and author in its tooltip', () => {
+    const { container } = render(
+      <TreeRowView level={3} kind="version" name={NAME} viewState="ready" />,
+    );
+    const row = container.querySelector('.tree-row');
+    expect(row).toHaveAttribute('data-two-line', 'false');
+    expect(row).toHaveAttribute('title', NAME);
+    expect(row).toHaveStyle({ minHeight: 'var(--tree-row-height)' });
+    expect(screen.getByText('v3')).toBeInTheDocument();
+    expect(screen.queryByText('Sam')).toBeNull();
+  });
+
   it('treats a version without a state as not translated', () => {
     const { container } = render(
       <TreeRowView level={3} kind="version" name={NAME} />,
