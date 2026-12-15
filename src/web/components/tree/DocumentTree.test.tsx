@@ -300,7 +300,14 @@ describe('DocumentTree', () => {
     );
   });
 
-  it('shows placeholder rows behind one status while a folder loads', async () => {
+  const loadingBlock = () =>
+    waitFor(() => {
+      const found = document.querySelector('[data-state-block="loading"]');
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+
+  it('shows one placeholder row behind one status while a folder loads', async () => {
     mockFetch({
       ...treeRoutes,
       '/api/hubs/h1/projects': () => new Promise<Response>(() => undefined),
@@ -308,15 +315,28 @@ describe('DocumentTree', () => {
     renderTree();
 
     await expandTo('Studio hub');
-    const status = await waitFor(() => {
-      const found = document.querySelector('[data-state-block="loading"]');
-      expect(found).not.toBeNull();
-      return found as HTMLElement;
-    });
+    const status = await loadingBlock();
     expect(status).toHaveAttribute('role', 'status');
     expect(status).toHaveTextContent('Loading');
-    expect(status.querySelectorAll('.tree-skeleton__row')).toHaveLength(3);
+    expect(status.querySelectorAll('.tree-skeleton__row')).toHaveLength(1);
     expect(status.querySelector('[data-slot="skeleton-bar"]')).toBeNull();
+  });
+
+  it('shows one placeholder per version while a file loads', async () => {
+    mockFetch({
+      ...treeRoutes,
+      '/api/projects/p1/folders/f1/contents': [{ ...item, versionNumber: 2 }],
+      '/api/projects/p1/items/i1/versions': () =>
+        new Promise<Response>(() => undefined),
+    });
+    renderTree();
+
+    await expandTo('Studio hub');
+    await expandTo('Riverside Tower');
+    await expandTo('Project Files');
+    await expandTo('Tower.rvt');
+    const status = await loadingBlock();
+    expect(status.querySelectorAll('.tree-skeleton__row')).toHaveLength(2);
   });
 
   it('shows an error row with retry when loading fails', async () => {

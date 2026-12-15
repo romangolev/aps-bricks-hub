@@ -117,6 +117,7 @@ type Row =
       detail?: string;
       clearFilter?: boolean;
       noHubs?: boolean;
+      placeholders?: number;
     };
 
 const LOADING_NODE: TreeNode = {
@@ -165,8 +166,10 @@ const COLUMN_LABEL = {
 const MIN_ROW_HEIGHT = 30;
 const PLACEHOLDER_WIDTHS = ['9rem', '6.5rem', '11rem', '7.5rem'];
 
-function placeholderCount(isRoot: boolean): number {
-  return isRoot ? 4 : 3;
+function placeholderCount(node: TreeNode): number {
+  return node.kind === 'item' && node.versionNumber
+    ? Math.min(node.versionNumber, PLACEHOLDER_WIDTHS.length)
+    : 1;
 }
 
 const TYPEAHEAD_MS = 600;
@@ -782,6 +785,7 @@ export function DocumentTree({
             variant: 'loading',
             level: level + 1,
             parentId: id,
+            placeholders: placeholderCount(item.getItemData()),
           });
         } else if (state.isLoaded(id) && childCount === 0) {
           rows.push({
@@ -858,7 +862,7 @@ export function DocumentTree({
         );
       }
       return row?.type === 'status' && row.variant === 'loading'
-        ? placeholderCount(row.parentId === rootId) * ROW_HEIGHT
+        ? (row.placeholders ?? 1) * ROW_HEIGHT
         : MIN_ROW_HEIGHT;
     },
     measureElement: (element, _entry, instance) => {
@@ -1093,10 +1097,7 @@ export function DocumentTree({
             rows={0}
             className="tree-skeleton"
           >
-            {PLACEHOLDER_WIDTHS.slice(
-              0,
-              placeholderCount(row.parentId === rootId),
-            ).map((width) => (
+            {PLACEHOLDER_WIDTHS.slice(0, row.placeholders ?? 1).map((width) => (
               <span
                 key={width}
                 className="tree-skeleton__row"
