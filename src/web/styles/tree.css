@@ -462,13 +462,11 @@
 }
 
 .tree-row__label {
-  display: -webkit-box;
+  display: block;
   min-width: 0;
   overflow: hidden;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tree-row[data-kind="version"] .tree-row__label {
@@ -506,19 +504,6 @@
 
 .tree-row__mid-tail {
   flex: none;
-}
-
-.tree-row[data-kind="item"] .tree-row__label {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.tree-row[data-two-line="true"] .tree-row__label {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .tree-row[data-two-line="true"] .tree-row__line {
