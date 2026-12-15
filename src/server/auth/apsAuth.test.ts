@@ -1,6 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config.js';
-import { createApsAuth, userIdOf } from './apsAuth.js';
+import { createApsAuth, grantedScopes, userIdOf } from './apsAuth.js';
+
+function jwt(scope: unknown, id = 'a'): string {
+  const part = (value: unknown) =>
+    Buffer.from(JSON.stringify(value)).toString('base64url');
+  return `${part({ alg: 'RS256' })}.${part({ scope, jti: id })}.sig`;
+}
+
+const A = jwt(['data:read', 'viewables:read'], 'a');
+const A2 = jwt(['data:read', 'viewables:read'], 'a2');
 
 const config = loadConfig({
   SESSION_SECRET: 's',
@@ -17,12 +26,12 @@ function fakeClient() {
         'https://developer.api.autodesk.com/authentication/v2/authorize?x=1',
       ),
     getThreeLeggedToken: vi.fn().mockResolvedValue({
-      access_token: 'a',
+      access_token: A,
       refresh_token: 'r',
       expires_in: 3599,
     }),
     refreshToken: vi.fn().mockResolvedValue({
-      access_token: 'a2',
+      access_token: A2,
       refresh_token: 'r2',
       expires_in: 3599,
     }),
@@ -52,7 +61,7 @@ describe('createApsAuth', () => {
     const client = fakeClient();
     const auth = createApsAuth(config, client as never);
     await expect(auth.exchangeCode('c')).resolves.toEqual({
-      accessToken: 'a',
+      accessToken: A,
       refreshToken: 'r',
       expiresIn: 3599,
     });
@@ -63,8 +72,64 @@ describe('createApsAuth', () => {
       { clientSecret: 'csecret' },
     );
     await expect(auth.refresh('r')).resolves.toMatchObject({
-      accessToken: 'a2',
+      accessToken: A2,
     });
+  });
+
+  it('reads granted scopes from the access token claims', () => {
+    expect(grantedScopes(jwt(['data:read']))).toEqual(['data:read']);
+    expect(grantedScopes(jwt('data:read viewables:read'))).toEqual([
+      'data:read',
+      'viewables:read',
+    ]);
+    for (const token of [
+      'opaque',
+      'a.!!!.b',
+      jwt(undefined),
+      jwt([1]),
+      `x.${Buffer.from('[]').toString('base64url')}.y`,
+    ]) {
+      expect(grantedScopes(token)).toBeNull();
+    }
+  });
+
+  it('refuses a user token granted anything beyond read scopes', async () => {
+    for (const scope of [
+      ['data:read', 'data:write'],
+      ['data:read', 'viewables:read', 'bucket:create'],
+      'data:read data:create',
+      ['data:read', 'account:write'],
+      ['data:read:urn:adsk.objects:os.object:b/x'],
+      [],
+      undefined,
+    ]) {
+      const client = fakeClient();
+      client.getThreeLeggedToken.mockResolvedValue({
+        access_token: jwt(scope),
+        refresh_token: 'r',
+        expires_in: 3599,
+      });
+      client.refreshToken.mockResolvedValue({
+        access_token: jwt(scope),
+        refresh_token: 'r2',
+        expires_in: 3599,
+      });
+      const auth = createApsAuth(config, client as never);
+      await expect(auth.exchangeCode('c')).rejects.toMatchObject({
+        status: 401,
+        message: 'Token scopes are not read-only',
+      });
+      await expect(auth.refresh('r')).rejects.toMatchObject({ status: 401 });
+    }
+    const client = fakeClient();
+    client.getThreeLeggedToken.mockResolvedValue({
+      access_token: 'opaque',
+      refresh_token: 'r',
+      expires_in: 3599,
+    });
+    await expect(
+      createApsAuth(config, client as never).exchangeCode('c'),
+    ).rejects.toMatchObject({ status: 401 });
   });
 
   it('revokes the refresh token with the client credentials', async () => {

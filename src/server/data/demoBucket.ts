@@ -13,7 +13,11 @@ import {
 import { createViewStateChecker, type ViewStateChecker } from './viewState.js';
 
 const OSS = 'https://developer.api.autodesk.com/oss/v2/buckets';
+const OBJECTS_PATH = `/oss/v2/buckets/${DEMO_BUCKET}/objects`;
+const MAX_PAGES = 50;
+const DEMO_THUMBNAIL_QUEUE = 32;
 const LIST_TTL_MS = 5 * 60 * 1000;
+const UNSETTLED_TTL_MS = 10 * 1000;
 const READ_SCOPES = [Scopes.BucketRead, Scopes.DataRead] as const;
 const UNSETTLED: ReadonlySet<ViewState> = new Set(['processing', 'unknown']);
 
@@ -45,13 +49,33 @@ interface Listing {
   settled: boolean;
 }
 
+function nextPage(next: unknown): string {
+  if (next === undefined || next === null || next === '') return '';
+  const url =
+    typeof next === 'string' && URL.canParse(next) ? new URL(next) : null;
+  if (
+    !url ||
+    url.origin !== new URL(OSS).origin ||
+    url.pathname !== OBJECTS_PATH ||
+    url.username ||
+    url.password
+  ) {
+    throw new HttpError(502, 'Upstream service error');
+  }
+  return url.href;
+}
+
 function objectsOf(body: unknown): { objects: DemoObject[]; next: string } {
   if (!isRecord(body) || !Array.isArray(body.items)) {
     throw new HttpError(502, 'Upstream service error');
   }
   const objects = body.items.filter(isRecord).flatMap((item) => {
     const { objectKey, objectId, size } = item;
-    if (typeof objectKey !== 'string' || typeof objectId !== 'string') {
+    if (
+      typeof objectKey !== 'string' ||
+      typeof objectId !== 'string' ||
+      !isDemoObject(objectId)
+    ) {
       return [];
     }
     return [
@@ -63,7 +87,7 @@ function objectsOf(body: unknown): { objects: DemoObject[]; next: string } {
       },
     ];
   });
-  return { objects, next: typeof body.next === 'string' ? body.next : '' };
+  return { objects, next: nextPage(body.next) };
 }
 
 export function createDemoBucket(
@@ -77,8 +101,11 @@ export function createDemoBucket(
   const fetchImpl = options.fetchImpl ?? (fetch as unknown as Fetch);
   const views = options.views ?? createViewStateChecker();
   const now = options.now ?? Date.now;
-  const thumbnails = createThumbnailFetcher();
-  let cached: { at: number; listing: Promise<Listing> } | null = null;
+  const thumbnails = createThumbnailFetcher({
+    maxWaiting: DEMO_THUMBNAIL_QUEUE,
+  });
+  let cached: { at: number; ttl: number; listing: Promise<Listing> } | null =
+    null;
 
   async function readToken(): Promise<string> {
     return (await tokens.get(READ_SCOPES)).accessToken;
@@ -88,7 +115,9 @@ export function createDemoBucket(
     const token = await readToken();
     const all: DemoObject[] = [];
     let url = `${OSS}/${DEMO_BUCKET}/objects?limit=100`;
-    while (url) {
+    for (let pages = 0; url; pages += 1) {
+      if (pages === MAX_PAGES)
+        throw new HttpError(502, 'Upstream service error');
       const res = await fetchImpl(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -109,13 +138,13 @@ export function createDemoBucket(
   }
 
   async function objects(): Promise<DemoObject[]> {
-    if (!cached || now() - cached.at > LIST_TTL_MS) {
+    if (!cached || now() - cached.at > cached.ttl) {
       const listing = list();
-      const entry = { at: now(), listing };
+      const entry = { at: now(), ttl: LIST_TTL_MS, listing };
       cached = entry;
       listing.then(
         (result) => {
-          if (!result.settled && cached === entry) cached = null;
+          if (!result.settled) entry.ttl = UNSETTLED_TTL_MS;
         },
         () => {
           if (cached === entry) cached = null;
@@ -137,7 +166,10 @@ export function createDemoBucket(
       return tokens.get(scopes);
     },
     async thumbnail(urn, size, signal) {
-      if (!isDemoObject(decodeUrn(urn))) {
+      if (
+        !isDemoObject(decodeUrn(urn)) ||
+        !(await objects()).some((object) => object.urn === urn)
+      ) {
         throw new HttpError(404, 'Thumbnail not found');
       }
       return thumbnails.fetch(await readToken(), urn, size, signal);

@@ -6,6 +6,7 @@ import {
   type ThreeLeggedToken,
   TokenTypeHint,
 } from '@aps_sdk/authentication';
+import { isRecord } from '../../shared/guards.js';
 import type { SessionUser } from '../../shared/types.js';
 import type { ServerConfig } from '../config.js';
 import { HttpError, toHttpError } from '../errors.js';
@@ -27,7 +28,34 @@ export function userIdOf(subject: string): string {
     .slice(0, 32);
 }
 
+const USER_SCOPES: ReadonlySet<string> = new Set([
+  'data:read',
+  'viewables:read',
+]);
+
+export function grantedScopes(accessToken: string): string[] | null {
+  const payload = accessToken.split('.')[1];
+  if (!payload) return null;
+  let claims: unknown;
+  try {
+    claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+  if (!isRecord(claims)) return null;
+  const { scope } = claims;
+  if (typeof scope === 'string') return scope.split(' ').filter(Boolean);
+  if (Array.isArray(scope) && scope.every((s) => typeof s === 'string')) {
+    return scope;
+  }
+  return null;
+}
+
 function toTokenSet(token: ThreeLeggedToken): TokenSet {
+  const scopes = grantedScopes(token.access_token);
+  if (!scopes?.length || scopes.some((scope) => !USER_SCOPES.has(scope))) {
+    throw new HttpError(401, 'Token scopes are not read-only');
+  }
   return {
     accessToken: token.access_token,
     refreshToken: token.refresh_token,

@@ -13,6 +13,31 @@ export interface AppTokenSource {
 type Client = Pick<AuthenticationClient, 'getTwoLeggedToken'>;
 
 const RENEW_BEFORE_MS = 5 * 60 * 1000;
+const READ_ONLY_SCOPE =
+  /^(?:bucket:read|viewables:read|data:read|data:read:urn:adsk\.[!-)+-~]+)$/;
+
+export class RefusedScopeError extends Error {
+  constructor(scope: unknown) {
+    super(`App tokens are read-only: refused scope ${JSON.stringify(scope)}`);
+    this.name = 'RefusedScopeError';
+  }
+}
+
+function readOnlyScopes(scopes: unknown): string[] {
+  if (!Array.isArray(scopes) || scopes.length === 0) {
+    throw new RefusedScopeError(scopes);
+  }
+  const valid: string[] = [];
+  for (let index = 0; index < scopes.length; index += 1) {
+    const scope: unknown = scopes[index];
+    if (!(index in scopes) || typeof scope !== 'string') {
+      throw new RefusedScopeError(typeof scope);
+    }
+    if (!READ_ONLY_SCOPE.test(scope)) throw new RefusedScopeError(scope);
+    valid.push(scope);
+  }
+  return valid;
+}
 
 interface Cached {
   accessToken: string;
@@ -28,11 +53,13 @@ export function createAppTokenSource(
   const cache = new Map<string, Cached>();
   const pending = new Map<string, Promise<Cached>>();
 
-  async function issue(scopes: readonly Scopes[]): Promise<Cached> {
+  async function issue(scopes: string[]): Promise<Cached> {
     try {
-      const token = await client.getTwoLeggedToken(clientId, clientSecret, [
-        ...scopes,
-      ]);
+      const token = await client.getTwoLeggedToken(
+        clientId,
+        clientSecret,
+        scopes as Scopes[],
+      );
       return {
         accessToken: token.access_token,
         expiresAt: now() + token.expires_in * 1000,
@@ -46,7 +73,8 @@ export function createAppTokenSource(
   }
 
   return {
-    async get(scopes) {
+    async get(requested) {
+      const scopes = readOnlyScopes(requested);
       const key = [...scopes].sort().join(' ');
       let entry = cache.get(key);
       if (!entry || entry.expiresAt - now() < RENEW_BEFORE_MS) {
