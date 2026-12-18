@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Changelog } from '../help/changelog.js';
 import { render } from '../test/render.js';
 import { HelpMenu } from './HelpMenu.js';
 
@@ -9,7 +10,16 @@ vi.mock('../modal/index.js', async (load) => ({
   useModal: () => ({ open }),
 }));
 
+let changelog: Changelog | null = null;
+vi.mock('../help/changelog.js', () => ({
+  useChangelog: () => changelog,
+}));
+
 describe('HelpMenu', () => {
+  beforeEach(() => {
+    changelog = null;
+  });
+
   it('opens the keyboard shortcuts window', () => {
     render(<HelpMenu />);
     fireEvent.click(screen.getByRole('button', { name: 'Help' }));
@@ -31,5 +41,24 @@ describe('HelpMenu', () => {
     expect(
       screen.getByRole('menuitem', { name: /Documentation/ }),
     ).toBeTruthy();
+  });
+
+  it("hides What's new without a changelog", () => {
+    render(<HelpMenu />);
+    fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+    expect(screen.queryByRole('menuitem', { name: /What's new/ })).toBeNull();
+  });
+
+  it("opens What's new when a changelog exists", () => {
+    changelog = {
+      releases: [
+        { version: '2026.12.5', date: '', features: ['x'], fixes: [] },
+      ],
+      more: false,
+    };
+    render(<HelpMenu />);
+    fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /What's new/ }));
+    expect(open).toHaveBeenCalledWith('help.whatsNew');
   });
 });

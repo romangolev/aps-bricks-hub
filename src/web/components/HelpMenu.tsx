@@ -1,4 +1,5 @@
 import { DOCS_URL } from '../../shared/brand.js';
+import { useChangelog } from '../help/changelog.js';
 import { useT } from '../i18n/i18n.js';
 import { useModal } from '../modal/index.js';
 import { APP_COMMIT, APP_VERSION } from '../version.js';
@@ -8,6 +9,7 @@ import { Menu, type MenuEntry } from './Menu.js';
 export function HelpMenu({ extra = () => [] }: { extra?: () => MenuEntry[] }) {
   const modal = useModal();
   const t = useT();
+  const changelog = useChangelog();
   return (
     <Menu
       label={t('topbar.help')}
@@ -44,6 +46,15 @@ export function HelpMenu({ extra = () => [] }: { extra?: () => MenuEntry[] }) {
           disabled: true,
           onSelect: () => {},
         },
+        ...(changelog
+          ? [
+              {
+                id: 'help-whats-new',
+                label: t('whatsNew.title'),
+                onSelect: () => modal.open('help.whatsNew'),
+              },
+            ]
+          : []),
       ]}
     />
   );
