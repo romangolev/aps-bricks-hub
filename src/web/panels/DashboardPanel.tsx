@@ -5,6 +5,8 @@ import {
   DASHBOARD_PROFILE,
   deriveDefaults,
   detectModelSource,
+  ifcAwareProperties,
+  ifcAwareProperty,
   needsRowScoring,
   pickCandidateProperties,
 } from '../extensions/catalogDefaults.js';
@@ -129,6 +131,28 @@ export function DashboardPanel({
         : undefined,
     [catalog, defaultColumns, modelNames],
   );
+  const charts = useMemo(
+    () =>
+      defaultColumns
+        ? chartSpecs
+        : chartSpecs.map((item) => {
+            const property = ifcAwareProperty(
+              item.property,
+              catalog,
+              modelNames,
+            );
+            return property === item.property ? item : { ...item, property };
+          }),
+    [chartSpecs, defaultColumns, catalog, modelNames],
+  );
+  const kpiOptions = useMemo(
+    () => ({
+      ...health,
+      mustHave: ifcAwareProperties(health.mustHave, catalog, modelNames),
+      unique: ifcAwareProperties(health.unique, catalog, modelNames),
+    }),
+    [health, catalog, modelNames],
+  );
   const candidates = useMemo(
     () =>
       baseDerived && needsRowScoring(catalog, DASHBOARD_PROFILE, modelNames)
@@ -147,17 +171,17 @@ export function DashboardPanel({
         for (const name of IFC_DASHBOARD_PROPERTIES) names.add(name);
       }
     }
-    for (const item of chartSpecs) names.add(item.property);
+    for (const item of charts) names.add(item.property);
     if (spec.aggregate !== 'count' && spec.measure) names.add(spec.measure);
     if (main) {
-      for (const name of health.mustHave) names.add(name);
-      for (const name of health.unique) names.add(name);
-      if (health.measure) names.add(health.measure);
+      for (const name of kpiOptions.mustHave) names.add(name);
+      for (const name of kpiOptions.unique) names.add(name);
+      if (kpiOptions.measure) names.add(kpiOptions.measure);
     }
     return [...names];
   }, [
     view.properties,
-    chartSpecs,
+    charts,
     defaultColumns,
     initial,
     baseDerived,
@@ -165,7 +189,7 @@ export function DashboardPanel({
     spec.aggregate,
     spec.measure,
     main,
-    health,
+    kpiOptions,
   ]);
   const state = useScopedRows(resolved, {
     names: readNames,
@@ -194,14 +218,9 @@ export function DashboardPanel({
   const resolvedProperties = useMemo(
     () =>
       usable
-        ? resolveChartProperties(
-            state.rows,
-            chartSpecs,
-            view.properties,
-            derived,
-          )
-        : chartSpecs.map(() => null),
-    [usable, state.rows, chartSpecs, view.properties, derived],
+        ? resolveChartProperties(state.rows, charts, view.properties, derived)
+        : charts.map(() => null),
+    [usable, state.rows, charts, view.properties, derived],
   );
 
   const ifcFallbackActive = useMemo(
@@ -368,9 +387,9 @@ export function DashboardPanel({
   const kpiTiles = useMemo(
     () =>
       settled && main && state.rows.length > 0
-        ? healthKpis(state.rows, health)
+        ? healthKpis(state.rows, kpiOptions)
         : [],
-    [settled, main, state.rows, health],
+    [settled, main, state.rows, kpiOptions],
   );
   const pickKpi = (tile: HealthKpiTile) => {
     if (!resolved) return;

@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { StateBlock } from '../components/StateBlock.js';
+import { ifcAwareProperty } from '../extensions/catalogDefaults.js';
 import {
   COLOR_TOP_N_MAX,
   COLOR_TOP_N_MIN,
@@ -15,6 +16,7 @@ import {
   currentColoring,
   useModelColoring,
 } from '../viewer/modelColoring.js';
+import { useModels } from '../viewer/useModels.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { ColorLegend } from './ColorLegend.js';
 import { ColorRules } from './ColorRules.js';
@@ -42,33 +44,43 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
   const [settings, setSettings] = usePersisted(COLORS_SETTINGS);
   const [chartSettings] = usePersisted(CHART_SETTINGS);
   const catalog = usePropertyCatalog(resolved);
+  const models = useModels(resolved);
   const [requested, setRequested] = useState(false);
   const rulesMode = settings.source === 'rules';
+  const spec = useMemo(() => {
+    const property = ifcAwareProperty(
+      settings.spec.property,
+      catalog.catalog,
+      models.map((model) => model.name),
+    );
+    return property === settings.spec.property
+      ? settings.spec
+      : { ...settings.spec, property };
+  }, [settings.spec, catalog.catalog, models]);
   const names = useMemo(
-    () =>
-      rulesMode ? ruleProperties(settings.rules) : [settings.spec.property],
-    [rulesMode, settings.rules, settings.spec.property],
+    () => (rulesMode ? ruleProperties(settings.rules) : [spec.property]),
+    [rulesMode, settings.rules, spec.property],
   );
   const state = useScopedRows(resolved, { names, autoRefresh: true });
   const coloring = useModelColoring(resolved);
   const properties = useMemo(() => {
     const list = new Set(catalog.catalog.map((info) => info.name));
     for (const name of ruleProperties(settings.rules)) list.add(name);
-    list.add(settings.spec.property);
+    list.add(spec.property);
     return [...list];
-  }, [catalog.catalog, settings.rules, settings.spec.property]);
+  }, [catalog.catalog, settings.rules, spec.property]);
 
   const next = useMemo(() => {
     if (state.status !== 'ready') return null;
     return rulesMode
       ? colorByRules(state.rows, settings.rules)
-      : colorByProperty(state.rows, settings.spec, (labels) =>
+      : colorByProperty(state.rows, spec, (labels) =>
           seriesColors(readChartTheme(), labels, chartSettings.palette),
         );
   }, [
     rulesMode,
     settings.rules,
-    settings.spec,
+    spec,
     chartSettings.palette,
     state.status,
     state.rows,
@@ -137,7 +149,7 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
                 <Select
                   className="app-select"
                   aria-label={t('colors.property')}
-                  value={settings.spec.property}
+                  value={spec.property}
                   onValueChange={(next) =>
                     update({
                       spec: { ...settings.spec, property: next },

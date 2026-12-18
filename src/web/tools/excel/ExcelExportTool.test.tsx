@@ -35,7 +35,7 @@ afterEach(() => {
   exportToXlsx.mockClear();
 });
 
-const adapter = {} as ViewerAdapter;
+const adapter = { getModels: () => [] } as unknown as ViewerAdapter;
 
 function context(
   overrides: Partial<ToolContext> & { suffix?: string } = {},
@@ -238,7 +238,7 @@ describe('ExcelExportTool', () => {
 
   it('fails the task and retries a failed export', async () => {
     exportToXlsx.mockImplementationOnce(() => Promise.reject(new Error('x')));
-    const own = {} as ViewerAdapter;
+    const own = { getModels: () => [] } as unknown as ViewerAdapter;
     tool.contribute(context({ adapter: own })).exports?.[0]?.onExport();
     await vi.waitFor(() => expect(last()?.state).toBe('failed'));
     const calls = exportToXlsx.mock.calls.length;
@@ -249,7 +249,7 @@ describe('ExcelExportTool', () => {
 
   it('does not start a second export while one runs', () => {
     exportToXlsx.mockImplementationOnce(() => new Promise(() => undefined));
-    const own = {} as ViewerAdapter;
+    const own = { getModels: () => [] } as unknown as ViewerAdapter;
     const first = tool.contribute(context({ adapter: own }));
     first.exports?.[0]?.onExport();
     const second = tool.contribute(context({ adapter: own }));
@@ -262,7 +262,7 @@ describe('ExcelExportTool', () => {
     const ask = (confirmAbove: number) => {
       const { exports } = tool.contribute(
         context({
-          adapter: {} as ViewerAdapter,
+          adapter: { getModels: () => [] } as unknown as ViewerAdapter,
           current: () =>
             ({ ...DEFAULT_EXCEL_TOOL_SETTINGS, confirmAbove }) as never,
         }),
