@@ -1,5 +1,5 @@
 import { triangleVertexCount } from '../../shared/mesh.js';
-import { resolveClass } from './classTable.js';
+import { ALLOWED_CLASSES, resolveClass } from './classTable.js';
 import { globalIdFor, hashGlobalId } from './globalId.js';
 import type {
   IfcBuildingModel,
@@ -20,6 +20,13 @@ export const LEVEL_FALLBACKS: readonly string[] = [
   'Reference Level',
   'Schedule Level',
 ];
+
+const IFC_GUID = /^[0-9A-Za-z_$]{22}$/;
+
+function sourceClass(value: string | undefined): string | undefined {
+  const name = value?.replace(/StandardCase$/, '');
+  return name && ALLOWED_CLASSES.includes(name) ? name : undefined;
+}
 
 export interface MapOptions {
   defaultName: string;
@@ -87,12 +94,21 @@ export function mapToIfc(
       const meshes = element.parts.filter(validMesh);
       if (meshes.length === 0) return;
       const category = findProperty(element.properties, 'Category');
-      const ifcClass = resolveClass(category, settings.classOverrides);
-      let guid = globalIdFor({
-        externalId: element.externalId,
-        urn: model.urn,
-        dbId: element.dbId,
-      });
+      const fromIfc = findProperty(element.properties, 'IfcClass');
+      const ifcClass =
+        sourceClass(fromIfc) ?? resolveClass(category, settings.classOverrides);
+      const ifcGuid =
+        fromIfc === undefined
+          ? undefined
+          : findProperty(element.properties, 'IfcGUID');
+      let guid =
+        ifcGuid && IFC_GUID.test(ifcGuid)
+          ? ifcGuid
+          : globalIdFor({
+              externalId: element.externalId,
+              urn: model.urn,
+              dbId: element.dbId,
+            });
       if (seen.has(guid)) {
         guid = hashGlobalId(`${model.urn}|dup|${element.dbId}`);
       }
@@ -108,7 +124,9 @@ export function mapToIfc(
         meshes,
       };
       let storeyName: string | undefined;
-      for (const name of levelNames) {
+      for (const name of fromIfc === undefined
+        ? levelNames
+        : ['IfcSpatialContainer', ...levelNames]) {
         storeyName = findProperty(element.properties, name);
         if (storeyName) break;
       }

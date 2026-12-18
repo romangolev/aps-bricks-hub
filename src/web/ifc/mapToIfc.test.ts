@@ -318,3 +318,47 @@ describe('mapToIfc', () => {
     );
   });
 });
+
+describe('mapToIfc on IFC sources', () => {
+  const ifcElement = el({
+    properties: {
+      Element: {
+        Category: 'Generic Models',
+        IfcClass: 'IfcWallStandardCase',
+        IfcGUID: '2O2Fr$t4X7Zf8NOew3FLOH',
+        IfcSpatialContainer: 'Ground Floor',
+      },
+    },
+  });
+
+  it('keeps the source class, GUID and spatial container', () => {
+    const element = map(source([ifcElement])).buildings[0]?.storeys[0];
+    expect(element?.name).toBe('Ground Floor');
+    expect(element?.elements[0]).toMatchObject({
+      ifcClass: 'IfcWall',
+      guid: '2O2Fr$t4X7Zf8NOew3FLOH',
+    });
+  });
+
+  it('falls back to the category for a class the writer does not support', () => {
+    const element = el({
+      properties: {
+        Element: { Category: 'Generic Models', IfcClass: 'IfcSpace' },
+      },
+    });
+    const mapped = map(source([element])).buildings[0]?.storeys[0];
+    expect(mapped?.elements[0]?.ifcClass).toBe('IfcBuildingElementProxy');
+  });
+
+  it('ignores an IfcGUID on a Revit element without IfcClass', () => {
+    const revit = el({
+      properties: {
+        Identity: { Category: 'Revit Walls' },
+        'IFC Parameters': { IfcGUID: '2O2Fr$t4X7Zf8NOew3FLOH' },
+      },
+    });
+    const mapped = map(source([revit])).buildings[0]?.storeys[0];
+    expect(mapped?.elements[0]?.guid).not.toBe('2O2Fr$t4X7Zf8NOew3FLOH');
+    expect(mapped?.elements[0]?.ifcClass).toBe('IfcWall');
+  });
+});
