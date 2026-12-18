@@ -10,6 +10,7 @@ import {
   Tooltip,
 } from 'chart.js';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Icon } from '../components/icons.js';
 import type { MenuEntry } from '../components/Menu.js';
 import { PaneActionsMenu } from '../components/PaneActionsMenu.js';
 import {
@@ -29,6 +30,7 @@ import {
 import { useT } from '../i18n/i18n.js';
 import { usePersisted } from '../storage.js';
 import { useTheme } from '../theme/ThemeContext.js';
+import { IconButton } from '../ui/IconButton.js';
 import {
   Table,
   TableBody,
@@ -132,6 +134,26 @@ export interface ChartCanvasProps {
   pngLegend?: boolean;
   onSelectLabel?: (label: string) => void;
   onColorModel?: (colors: readonly string[]) => void;
+}
+
+function ColorModelButton({
+  name,
+  onClick,
+}: {
+  name: string;
+  onClick: () => void;
+}) {
+  const t = useT();
+  return (
+    <IconButton
+      className="app-chart__color"
+      label={t('chart.colorModelBy', { name })}
+      tooltip
+      onClick={onClick}
+    >
+      <Icon name="palette" />
+    </IconButton>
+  );
 }
 
 function shorten(text: string): string {
@@ -408,6 +430,12 @@ export function ChartCanvas({
         <span role="status" className="app-summary__notice">
           {notice}
         </span>
+        {onColorModel ? (
+          <ColorModelButton
+            name={chart.property}
+            onClick={() => onColorModel(colors)}
+          />
+        ) : null}
         <PaneActionsMenu
           label={t('chart.optionsFor', { name: label })}
           title={t('chart.options')}
@@ -509,6 +537,12 @@ export function ChartTable({
     <div className="app-chart-frame app-chart-frame--table">
       <div className="app-chart__tools">
         {title}
+        {onColorModel ? (
+          <ColorModelButton
+            name={chart.property}
+            onClick={() => onColorModel(colors)}
+          />
+        ) : null}
         <PaneActionsMenu
           label={t('chart.optionsFor', { name: label })}
           title={t('chart.options')}

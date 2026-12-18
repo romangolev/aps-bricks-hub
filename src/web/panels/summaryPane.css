@@ -176,6 +176,21 @@
   padding: 0;
 }
 
+.app-chart__color {
+  opacity: 0;
+}
+
+.app-chart-frame:hover .app-chart__color,
+.app-chart-frame:focus-within .app-chart__color {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .app-chart__color {
+    opacity: 1;
+  }
+}
+
 .app-chart canvas {
   cursor: pointer;
 }

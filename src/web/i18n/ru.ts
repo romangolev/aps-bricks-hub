@@ -152,6 +152,7 @@ export const RU: Partial<Record<CatalogKey, string>> = {
   'chart.downloadCsv': 'Скачать CSV',
   'chart.copyData': 'Копировать данные',
   'chart.colorModel': 'Раскрасить модель по этой диаграмме',
+  'chart.colorModelBy': 'Раскрасить модель по свойству «{name}»',
   'chart.legendFor': 'Легенда: {name}',
   'chart.elements': 'Элементы',
   'chart.count': 'Количество',
