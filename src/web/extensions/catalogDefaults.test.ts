@@ -12,6 +12,7 @@ import {
   ifcAwareProperty,
   ifcExportProperties,
   initialDefaultsFromModels,
+  onlyIfcFiles,
   pickCandidateProperties,
   pickFallbackProperties,
   resolveSummaryCatalogProperties,
@@ -314,6 +315,14 @@ describe('resolveSummaryCatalogProperties', () => {
 });
 
 describe('ifcAwareProperties', () => {
+  it('reads the file type from a model label with a version', () => {
+    expect(onlyIfcFiles(['STR-001_Steel-Frame.ifc · v1'])).toBe(true);
+    expect(onlyIfcFiles(['Tower.rvt · v3'])).toBe(false);
+    expect(
+      ifcAwareProperties(['Category', 'Level'], [], ['Frame.ifc · v12']),
+    ).toEqual(['IfcClass', 'IfcSpatialContainer']);
+  });
+
   it('maps Category and Level to IFC properties on an IFC model', () => {
     expect(ifcAwareProperty('Category', IFC4)).toBe('IfcClass');
     expect(ifcAwareProperties([...DEFAULT_MUST_HAVE], IFC4)).toEqual([

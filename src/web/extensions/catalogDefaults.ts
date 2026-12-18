@@ -145,7 +145,11 @@ function visible(catalog: readonly PropertyInfo[]): PropertyInfo[] {
 }
 
 function fileExtension(name: string, extension: string): boolean {
-  return name.trim().toLowerCase().endsWith(extension);
+  return name
+    .replace(/ · v\d+$/, '')
+    .trim()
+    .toLowerCase()
+    .endsWith(extension);
 }
 
 export function onlyIfcFiles(names: readonly string[] | undefined): boolean {
