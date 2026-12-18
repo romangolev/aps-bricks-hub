@@ -528,6 +528,7 @@ export interface ExportOptions {
   columns?: Promise<{
     propertyNames: readonly string[];
     groupBy: string | null;
+    columnFormats: Readonly<Record<string, ColumnFormat>>;
   }>;
   fileName?: string;
   format?: ExportFormat;
@@ -587,7 +588,7 @@ export async function exportToXlsx(
     coloring = null,
     colorColumn = true,
     legendSheet = false,
-    columnFormats = {},
+    columnFormats: givenFormats = {},
   } = options;
   const rowColoring = colorColumn ? coloring : null;
   const emit = (status: ExportStatus): ExportStatus => {
@@ -610,9 +611,10 @@ export async function exportToXlsx(
       copied.catch(() => undefined);
     }
     emit({ phase: 'reading' });
-    const { propertyNames, groupBy } = (await columns) ?? {
+    const { propertyNames, groupBy, columnFormats } = (await columns) ?? {
       propertyNames: givenNames,
       groupBy: givenGroupBy,
+      columnFormats: givenFormats,
     };
     const { rows, scopeNote, failed, unavailable } = await readScopedRows(
       adapter,

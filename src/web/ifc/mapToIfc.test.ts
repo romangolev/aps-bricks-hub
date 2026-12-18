@@ -378,4 +378,25 @@ describe('mapToIfc on IFC sources', () => {
     expect(mapped?.elements[0]?.guid).not.toBe('2O2Fr$t4X7Zf8NOew3FLOH');
     expect(mapped?.elements[0]?.ifcClass).toBe('IfcWall');
   });
+
+  it('lets a class override win over the source class', () => {
+    const mapped = map(source([ifcElement]), {
+      classOverrides: { 'Generic Models': 'IfcColumn' },
+    }).buildings[0]?.storeys[0];
+    expect(mapped?.elements[0]?.ifcClass).toBe('IfcColumn');
+  });
+
+  it('uses the spatial container only after the level fallbacks', () => {
+    const element = el({
+      properties: {
+        Element: {
+          IfcClass: 'IfcWall',
+          IfcSpatialContainer: 'Default Site',
+          'Base Level': 'Level 2',
+        },
+      },
+    });
+    const storey = map(source([element])).buildings[0]?.storeys[0];
+    expect(storey?.name).toBe('Level 2');
+  });
 });

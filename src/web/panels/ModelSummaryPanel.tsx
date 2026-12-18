@@ -5,6 +5,7 @@ import { StateBlock } from '../components/StateBlock.js';
 import {
   extractIfcSchema,
   hasIfcSchemaProperty,
+  ifcAwareProperty,
   needsRowScoring,
   pickCandidateProperties,
   resolveSummaryCatalogProperties,
@@ -169,6 +170,26 @@ export function ModelSummaryPanel({
       baseProperties,
     ],
   );
+  const rawNames = useMemo(
+    () =>
+      new Map(
+        defaultColumns
+          ? []
+          : propertyNames.map((name) => [
+              ifcAwareProperty(name, catalog, modelNames),
+              name,
+            ]),
+      ),
+    [defaultColumns, propertyNames, catalog, modelNames],
+  );
+  const shownView = useMemo(() => {
+    const titles = { ...view.titles };
+    for (const [shownName, name] of rawNames) {
+      const title = view.titles[name];
+      if (title !== undefined) titles[shownName] = title;
+    }
+    return { ...view, titles };
+  }, [view, rawNames]);
   const ifcSchema = useMemo(
     () => (schemaExposed ? extractIfcSchema(sourceRows) : null),
     [schemaExposed, sourceRows],
@@ -207,7 +228,7 @@ export function ModelSummaryPanel({
   }) =>
     openSummaryProperty({
       adapter: resolved,
-      properties: effectiveProperties,
+      properties: defaultColumns ? effectiveProperties : propertyNames,
       view,
       role: 'column',
       ...(initial ? { initial } : {}),
@@ -227,7 +248,7 @@ export function ModelSummaryPanel({
     setActive(entryKey(entry));
   };
 
-  const table = () => summaryTable(shown, view, sourceRows, language);
+  const table = () => summaryTable(shown, shownView, sourceRows, language);
   const copyTable = async () => {
     const { header, rows } = table();
     setNotice(
@@ -477,12 +498,15 @@ export function ModelSummaryPanel({
               entries={shown}
               activeKey={active}
               onPick={pick}
-              view={view}
+              view={shownView}
               propertyNames={effectiveProperties}
               rows={sourceRows}
               onTitleChange={(property, title) =>
                 patch({
-                  titles: { ...view.titles, [property]: title },
+                  titles: {
+                    ...view.titles,
+                    [rawNames.get(property) ?? property]: title,
+                  },
                 })
               }
             />

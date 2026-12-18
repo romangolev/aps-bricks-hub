@@ -104,7 +104,7 @@ const IFC_EXPORT_PREFERRED: readonly string[] = [
 ];
 const IFC_EQUIVALENTS: ReadonlyMap<string, readonly string[]> = new Map([
   ['Category', ['IfcClass']],
-  ['Level', ['IfcSpatialContainer', 'Layer']],
+  ['Level', ['Level', 'IfcSpatialContainer', 'Layer']],
 ]);
 const GENERAL_PREFERRED: readonly string[] = [
   'Type',
@@ -381,7 +381,9 @@ export function ifcAwareProperties(
   const mapped = names.map((name) => {
     const options = IFC_EQUIVALENTS.get(name);
     if (!options) return name;
-    if (present.size === 0) return options[0] ?? name;
+    if (present.size === 0) {
+      return options.find((option) => option !== name) ?? name;
+    }
     return options.find((option) => present.has(option)) ?? name;
   });
   return [...new Set(mapped)];

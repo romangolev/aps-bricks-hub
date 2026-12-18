@@ -1,5 +1,9 @@
 import { triangleVertexCount } from '../../shared/mesh.js';
-import { ALLOWED_CLASSES, resolveClass } from './classTable.js';
+import {
+  ALLOWED_CLASSES,
+  overriddenClass,
+  resolveClass,
+} from './classTable.js';
 import { globalIdFor, hashGlobalId } from './globalId.js';
 import type {
   IfcBuildingModel,
@@ -96,7 +100,9 @@ export function mapToIfc(
       const category = findProperty(element.properties, 'Category');
       const fromIfc = findProperty(element.properties, 'IfcClass');
       const ifcClass =
-        sourceClass(fromIfc) ?? resolveClass(category, settings.classOverrides);
+        (category && overriddenClass(category, settings.classOverrides)) ??
+        sourceClass(fromIfc) ??
+        resolveClass(category, settings.classOverrides);
       const ifcGuid =
         fromIfc === undefined
           ? undefined
@@ -126,11 +132,7 @@ export function mapToIfc(
       let storeyName: string | undefined;
       for (const name of fromIfc === undefined
         ? levelNames
-        : new Set([
-            settings.levelProperty,
-            'IfcSpatialContainer',
-            ...levelNames,
-          ])) {
+        : [...levelNames, 'IfcSpatialContainer']) {
         storeyName = findProperty(element.properties, name);
         if (storeyName) break;
       }

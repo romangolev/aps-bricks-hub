@@ -75,11 +75,22 @@ export function resolveClass(
   overrides: Readonly<Record<string, string>>,
 ): string {
   if (!category) return PROXY_CLASS;
+  return (
+    overriddenClass(category, overrides) ??
+    DEFAULT_CLASS_TABLE[normalizeCategory(category)] ??
+    PROXY_CLASS
+  );
+}
+
+export function overriddenClass(
+  category: string,
+  overrides: Readonly<Record<string, string>>,
+): string | undefined {
   const key = normalizeCategory(category);
   for (const [name, target] of Object.entries(overrides)) {
     if (normalizeCategory(name) === key && ALLOWED_CLASSES.includes(target)) {
       return target;
     }
   }
-  return DEFAULT_CLASS_TABLE[key] ?? PROXY_CLASS;
+  return undefined;
 }

@@ -50,20 +50,34 @@ export function excelFileNameFrom(
 async function ifcColumns(
   adapter: ViewerAdapter,
   settings: ExcelToolSettings,
+  overrides: Partial<ExportOptions>,
   models: readonly ModelInfo[],
   signal: AbortSignal,
-): Promise<{ propertyNames: string[]; groupBy: string | null }> {
+): Promise<NonNullable<Awaited<ExportOptions['columns']>>> {
   const names = models.map((model) => model.name);
   const catalog: PropertyInfo[] = await discoverLeafProperties(adapter, {
     models: models.map((model) => model.id),
     signal,
   }).catch(() => []);
+  const formats = overrides.columnFormats ?? settings.columnFormats;
   return {
-    propertyNames: ifcExportProperties(settings.properties, catalog, names),
+    propertyNames:
+      overrides.propertyNames ??
+      ifcExportProperties(settings.properties, catalog, names),
     groupBy:
-      settings.groupBy === null
-        ? null
-        : ifcAwareProperty(settings.groupBy, catalog, names),
+      overrides.groupBy !== undefined
+        ? overrides.groupBy
+        : settings.groupBy &&
+          ifcAwareProperty(settings.groupBy, catalog, names),
+    columnFormats: {
+      ...Object.fromEntries(
+        Object.entries(formats).map(([name, format]) => [
+          ifcAwareProperty(name, catalog, names),
+          format,
+        ]),
+      ),
+      ...formats,
+    },
   };
 }
 
@@ -87,7 +101,7 @@ export async function excelJob(
     summarySheet: settings.summarySheet,
     groupBy: settings.groupBy,
     ...(onlyIfcFiles(models.map((model) => model.name))
-      ? { columns: ifcColumns(adapter, settings, models, signal) }
+      ? { columns: ifcColumns(adapter, settings, overrides, models, signal) }
       : {}),
     emptyText: settings.emptyLabel === 'blank' ? '' : '(empty)',
     coloring:

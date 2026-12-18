@@ -16,6 +16,7 @@ import {
   currentColoring,
   useModelColoring,
 } from '../viewer/modelColoring.js';
+import { ALL_MODELS, scopedModels } from '../viewer/modelScope.js';
 import { useModels } from '../viewer/useModels.js';
 import type { ViewerAdapter } from '../viewer/ViewerAdapter.js';
 import { ColorLegend } from './ColorLegend.js';
@@ -45,18 +46,22 @@ export function ColorsPanel({ adapter }: ColorsPanelProps) {
   const [chartSettings] = usePersisted(CHART_SETTINGS);
   const catalog = usePropertyCatalog(resolved);
   const models = useModels(resolved);
+  const modelNames = useMemo(
+    () => scopedModels(ALL_MODELS, models).map((model) => model.name),
+    [models],
+  );
   const [requested, setRequested] = useState(false);
   const rulesMode = settings.source === 'rules';
   const spec = useMemo(() => {
     const property = ifcAwareProperty(
       settings.spec.property,
       catalog.catalog,
-      models.map((model) => model.name),
+      modelNames,
     );
     return property === settings.spec.property
       ? settings.spec
       : { ...settings.spec, property };
-  }, [settings.spec, catalog.catalog, models]);
+  }, [settings.spec, catalog.catalog, modelNames]);
   const names = useMemo(
     () => (rulesMode ? ruleProperties(settings.rules) : [spec.property]),
     [rulesMode, settings.rules, spec.property],

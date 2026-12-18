@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PropertyRow } from '../../shared/types.js';
 import { instanceSettingKey } from '../layout/instanceSettings.js';
 import { installMemoryStorage } from '../test/mockApi.js';
-import { render, screen, waitFor } from '../test/render.js';
+import { fireEvent, render, screen, waitFor } from '../test/render.js';
 import { MockViewerAdapter } from '../viewer/MockViewerAdapter.js';
 import type { PropertyInfo } from '../viewer/propertyReads.js';
 import { ModelSummaryPanel } from './ModelSummaryPanel.js';
@@ -144,5 +144,36 @@ describe('Summary catalog defaults', () => {
     expect(screen.queryByRole('cell', { name: 'A10' })).toBeNull();
     await waitFor(() => expect(discover).toHaveBeenCalled());
     for (const [ids] of discover.mock.calls) expect(ids).toEqual([ifcId]);
+  });
+
+  it('keeps raw property names and titles when a custom Summary is edited on IFC', async () => {
+    const { adapter } = await loaded([{ urn: 'u1', name: 'House.ifc' }]);
+    vi.spyOn(adapter, 'discoverProperties').mockResolvedValue([
+      { category: 'Identity Data', name: 'Category' },
+      ...IFC_CATALOG,
+    ]);
+    const key = instanceSettingKey('summary:1');
+    window.localStorage.setItem(
+      key,
+      JSON.stringify({
+        properties: ['Category'],
+        view: { layout: 'grouped', titles: {} },
+      }),
+    );
+    render(<ModelSummaryPanel adapter={adapter} panel="summary:1" />);
+    await screen.findByRole('heading', { name: 'IfcClass' });
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    const input = screen.getByRole('textbox', { name: 'Title for IfcClass' });
+    fireEvent.change(input, { target: { value: 'Kind' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() =>
+      expect(
+        JSON.parse(window.localStorage.getItem(key) ?? '{}'),
+      ).toMatchObject({
+        properties: ['Category'],
+        view: { titles: { Category: 'Kind' } },
+      }),
+    );
+    expect(screen.getByRole('heading', { name: 'Kind' })).toBeInTheDocument();
   });
 });

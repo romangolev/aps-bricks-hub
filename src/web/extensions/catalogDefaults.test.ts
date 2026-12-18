@@ -330,6 +330,19 @@ describe('ifcAwareProperties', () => {
     ]);
   });
 
+  it('keeps a real Level but still maps a generic Category', () => {
+    const catalog = [
+      info('Element', 'IfcClass'),
+      info('Element', 'IfcSpatialContainer'),
+      info('Identity Data', 'Category'),
+      info('Constraints', 'Level'),
+    ];
+    expect(ifcAwareProperties(['Category', 'Level'], catalog)).toEqual([
+      'IfcClass',
+      'Level',
+    ]);
+  });
+
   it('maps by file name before the catalog is known', () => {
     expect(ifcAwareProperties(['Category'], [], ['House.ifc'])).toEqual([
       'IfcClass',
