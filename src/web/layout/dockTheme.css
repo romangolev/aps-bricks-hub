@@ -453,7 +453,11 @@
   border-top-width: 0;
 }
 
-.pane-slot--dock [data-slot="drawer"][data-compact="true"] .app-chart__tools {
+.pane-slot--dock [data-slot="drawer"][data-compact="true"] .app-chart__tools,
+.pane-slot--dock
+  [data-slot="drawer"][data-compact="true"]
+  [data-slot="drawer-body"]
+  > :first-child:not(.app-board) {
   padding-inline-end: calc(var(--hit-target) + var(--space-2));
 }
 
