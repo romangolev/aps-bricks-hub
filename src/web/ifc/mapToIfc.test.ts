@@ -340,6 +340,23 @@ describe('mapToIfc on IFC sources', () => {
     });
   });
 
+  it('prefers a configured level property and rejects a GUID over 128 bits', () => {
+    const element = el({
+      properties: {
+        Element: {
+          IfcClass: 'IfcWall',
+          IfcGUID: 'zO2Fr$t4X7Zf8NOew3FLOH',
+          IfcSpatialContainer: 'Ground Floor',
+          Layer: 'A-WALL',
+        },
+      },
+    });
+    const storey = map(source([element]), { levelProperty: 'Layer' })
+      .buildings[0]?.storeys[0];
+    expect(storey?.name).toBe('A-WALL');
+    expect(storey?.elements[0]?.guid).not.toBe('zO2Fr$t4X7Zf8NOew3FLOH');
+  });
+
   it('falls back to the category for a class the writer does not support', () => {
     const element = el({
       properties: {

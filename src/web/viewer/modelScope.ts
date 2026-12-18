@@ -36,6 +36,19 @@ export function resolveScope(
   return match?.status === 'ready' ? scope : ALL_MODELS;
 }
 
+export function scopedModels(
+  scope: ModelScope,
+  models: readonly ModelInfo[],
+): ModelInfo[] {
+  const chosen = resolveScope(scope, models);
+  return models.filter(
+    (model) =>
+      model.status === 'ready' &&
+      model.visible &&
+      (chosen === ALL_MODELS || model.id === chosen),
+  );
+}
+
 export function scopeRows<T extends PropertyRow>(
   rows: readonly T[],
   scope: ModelScope,

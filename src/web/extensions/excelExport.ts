@@ -525,6 +525,10 @@ export function xlsxSheet(sheet: ExportSheet): XlsxSheet {
 export interface ExportOptions {
   propertyNames?: readonly string[];
   groupBy?: string | null;
+  columns?: Promise<{
+    propertyNames: readonly string[];
+    groupBy: string | null;
+  }>;
   fileName?: string;
   format?: ExportFormat;
   scope?: ExportScope;
@@ -553,8 +557,9 @@ export async function exportToXlsx(
   options: ExportOptions = {},
 ): Promise<ExportStatus> {
   const {
-    propertyNames = DEFAULT_EXPORT_PROPERTIES,
-    groupBy = DEFAULT_GROUP_BY,
+    propertyNames: givenNames = DEFAULT_EXPORT_PROPERTIES,
+    groupBy: givenGroupBy = DEFAULT_GROUP_BY,
+    columns,
     fileName = DEFAULT_FILE_NAME,
     format = 'xlsx',
     scope = 'all',
@@ -605,6 +610,10 @@ export async function exportToXlsx(
       copied.catch(() => undefined);
     }
     emit({ phase: 'reading' });
+    const { propertyNames, groupBy } = (await columns) ?? {
+      propertyNames: givenNames,
+      groupBy: givenGroupBy,
+    };
     const { rows, scopeNote, failed, unavailable } = await readScopedRows(
       adapter,
       {

@@ -125,6 +125,34 @@ describe('Excel export on IFC models', () => {
     expect(text).not.toContain('Assembly Code');
   });
 
+  it('starts the clipboard write before reading the IFC catalog', async () => {
+    const adapter = await loaded('House.ifc');
+    let text: Promise<string> | undefined;
+    const copy = vi.fn((pending: Promise<string>) => {
+      text = pending;
+      return pending.then(() => undefined);
+    });
+    const job = excelJob(
+      adapter,
+      { ...DEFAULT_EXCEL_TOOL_SETTINGS, format: 'copy' },
+      'model',
+      {
+        task: {
+          progress: vi.fn(),
+          finish: vi.fn(),
+          warn: vi.fn(),
+          fail: vi.fn(),
+          cancel: vi.fn(),
+        } as never,
+        signal: new AbortController().signal,
+      },
+      { copy },
+    );
+    expect(copy).toHaveBeenCalledTimes(1);
+    await job;
+    expect(await text).toContain('IfcWall');
+  });
+
   it('exports the Revit columns from a Revit model', async () => {
     const adapter = await loaded('House.rvt');
     const discover = vi.spyOn(adapter, 'discoverProperties');

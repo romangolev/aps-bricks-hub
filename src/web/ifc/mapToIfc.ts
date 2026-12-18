@@ -21,7 +21,7 @@ export const LEVEL_FALLBACKS: readonly string[] = [
   'Schedule Level',
 ];
 
-const IFC_GUID = /^[0-9A-Za-z_$]{22}$/;
+const IFC_GUID = /^[0-3][0-9A-Za-z_$]{21}$/;
 
 function sourceClass(value: string | undefined): string | undefined {
   const name = value?.replace(/StandardCase$/, '');
@@ -126,7 +126,11 @@ export function mapToIfc(
       let storeyName: string | undefined;
       for (const name of fromIfc === undefined
         ? levelNames
-        : ['IfcSpatialContainer', ...levelNames]) {
+        : new Set([
+            settings.levelProperty,
+            'IfcSpatialContainer',
+            ...levelNames,
+          ])) {
         storeyName = findProperty(element.properties, name);
         if (storeyName) break;
       }

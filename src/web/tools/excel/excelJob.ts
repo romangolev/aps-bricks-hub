@@ -18,7 +18,7 @@ import { formatCount } from '../../i18n/format.js';
 import { translateNow } from '../../i18n/i18n.js';
 import { readSettings } from '../../settings/settings.js';
 import { currentColoring } from '../../viewer/modelColoring.js';
-import { ALL_MODELS, resolveScope } from '../../viewer/modelScope.js';
+import { scopedModels } from '../../viewer/modelScope.js';
 import type { ModelInfo } from '../../viewer/modelSet.js';
 import type { PropertyInfo } from '../../viewer/propertyReads.js';
 import { discoverLeafProperties } from '../../viewer/sharedLeafRows.js';
@@ -47,30 +47,19 @@ export function excelFileNameFrom(
   return applyNamePattern(pattern, model, extension);
 }
 
-function scopedModels(adapter: ViewerAdapter, scope: string): ModelInfo[] {
-  const all = adapter.getModels();
-  const chosen = resolveScope(scope, all);
-  return all.filter(
-    (model) =>
-      model.status === 'ready' &&
-      model.visible &&
-      (chosen === ALL_MODELS || model.id === chosen),
-  );
-}
-
 async function ifcColumns(
   adapter: ViewerAdapter,
   settings: ExcelToolSettings,
   models: readonly ModelInfo[],
   signal: AbortSignal,
-): Promise<Pick<ExcelToolSettings, 'properties' | 'groupBy'>> {
+): Promise<{ propertyNames: string[]; groupBy: string | null }> {
   const names = models.map((model) => model.name);
   const catalog: PropertyInfo[] = await discoverLeafProperties(adapter, {
     models: models.map((model) => model.id),
     signal,
   }).catch(() => []);
   return {
-    properties: ifcExportProperties(settings.properties, catalog, names),
+    propertyNames: ifcExportProperties(settings.properties, catalog, names),
     groupBy:
       settings.groupBy === null
         ? null
@@ -86,12 +75,9 @@ export async function excelJob(
   overrides: Partial<ExportOptions> = {},
 ): Promise<ExportStatus> {
   const report = statusReporter(task, describeStatus);
-  const models = scopedModels(adapter, settings.modelScope);
-  const columns = onlyIfcFiles(models.map((model) => model.name))
-    ? await ifcColumns(adapter, settings, models, signal)
-    : settings;
+  const models = scopedModels(settings.modelScope, adapter.getModels());
   const options: ExportOptions = {
-    propertyNames: columns.properties,
+    propertyNames: settings.properties,
     fileName: excelFileNameFrom(fileName, settings),
     format: settings.format,
     scope: settings.scope,
@@ -99,7 +85,10 @@ export async function excelJob(
     metadata: settings.metadata,
     exporterName: settings.exporterName,
     summarySheet: settings.summarySheet,
-    groupBy: columns.groupBy,
+    groupBy: settings.groupBy,
+    ...(onlyIfcFiles(models.map((model) => model.name))
+      ? { columns: ifcColumns(adapter, settings, models, signal) }
+      : {}),
     emptyText: settings.emptyLabel === 'blank' ? '' : '(empty)',
     coloring:
       settings.colorColumn || settings.legendSheet

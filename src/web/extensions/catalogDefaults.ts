@@ -8,6 +8,7 @@ import { DEFAULT_EXPORT_PROPERTIES } from './excelExport.js';
 import {
   DEFAULT_SUMMARY_PROPERTIES,
   formatValue,
+  hasExactProperties,
   isDefaultSummaryProperties,
 } from './modelSummary.js';
 
@@ -399,10 +400,7 @@ export function ifcExportProperties(
   catalog: readonly PropertyInfo[],
   modelNames?: readonly string[],
 ): string[] {
-  const isDefault =
-    names.length === DEFAULT_EXPORT_PROPERTIES.length &&
-    names.every((name, index) => name === DEFAULT_EXPORT_PROPERTIES[index]);
-  return isDefault &&
+  return hasExactProperties(names, DEFAULT_EXPORT_PROPERTIES) &&
     catalog.length > 0 &&
     detectModelSource(catalog, modelNames) === 'ifc'
     ? deriveDefaults(catalog, EXPORT_PROFILE, undefined, modelNames)

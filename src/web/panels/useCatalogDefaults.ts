@@ -9,7 +9,7 @@ import {
 import {
   ALL_MODELS,
   type ModelScope,
-  resolveScope,
+  scopedModels,
 } from '../viewer/modelScope.js';
 import type { PropertyInfo } from '../viewer/propertyReads.js';
 import { useModels } from '../viewer/useModels.js';
@@ -39,15 +39,7 @@ export function useCatalogDefaults(
     setObservedScope(scope);
   }, []);
   const scope = controlledScope ?? observedScope;
-  const scoped = useMemo(() => {
-    const chosen = resolveScope(scope, all);
-    return all.filter(
-      (model) =>
-        model.status === 'ready' &&
-        model.visible &&
-        (chosen === ALL_MODELS || model.id === chosen),
-    );
-  }, [all, scope]);
+  const scoped = useMemo(() => scopedModels(scope, all), [all, scope]);
   const modelIds = useMemo(() => scoped.map((model) => model.id), [scoped]);
   const modelNames = useMemo(() => scoped.map((model) => model.name), [scoped]);
   const ifcOnly = onlyIfcFiles(modelNames);
