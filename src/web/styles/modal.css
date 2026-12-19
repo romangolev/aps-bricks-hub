@@ -294,3 +294,33 @@
   color: var(--color-ash);
   font-size: var(--text-13);
 }
+
+.whats-new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.whats-new__release h3 {
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: 400;
+}
+
+.whats-new__date {
+  color: var(--color-ash);
+  font-size: var(--text-13);
+}
+
+.whats-new__release h4 {
+  margin: var(--space-2) 0 var(--space-1);
+  color: var(--color-ash);
+  font-size: var(--text-13);
+  font-weight: 400;
+}
+
+.whats-new__release ul {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}

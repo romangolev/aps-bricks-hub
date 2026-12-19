@@ -60,6 +60,13 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: npx --yes vercel@69 pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - name: Write changelog
+        if: steps.prep.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" > releases.json
+          node scripts/changelog.mjs "${{ steps.prep.outputs.version }}" release-notes.md releases.json > public/changelog.json
       - name: Build
         if: steps.prep.outputs.version != ''
         run: npx --yes vercel@69 build --prod
@@ -82,4 +89,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="v${{ steps.prep.outputs.version }}"
-          gh release create "$version" --title "$version" --notes-file release-notes.md --verify-tag
+          gh release create "$version" --title "$version" --notes-file release-notes.md --generate-notes --verify-tag
