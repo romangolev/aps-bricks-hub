@@ -4,9 +4,11 @@ import {
   type PropertyInfo,
 } from '../viewer/propertyReads.js';
 import { DEFAULT_DASHBOARD_PROPERTIES } from './dashboardData.js';
+import { DEFAULT_EXPORT_PROPERTIES } from './excelExport.js';
 import {
   DEFAULT_SUMMARY_PROPERTIES,
   formatValue,
+  hasExactProperties,
   isDefaultSummaryProperties,
 } from './modelSummary.js';
 
@@ -88,6 +90,22 @@ const IFC_DASHBOARD_PREFERRED: readonly string[] = [
   'Layer',
   'Name',
 ];
+const IFC_EXPORT_PREFERRED: readonly string[] = [
+  'IfcClass',
+  'Name',
+  'IfcElementType',
+  'IfcSpatialContainer',
+  'IfcMaterial',
+  'Material',
+  'IFC Predefined Type',
+  'IfcPredefinedType',
+  'Layer',
+  'Type',
+];
+const IFC_EQUIVALENTS: ReadonlyMap<string, readonly string[]> = new Map([
+  ['Category', ['IfcClass']],
+  ['Level', ['Level', 'IfcSpatialContainer', 'Layer']],
+]);
 const GENERAL_PREFERRED: readonly string[] = [
   'Type',
   'Layer',
@@ -115,12 +133,23 @@ export const DASHBOARD_PROFILE: DefaultProfile = {
   count: 4,
 };
 
+export const EXPORT_PROFILE: DefaultProfile = {
+  revit: DEFAULT_EXPORT_PROPERTIES,
+  ifc: IFC_EXPORT_PREFERRED,
+  general: GENERAL_PREFERRED,
+  count: 5,
+};
+
 function visible(catalog: readonly PropertyInfo[]): PropertyInfo[] {
   return catalog.filter((info) => !isInternalProperty(info));
 }
 
 function fileExtension(name: string, extension: string): boolean {
-  return name.trim().toLowerCase().endsWith(extension);
+  return name
+    .replace(/ · v\d+$/, '')
+    .trim()
+    .toLowerCase()
+    .endsWith(extension);
 }
 
 export function onlyIfcFiles(names: readonly string[] | undefined): boolean {
@@ -346,14 +375,53 @@ export function extractIfcSchema(rows: readonly PropertyRow[]): string | null {
   return null;
 }
 
+export function ifcAwareProperties(
+  names: readonly string[],
+  catalog: readonly PropertyInfo[],
+  modelNames?: readonly string[],
+): string[] {
+  if (detectModelSource(catalog, modelNames) !== 'ifc') return [...names];
+  const present = new Set(visible(catalog).map((info) => info.name));
+  const mapped = names.map((name) => {
+    const options = IFC_EQUIVALENTS.get(name);
+    if (!options) return name;
+    if (present.size === 0) {
+      return options.find((option) => option !== name) ?? name;
+    }
+    return options.find((option) => present.has(option)) ?? name;
+  });
+  return [...new Set(mapped)];
+}
+
+export function ifcAwareProperty(
+  name: string,
+  catalog: readonly PropertyInfo[],
+  modelNames?: readonly string[],
+): string {
+  return ifcAwareProperties([name], catalog, modelNames)[0] ?? name;
+}
+
+export function ifcExportProperties(
+  names: readonly string[],
+  catalog: readonly PropertyInfo[],
+  modelNames?: readonly string[],
+): string[] {
+  return hasExactProperties(names, DEFAULT_EXPORT_PROPERTIES) &&
+    catalog.length > 0 &&
+    detectModelSource(catalog, modelNames) === 'ifc'
+    ? deriveDefaults(catalog, EXPORT_PROFILE, undefined, modelNames)
+    : ifcAwareProperties(names, catalog, modelNames);
+}
+
 export function resolveSummaryCatalogProperties(
   propertyNames: readonly string[],
   catalog: readonly PropertyInfo[],
   rows?: readonly PropertyRow[],
   modelNames?: readonly string[],
 ): string[] {
-  if (catalog.length === 0 || !isDefaultSummaryProperties(propertyNames)) {
-    return [...propertyNames];
+  if (!isDefaultSummaryProperties(propertyNames)) {
+    return ifcAwareProperties(propertyNames, catalog, modelNames);
   }
+  if (catalog.length === 0) return [...propertyNames];
   return deriveDefaults(catalog, SUMMARY_PROFILE, rows, modelNames);
 }

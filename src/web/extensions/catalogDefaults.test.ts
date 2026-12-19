@@ -5,9 +5,14 @@ import {
   DASHBOARD_PROFILE,
   deriveDefaults,
   detectModelSource,
+  EXPORT_PROFILE,
   extractIfcSchema,
   hasIfcSchemaProperty,
+  ifcAwareProperties,
+  ifcAwareProperty,
+  ifcExportProperties,
   initialDefaultsFromModels,
+  onlyIfcFiles,
   pickCandidateProperties,
   pickFallbackProperties,
   resolveSummaryCatalogProperties,
@@ -18,6 +23,8 @@ import {
   resolveChartProperties,
 } from './dashboardData.js';
 import { DEFAULT_DASHBOARD_VIEW } from './dashboardPresets.js';
+import { DEFAULT_EXPORT_PROPERTIES } from './excelExport.js';
+import { DEFAULT_MUST_HAVE } from './healthKpis.js';
 import { DEFAULT_SUMMARY_PROPERTIES } from './modelSummary.js';
 
 const info = (category: string, name: string): PropertyInfo => ({
@@ -304,5 +311,96 @@ describe('resolveSummaryCatalogProperties', () => {
 
   it('returns the names untouched for an empty catalog', () => {
     expect(resolveSummaryCatalogProperties(['Family'], [])).toEqual(['Family']);
+  });
+});
+
+describe('ifcAwareProperties', () => {
+  it('reads the file type from a model label with a version', () => {
+    expect(onlyIfcFiles(['STR-001_Steel-Frame.ifc · v1'])).toBe(true);
+    expect(onlyIfcFiles(['Tower.rvt · v3'])).toBe(false);
+    expect(
+      ifcAwareProperties(['Category', 'Level'], [], ['Frame.ifc · v12']),
+    ).toEqual(['IfcClass', 'IfcSpatialContainer']);
+  });
+
+  it('maps Category and Level to IFC properties on an IFC model', () => {
+    expect(ifcAwareProperty('Category', IFC4)).toBe('IfcClass');
+    expect(ifcAwareProperties([...DEFAULT_MUST_HAVE], IFC4)).toEqual([
+      'IfcSpatialContainer',
+      'Classification Code',
+    ]);
+  });
+
+  it('falls back to Layer when the IFC model has no spatial container', () => {
+    const catalog = [info('Element', 'IfcClass'), info('Item', 'Layer')];
+    expect(ifcAwareProperties(['Level', 'Name'], catalog)).toEqual([
+      'Layer',
+      'Name',
+    ]);
+  });
+
+  it('keeps a real Level but still maps a generic Category', () => {
+    const catalog = [
+      info('Element', 'IfcClass'),
+      info('Element', 'IfcSpatialContainer'),
+      info('Identity Data', 'Category'),
+      info('Constraints', 'Level'),
+    ];
+    expect(ifcAwareProperties(['Category', 'Level'], catalog)).toEqual([
+      'IfcClass',
+      'Level',
+    ]);
+  });
+
+  it('maps by file name before the catalog is known', () => {
+    expect(ifcAwareProperties(['Category'], [], ['House.ifc'])).toEqual([
+      'IfcClass',
+    ]);
+  });
+
+  it('keeps Revit and other models unchanged', () => {
+    expect(ifcAwareProperty('Category', REVIT)).toBe('Category');
+    expect(ifcAwareProperties(['Level'], [], ['House.rvt'])).toEqual(['Level']);
+    expect(ifcAwareProperties(['Level'], [], ['Plant.nwd'])).toEqual(['Level']);
+  });
+});
+
+describe('ifcExportProperties', () => {
+  it('replaces the default export columns with IFC columns', () => {
+    expect(ifcExportProperties(DEFAULT_EXPORT_PROPERTIES, IFC4)).toEqual(
+      deriveDefaults(IFC4, EXPORT_PROFILE),
+    );
+    expect(ifcExportProperties(DEFAULT_EXPORT_PROPERTIES, IFC4)).toEqual([
+      'IfcClass',
+      'Name',
+      'IfcElementType',
+      'IfcSpatialContainer',
+      'IfcMaterial',
+    ]);
+  });
+
+  it('maps custom export columns on IFC', () => {
+    expect(ifcExportProperties(['Level', 'Category', 'Name'], IFC4)).toEqual([
+      'IfcSpatialContainer',
+      'IfcClass',
+      'Name',
+    ]);
+  });
+
+  it('keeps the Revit export columns', () => {
+    expect(ifcExportProperties(DEFAULT_EXPORT_PROPERTIES, REVIT)).toEqual([
+      ...DEFAULT_EXPORT_PROPERTIES,
+    ]);
+  });
+});
+
+describe('resolveSummaryCatalogProperties on presets', () => {
+  it('groups a Level preset by the spatial container on IFC', () => {
+    expect(
+      resolveSummaryCatalogProperties(['Level'], [], undefined, ['House.ifc']),
+    ).toEqual(['IfcSpatialContainer']);
+    expect(resolveSummaryCatalogProperties(['Level'], REVIT)).toEqual([
+      'Level',
+    ]);
   });
 });

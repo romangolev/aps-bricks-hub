@@ -1,6 +1,7 @@
 import { type ChangeEvent, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/icons.js';
 import { Menu, type MenuEntry } from '../components/Menu.js';
+import { ifcAwareProperties } from '../extensions/catalogDefaults.js';
 import { saveBlob } from '../extensions/download.js';
 import {
   type SummaryView,
@@ -215,7 +216,12 @@ export function SummaryPresetSection({
   const known =
     catalog.status === 'ready' ? catalog.catalog.map((info) => info.name) : [];
   const gaps = (names: readonly string[]) =>
-    known.length > 0 ? missingPresetProperties(names, known) : [];
+    known.length > 0
+      ? missingPresetProperties(
+          ifcAwareProperties(names, catalog.catalog),
+          known,
+        )
+      : [];
 
   const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.target;
