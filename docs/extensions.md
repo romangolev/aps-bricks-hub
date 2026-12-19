@@ -91,7 +91,7 @@ The Colors pane (`panels/ColorsPanel.tsx`, pane id `colors`) colours the model b
 - Rules mode (`extensions/colorRules.ts`) evaluates an ordered list of rules (equals, contains, range, empty) and gives each element the first matching rule. **Everything else** adds a fallback colour and **Ghost the rest** isolates the rule hits and leaves the remaining model faded. Presets are the saved kind `color-rules` and can be loaded, saved, duplicated and deleted; import and export come with the saved-items envelope.
 - The legend (`panels/ColorLegend.tsx`) lists the swatch, value and count of every entry and can hide or show one group, isolate it, override its colour, clear the colouring and download the legend as CSV. The pane keeps following its settings only while its own property or rules colouring is shown; after a clear or a chart colouring it waits for **Color the model**, and a colouring does not survive a reload.
 - The pane settings (`app.pane.colors.v1`) hold the mode, the property or rules, the top N, the overrides and the working rule set.
-- **Color the model by this chart** in a chart's menu applies that chart's buckets and colours through the same store; the Colors pane then shows its legend.
+- **Color the model by this chart** in a chart's menu, or the Color button beside that menu, applies that chart's buckets and colours through the same store; the Colors pane then shows its legend.
 
 ## Share links
 

@@ -3,7 +3,7 @@ import { PAINT_PALETTES } from '../extensions/paintBrushes.js';
 import { installMemoryStorage } from '../test/mockApi.js';
 import { act, fireEvent, render, screen } from '../test/render.js';
 import { useTheme } from '../theme/ThemeContext.js';
-import { ChartCanvas, valueLabelPlugin } from './ChartCanvas.js';
+import { ChartCanvas, ChartTable, valueLabelPlugin } from './ChartCanvas.js';
 import { CHART_SETTINGS } from './chartSettings.js';
 
 const created = vi.hoisted(() => ({
@@ -297,6 +297,50 @@ describe('ChartCanvas split by model', () => {
       data: { datasets: unknown[] };
     };
     expect(config.data.datasets).toHaveLength(1);
+  });
+});
+
+describe('chart color button', () => {
+  it('shows no button when the chart cannot color the model', () => {
+    render(<ChartCanvas kind="bar" chart={chart} label="Bar chart" />);
+    expect(
+      screen.queryByRole('button', { name: 'Color the model by Category' }),
+    ).toBeNull();
+  });
+
+  it('colors the model with the same colors as the menu item', () => {
+    const onColorModel = vi.fn();
+    render(
+      <ChartCanvas
+        kind="bar"
+        chart={chart}
+        label="Bar chart"
+        onColorModel={onColorModel}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Color the model by Category' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Options for Bar chart' }),
+    );
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: 'Color the model by this chart' }),
+    );
+    expect(onColorModel).toHaveBeenCalledTimes(2);
+    expect(onColorModel.mock.calls[0]?.[0]).toHaveLength(2);
+    expect(onColorModel.mock.calls[0]).toEqual(onColorModel.mock.calls[1]);
+  });
+
+  it('offers the button on a table too', () => {
+    const onColorModel = vi.fn();
+    render(
+      <ChartTable chart={chart} label="Table" onColorModel={onColorModel} />,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Color the model by Category' }),
+    );
+    expect(onColorModel.mock.calls[0]?.[0]).toHaveLength(2);
   });
 });
 

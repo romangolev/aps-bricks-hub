@@ -151,6 +151,7 @@ export const DE: Partial<Record<CatalogKey, string>> = {
   'chart.downloadCsv': 'CSV herunterladen',
   'chart.copyData': 'Daten kopieren',
   'chart.colorModel': 'Modell nach diesem Diagramm einfärben',
+  'chart.colorModelBy': 'Modell nach {name} einfärben',
   'chart.legendFor': 'Legende für {name}',
   'chart.moreInTable_one': '{count} weiteres in der Datentabelle',
   'chart.moreInTable_other': '{count} weitere in der Datentabelle',

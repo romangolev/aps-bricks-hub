@@ -8,6 +8,7 @@ export const EN_SHELL = {
   'chart.downloadCsv': 'Download CSV',
   'chart.copyData': 'Copy data',
   'chart.colorModel': 'Color the model by this chart',
+  'chart.colorModelBy': 'Color the model by {name}',
   'chart.legendFor': 'Legend for {name}',
   'chart.moreInTable_one': '{count} more in the data table',
   'chart.moreInTable_other': '{count} more in the data table',
